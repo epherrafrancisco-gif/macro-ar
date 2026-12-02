@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01",
+ "actualizado": "2026-12-02",
  "ok": [
   "Ámbito blue: 212 días",
   "Ámbito oficial: 244 días",
@@ -8,7 +8,7 @@
   "Ámbito riesgo: 262 días",
   "Ámbito merval: 218 días",
   "Rava merval: 10 días (último 2026-11-30)",
-  "BYMA merval: {'2026-11-30': 85708.19, '2026-12-01': 83894.14}",
+  "BYMA merval: {'2026-12-01': 85708.19, '2026-12-02': 83894.14}",
   "BCRA compras: 237 días desde 2025-12-01",
   "BCRA bopreal: 239 días desde 2025-12-01",
   "BCRA reservas: 4 días",
