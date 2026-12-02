@@ -34,7 +34,7 @@ jobs:
           python-version: "3.12"
 
       - name: Más alto o más bajo (Banco Mundial, una vez por semana)
-        run: python scripts/mayormenor.py || echo "mayormenor falló: quedan los datos anteriores"
+        run: python scripts/mayormenor.py || echo "mayormenor fallo, quedan los datos anteriores"
 
       - name: Armar los datos de las preguntas
         run: python scripts/verdadero.py
