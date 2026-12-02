@@ -8,6 +8,7 @@
   "Ámbito riesgo: 262 días",
   "Ámbito merval: 218 días",
   "Rava merval: 10 días (último 2026-11-30)",
+  "BYMA merval: {'2026-12-01': 83894.14}",
   "BCRA compras: 237 días desde 2025-12-01",
   "BCRA bopreal: 239 días desde 2025-12-01",
   "BCRA reservas: 4 días",
@@ -27,7 +28,7 @@
   "BCRA leliq mensual: 47 meses",
   "BCRA pases mensual: 47 meses",
   "BCRA lefi mensual: 13 meses",
-  "DolarApi: cripto ['2026-12-02'], tarjeta ['2026-12-01']",
+  "DolarApi: cripto ['2026-12-02'], tarjeta ['2026-12-02']",
   "datos.gob.ar fiscal y comercio: 45 meses",
   "datos.gob.ar PBI: 16 trimestres",
   "Historia ofi: 19 días en 1 tramos",
@@ -38,7 +39,5 @@
   "Historia cer: 32 días en 1 tramos",
   "CPI EE.UU. (FRED): 118 meses"
  ],
- "errores": [
-  "BYMA merval: no vino el MSCI Merval (MMSCI)"
- ]
+ "errores": []
 }
