@@ -827,6 +827,14 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   5 letras cada ~44. Para medir: contar en `grillas.js` cuántas palabras de cada día salieron en los 30 anteriores.
   OJO al sumar palabras: la página toma la PRIMERA pista que encuentra de cada palabra en `palabras.js`; no repetir una palabra que
   ya está (si está abajo sin el 1, cambiarle la pista y ponerle el 1 en su lugar).
+- ANTERIORES (pedido del dueño 02/12/2026: "a veces no hago uno y lo quiero hacer al terminar el del día siguiente"):
+  `/crucigrama/?d=AAAA-MM-DD` abre el de ese día (desde el N.º 3, `PRIMERO`, hasta ayer; otra fecha = el de hoy). `HOY` = el día
+  que se juega, `HOY_REAL` = hoy, `ANT` = es uno anterior. Botón "Anteriores · N sin hacer" (`#antB`) al lado de la ayuda y
+  "Hacer uno anterior" en el festejo (`#finAnt`); ventana `#ant` con la lista y su estado en este dispositivo (resuelto con el
+  tiempo, empezado, sin hacer). En uno anterior: cartel `#anB` con link al de hoy, título con la fecha, el festejo lleva al de hoy en
+  vez de la cuenta regresiva, la racha se sigue contando desde hoy (resolver uno atrasado completa el hueco), evento GoatCounter
+  `cruci-anterior-resuelto` (y `cruci-anteriores` al abrir la lista). Lo ya publicado de `grillas.js` NO se cambia nunca: si no,
+  los anteriores dejarían de coincidir con lo que la gente empezó.
 - Arreglos del 03/11/2026 (pedido del dueño): la racha se cuenta mirando los días resueltos guardados en el dispositivo (`racha()`,
   `resuelto(d)`, hacia atrás desde hoy) y el cartel dice cuáles son ("3 días seguidos resolviéndolo: 1, 2 y 3 de noviembre",
   `rachaTxt`); `pm-cruci-racha` queda solo por compatibilidad. En la compu (≥880px) la lista de pistas tiene su propio scroll

@@ -6,7 +6,13 @@ const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto'
 
 // ---------- fecha de Buenos Aires y semilla ----------
 const ahoraBA = () => new Date(Date.now() - 3 * 3600e3);                 // Argentina no tiene horario de verano
-const HOY = ahoraBA().toISOString().slice(0, 10);
+const HOY_REAL = ahoraBA().toISOString().slice(0, 10);
+// Anteriores (pedido del dueño 02/12/2026: "a veces no hago uno y lo quiero hacer al terminar el del día siguiente"):
+// /crucigrama/?d=AAAA-MM-DD abre el de ese día, desde el N.º 3 (el primero de economía) hasta ayer. Cada día guarda lo suyo.
+const PRIMERO = '2026-11-03';
+const pedido = (new URLSearchParams(location.search).get('d') || '').trim();
+const HOY = /^\d{4}-\d{2}-\d{2}$/.test(pedido) && pedido >= PRIMERO && pedido < HOY_REAL ? pedido : HOY_REAL;
+const ANT = HOY !== HOY_REAL;   // estás haciendo uno anterior
 const N = Math.round((Date.parse(HOY) - Date.parse('2026-11-01')) / 864e5) + 1;
 function semilla(txt) { let h = 2166136261; for (const c of txt) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function azar(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -290,7 +296,7 @@ const RK = 'pm-cruci-racha';
 // Racha (03/11/2026: el dueño no entendía de dónde salían sus "3 días"): se cuenta mirando qué días quedaron resueltos en este
 // dispositivo, hacia atrás desde hoy, y el cartel dice cuáles son.
 const resuelto = d => [d, d + '-eco'].some(k => { try { return JSON.parse(localStorage.getItem('pm-cruci-' + k) || '{}').fin; } catch (e) { return false; } });
-function racha() { const dias = []; let d = HOY; while (dias.length < 400 && resuelto(d)) { dias.push(d); d = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10); } return dias.reverse(); }
+function racha() { const dias = []; let d = HOY_REAL; while (dias.length < 400 && resuelto(d)) { dias.push(d); d = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10); } return dias.reverse(); }
 const MES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function rachaTxt(dias) {
   if (dias.length < 2) return 'Primer día de tu racha';
@@ -306,8 +312,8 @@ function revisarFin() {
   E.fin = true; clearInterval(tic); tic = null; guardar();
   let R = {u: '', n: 0}; try { R = JSON.parse(localStorage.getItem(RK) || '{"u":"","n":0}'); } catch (e) {}
   const ayer = new Date(Date.parse(HOY) - 864e5).toISOString().slice(0, 10);
-  if (R.u !== HOY) { R.n = R.u === ayer ? R.n + 1 : 1; R.u = HOY; try { localStorage.setItem(RK, JSON.stringify(R)); } catch (e) {} }
-  try { window.goatcounter && goatcounter.count({path: 'cruci-resuelto', event: true}); } catch (e) {}
+  if (!ANT && R.u !== HOY) { R.n = R.u === ayer ? R.n + 1 : 1; R.u = HOY; try { localStorage.setItem(RK, JSON.stringify(R)); } catch (e) {} }
+  try { window.goatcounter && goatcounter.count({path: ANT ? 'cruci-anterior-resuelto' : 'cruci-resuelto', event: true}); } catch (e) {}
   festejo(racha());
 }
 // Resuelto (pedido del dueño 02/11/2026): se puede mirar y tocar para ver la pista, pero sin abrir el teclado ni cambiar letras.
@@ -320,10 +326,11 @@ function festejo(dias, volver) {
   grid.classList.add('ok'); cerrar();
   $('#finT').textContent = fmtT(E.t);
   $('#finP').textContent = E.pistas ? `con ${E.pistas} ${E.pistas === 1 ? 'pista' : 'pistas'}` : 'sin pistas';
-  $('#finD').textContent = rachaTxt(dias);
+  $('#finD').textContent = ANT && dias.length < 2 ? '' : rachaTxt(dias);
   $('#fin').hidden = false; if (!volver) confeti(140);   // al volver a entrar ya resuelto, sin confeti otra vez
-  const txt = `Crucigrama de economía de Pulso Macro N.º ${N}: lo resolví en ${fmtT(E.t)} ${E.pistas ? 'con ' + E.pistas + ' pistas' : 'sin pistas'}. ¿Vos?\npulsomacro.com.ar/crucigrama/`;
+  const txt = `Crucigrama de economía de Pulso Macro N.º ${N}: lo resolví en ${fmtT(E.t)} ${E.pistas ? 'con ' + E.pistas + ' pistas' : 'sin pistas'}. ¿Vos?\npulsomacro.com.ar/crucigrama/${ANT ? '?d=' + HOY : ''}`;
   $('#finSh').onclick = () => { if (navigator.share) navigator.share({text: txt}).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(txt); aviso('Copiado para pegar donde quieras.'); } };
+  if (ANT) { $('#finProx').innerHTML = '<a href="/crucigrama/">Ir al crucigrama de hoy</a>'; return; }
   const cd = () => { const fin = Date.parse(HOY + 'T00:00:00-03:00') + 864e5, s = Math.max(0, (fin - Date.now()) / 1000);
     $('#finN').textContent = s > 0 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')} min` : 'unos segundos: ya salió, recargá la página'; };
   cd(); setInterval(cd, 30000);
@@ -343,6 +350,33 @@ function confeti(n) {
 }
 if (E.fin) { grid.classList.add('ok'); $('#reloj').textContent = fmtT(E.t); festejo(racha(), true); $('#fin').hidden = true; $('#yaFin').hidden = false; }
 $('#yaFin').onclick = () => $('#fin').hidden = false;
+
+// ---------- anteriores ----------
+const fLarga = d => `${+d.slice(8)} de ${MESES[+d.slice(5, 7) - 1]}`;
+const nDe = d => Math.round((Date.parse(d) - Date.parse('2026-11-01')) / 864e5) + 1;
+function estadoDe(d) { try { const e = JSON.parse(localStorage.getItem('pm-cruci-' + d + (d === '2026-11-03' ? '-eco' : '')) || '{}');
+  return e.fin ? {k: 'ok', t: 'Resuelto en ' + fmtT(e.t || 0)} : e.l && Object.keys(e.l).some(k => e.l[k]) ? {k: 'emp', t: 'Empezado'} : {k: '', t: ''}; } catch (e) { return {k: '', t: ''}; } }
+function anteriores() { const L = []; let d = new Date(Date.parse(HOY_REAL) - 864e5).toISOString().slice(0, 10);
+  while (d >= PRIMERO) { L.push(d); d = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10); } return L; }
+const ANTS = anteriores(), SIN = ANTS.filter(d => estadoDe(d).k !== 'ok').length;
+function abrirAnt() {
+  $('#antL').innerHTML = (ANT ? `<li><a href="/crucigrama/"><b>Hoy</b><span>N.º ${nDe(HOY_REAL)} · ${fLarga(HOY_REAL)}</span><em class="hoy">El del día</em></a></li>` : '') +
+    ANTS.map(d => { const e = estadoDe(d); return `<li${d === HOY ? ' class="ya"' : ''}><a href="/crucigrama/?d=${d}"><b>N.º ${nDe(d)}</b><span>${fLarga(d)}</span><em class="${e.k}">${d === HOY ? 'Abierto ahora' : e.k === 'ok' ? '✓ ' + e.t.replace('Resuelto en ', '') : e.t || 'Sin hacer'}</em></a></li>`; }).join('');
+  $('#ant').hidden = false;
+  try { window.goatcounter && goatcounter.count({path: 'cruci-anteriores', event: true}); } catch (e) {}
+}
+$('#antX').onclick = () => $('#ant').hidden = true;
+$('#ant').onclick = e => { if (e.target.id === 'ant') $('#ant').hidden = true; };
+document.querySelectorAll('[data-ant]').forEach(b => b.onclick = abrirAnt);
+if (ANTS.length) { $('#antB').hidden = false; $('#antB').textContent = SIN ? `Anteriores · ${SIN} sin hacer` : 'Anteriores'; }
+if (ANTS.some(d => d !== HOY && estadoDe(d).k !== 'ok')) { $('#finAnt').hidden = false;
+  const n = ANTS.filter(d => d !== HOY && estadoDe(d).k !== 'ok').length; $('#finAnt').textContent = `Hacer uno anterior (${n} sin hacer)`; }
+if (ANT) {
+  $('#anB').hidden = false; $('#anB').querySelector('b').textContent = `N.º ${N} · ${fLarga(HOY)}`;
+  document.title = `Crucigrama de economía N.º ${N} (${fLarga(HOY)}) | Pulso Macro`;
+  $('.cab h1').innerHTML = `Crucigrama <span>del ${fLarga(HOY)}</span>`;
+  $('#yaFin').textContent = 'Ya lo resolviste · ver tu resultado';
+}
 $('#ayuda').textContent = E.fin ? `${P.puestas.length} palabras${P.neg ? '' : ' de economía'}. Ya está resuelto: tocá un casillero para ver su pista.` : `${P.puestas.length} palabras${P.neg ? '' : ' de economía'}. Tocá un casillero para empezar; tocalo de nuevo para cambiar entre horizontal y vertical.`;
 verdes(false);
 window.__cruci = {W, H, palabras: P.puestas.map(p => p.w), _p: P.puestas, _ir: (x, y, d) => { dir = d; ir(x, y); }};

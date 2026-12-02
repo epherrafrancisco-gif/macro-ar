@@ -95,6 +95,23 @@ html[data-tema="claro"] .pistas li.hecha{color:#14653b;background:#1b74461f;text
 html[data-tema="claro"] .yafin{background:#1b744618;border-color:#1b744666;color:#145a36}
 html[data-tema="claro"] .fin p{color:#55401f}html[data-tema="claro"] .fin .d{color:#1b7446}html[data-tema="claro"] .fin{background:#3a2a10a8}html[data-tema="claro"] .fin .box{background:linear-gradient(160deg,#fff4dc,#f0dcb0 60%);border-color:#c98d16aa}
 @media (max-width:600px){main{padding:0 8px 120px}.tablero{padding:6px;border-radius:10px}#grid{--c:calc((100vw - 30px - (var(--w) - 1) * 2px) / var(--w))}.tablero:has(#grid.neg){margin:0 -4px;padding:3px}#grid.neg{--c:calc((100vw - 26px) / 11)}.pact{font-size:14px;padding:8px 12px}}
+/* anteriores (pedido del dueño 02/12/2026) */
+.anb{margin:6px 0 2px;display:inline-block;padding:6px 12px;border-radius:10px;background:#5fb4ff1f;border:1px solid #5fb4ff66;color:#cfe6ff;font-size:13.5px}
+.anb a{color:var(--acc);font-weight:600}
+.ant{position:fixed;inset:0;z-index:42;display:grid;place-items:center;background:#05080cd0;padding:16px}
+.ant .box{width:min(460px,100%);max-height:calc(100vh - 32px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;background:#141c26;border:1px solid #ffd23d66;border-radius:18px;padding:18px}
+.ant h2{margin:0;font-size:22px}.ant p{margin:0;color:var(--mut);font-size:13.5px}
+.ant ol{list-style:none;margin:4px 0 0;padding:0;overflow:auto;display:grid;gap:4px;align-content:start}
+.ant li a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff14;text-decoration:none}
+.ant li a:hover{background:#ffd23d1f;border-color:#ffd23d55}
+.ant li b{font-family:var(--mono);color:var(--acc);font-size:13px}.ant li span{font-size:14.5px}
+.ant li em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap}.ant li em.ok{color:#7dffc4;font-weight:600}.ant li em.emp{color:#ffd23d}.ant li em.hoy{color:#5fb4ff}
+.ant li.ya a{border-color:#5fb4ff88;background:#5fb4ff18}
+.ant .x{justify-self:center;background:none;border:0;color:var(--mut);font:14px var(--sans);cursor:pointer}
+html[data-tema="claro"] .ant{background:#3a2a10a8}html[data-tema="claro"] .ant .box{background:#faefd6;border-color:#c98d16aa}
+html[data-tema="claro"] .ant li a{background:#fff8ea;border-color:#e2c48e}html[data-tema="claro"] .ant li a:hover{background:#f6dfae}
+html[data-tema="claro"] .ant li em.ok{color:#14653b}html[data-tema="claro"] .ant li em.emp{color:#8a5600}html[data-tema="claro"] .ant li em.hoy{color:#1b5fd0}
+html[data-tema="claro"] .anb{background:#1b5fd014;border-color:#1b5fd055;color:#1d3a66}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -106,6 +123,7 @@ html[data-tema="claro"] .fin p{color:#55401f}html[data-tema="claro"] .fin .d{col
 <main>
   <div class="cab">
     <div class="fe" id="fecha"></div>
+    <div class="anb" id="anB" hidden>Estás haciendo uno anterior: <b></b> · <a href="/crucigrama/">ir al de hoy</a></div>
     <h1>Crucigrama <span>del día</span></h1>
     <p>Uno nuevo cada día, igual para todos y todo de economía: dólar, bolsa, inflación, bancos centrales y monedas del mundo. Mañana hay otro.</p>
   </div>
@@ -113,7 +131,7 @@ html[data-tema="claro"] .fin p{color:#55401f}html[data-tema="claro"] .fin .d{col
     <div>
       <div class="pact" id="pAct" role="button" tabindex="0">Tocá un casillero para empezar.</div>
       <div class="tablero"><div id="grid" aria-label="Crucigrama"></div></div>
-      <div class="btns"><button type="button" id="pista">Una letra de ayuda</button></div>
+      <div class="btns"><button type="button" id="pista">Una letra de ayuda</button><button type="button" id="antB" data-ant hidden>Anteriores</button></div>
       <button type="button" class="yafin" id="yaFin" hidden>Ya lo resolviste hoy · ver tu resultado</button>
       <p class="ayuda" id="ayuda"></p>
     </div>
@@ -124,18 +142,24 @@ html[data-tema="claro"] .fin p{color:#55401f}html[data-tema="claro"] .fin .d{col
   </div>
 </main>
 <div class="aviso" id="aviso" hidden></div>
+<div class="ant" id="ant" hidden><div class="box" role="dialog" aria-label="Crucigramas anteriores">
+  <h2>Crucigramas anteriores</h2>
+  <p>Elegí el día que quieras hacer. Lo que avances queda guardado en este dispositivo.</p>
+  <ol id="antL"></ol>
+  <button type="button" class="x" id="antX">Cerrar</button>
+</div></div>
 <div class="fin" id="fin" hidden><div class="box">
   <h2>¡Lo resolviste!</h2>
   <div class="t" id="finT">0:00</div>
   <p id="finP"></p>
   <p class="d" id="finD"></p>
-  <p>El próximo sale en <b id="finN"></b>.</p>
-  <div class="acc"><button type="button" class="pri" id="finSh">Compartir mi tiempo</button><a href="/verdadero-o-falso/">Mientras tanto: Verdadero o falso</a></div>
+  <p id="finProx">El próximo sale en <b id="finN"></b>.</p>
+  <div class="acc"><button type="button" class="pri" id="finSh">Compartir mi tiempo</button><button type="button" id="finAnt" data-ant hidden>Hacer uno anterior</button><a href="/verdadero-o-falso/">Mientras tanto: Verdadero o falso</a></div>
   <button type="button" class="x" id="finX">Cerrar</button>
 </div></div>
 <script src="palabras.js?v=8"></script>
 <script src="plan.js?v=2"></script>
 <script src="grillas.js?v=4"></script>
-<script src="crucigrama.js?v=16"></script>
+<script src="crucigrama.js?v=17"></script>
 </body>
 </html>
