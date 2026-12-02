@@ -90,6 +90,51 @@ html[data-tema="claro"] .op.si{background:#1b8a4c22;color:#0d4a28}html[data-tema
 html[data-tema="claro"] .carta.ok{background:linear-gradient(160deg,#cdeedb,#faefd6 75%)}html[data-tema="claro"] .carta.mal{background:linear-gradient(160deg,#f6d0d3,#faefd6 75%)}
 html[data-tema="claro"] .nota{color:#55401f}html[data-tema="claro"] .sig{color:#fff8ea}
 html[data-tema="claro"] .aviso{background:#c98d161f;border-color:#c98d1666;color:#6b4300}
+/* banderas */
+.flg{display:block;width:min(260px,70%);aspect-ratio:4/3;object-fit:cover;margin:4px 0 14px;border-radius:10px;box-shadow:0 8px 26px #0008,0 0 0 1px #ffffff22}
+.modo.bd{background:linear-gradient(150deg,#ff5c8a22,#141c26 70%)}.modo.bd svg,.modo.bd em{color:#ff7ab3}
+.modo.mp{background:linear-gradient(150deg,#b57bff26,#141c26 70%)}.modo.mp svg,.modo.mp em{color:#c9a2ff}
+body.bd .filt button[aria-pressed="true"]{background:#ff7ab3;color:#2a0614}body.bd .kick{color:#ff7ab3}
+html[data-tema="claro"] .modo.bd svg,html[data-tema="claro"] .modo.bd em{color:#b0245a}html[data-tema="claro"] .modo.mp svg,html[data-tema="claro"] .modo.mp em{color:#6a2fc0}
+/* en el mapa (pedido del dueño 02/12/2026: "que el mapa sea grande y bien copado") */
+#mapaJ{--oc1:#0b2540;--oc2:#06121f;--tierra:#1d2b3a;--borde:#3a5068;--hover:#2b4560;--grat:#ffffff10}
+html[data-tema="claro"] #mapaJ{--oc1:#cfe6f2;--oc2:#9cc6de;--tierra:#f3e3bf;--borde:#b8935a;--hover:#ead19a;--grat:#2a1c0c14}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
+.mq{flex:1;min-width:220px;font-size:clamp(20px,4.6vw,28px);font-weight:700;line-height:1.15}
+.mq i{font-style:normal;background:linear-gradient(90deg,#c9a2ff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mq small{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#c9a2ff;margin-bottom:4px}
+.mpts{display:flex;gap:8px;font:600 13px var(--mono);color:var(--mut)}.mpts b{color:var(--fg)}
+.mapw{position:relative;width:min(1400px,100vw);margin-left:50%;transform:translateX(-50%);height:min(74vh,780px);min-height:360px;border-radius:18px;overflow:hidden;border:1px solid #ffffff1f;background:radial-gradient(ellipse at 50% 40%,var(--oc1),var(--oc2));touch-action:none;cursor:crosshair}
+@media (max-width:640px){.mapw{border-radius:0;border-left:0;border-right:0;height:64vh}.mres{gap:10px;padding:8px 8px 8px 12px;bottom:10px;width:calc(100% - 20px)}.mres b{font-size:15px;white-space:nowrap}.mres .pt{font-size:20px}.mres button{padding:10px 12px;margin-left:auto}}
+.mapw svg{display:block;width:100%;height:100%}
+.mapw .sph{fill:url(#ocg)}.mapw .grat{fill:none;stroke:var(--grat);stroke-width:.6px;vector-effect:non-scaling-stroke}
+.mapw .pais{fill:var(--tierra);stroke:var(--borde);stroke-width:.5px;vector-effect:non-scaling-stroke;transition:fill .15s}
+@media (hover:hover){.mapw .pais:hover{fill:var(--hover)}}
+.mapw .pais.ok{fill:#2fd27a;stroke:#b9ffd8}.mapw .pais.casi{fill:#ffb13d;stroke:#ffe3b0}.mapw .pais.lejos{fill:#ff4d5e;stroke:#ffc2c8}
+.mapw .linea{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #000a)}
+html[data-tema="claro"] .mapw .linea{stroke:#2a1c0c;filter:none}
+.mapw .tap{fill:#fff;stroke:#0e1319;stroke-width:2px;vector-effect:non-scaling-stroke}
+.mapw .obj{fill:#2fd27a;stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+.mapw .pulso{fill:none;stroke:#2fd27a;stroke-width:2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pul 1.4s ease-out infinite}
+@keyframes pul{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.mapw .etq{font-weight:700;font-family:var(--sans);fill:#fff;paint-order:stroke;stroke:#000c;stroke-width:3px;pointer-events:none}
+html[data-tema="claro"] .mapw .etq{fill:#2a1c0c;stroke:#fffaf0}
+.zbt{position:absolute;right:12px;top:12px;display:grid;gap:6px;z-index:2}
+.zbt button{width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0e1319cc;color:#fff;font:700 20px var(--sans);cursor:pointer}
+html[data-tema="claro"] .zbt button{background:#fffaf0dd;color:#2a1c0c;border-color:#d9b77a}
+.mres{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:#0e1319ee;border:1px solid #ffffff2a;box-shadow:0 10px 30px #000a;max-width:calc(100% - 24px)}
+html[data-tema="claro"] .mres{background:#fffaf0f2;border-color:#d9b77a}
+.mres b{font-size:17px}.mres span{font-size:13px;color:var(--mut)}.mres .pt{font:800 22px var(--mono);color:#2fd27a}
+.mres button{border:0;border-radius:10px;padding:10px 16px;font:700 15px var(--sans);background:linear-gradient(90deg,#c9a2ff,var(--acc2));color:#0a0618;cursor:pointer;white-space:nowrap}
+.mayuda{position:absolute;left:12px;top:12px;max-width:calc(100% - 80px);z-index:2;font-size:12.5px;color:#ffffffb0;background:#0e131999;padding:6px 10px;border-radius:10px;pointer-events:none}
+html[data-tema="claro"] .mayuda{color:#2a1c0cb0;background:#fffaf0bb}
+.mfin{margin:14px auto 0;max-width:520px;text-align:center;padding:22px;border-radius:18px;border:1px solid #c9a2ff66;background:linear-gradient(160deg,#2a1a44,#141c26 70%)}
+html[data-tema="claro"] .mfin{background:#faefd6;border-color:#d9b77a}
+.mfin .t{font:800 56px/1 var(--mono);background:linear-gradient(90deg,#c9a2ff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mfin p{color:var(--mut);margin:8px 0}.mfin .acc{display:grid;gap:8px;margin-top:12px}
+.mfin button{padding:12px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff10;color:var(--fg);font:600 15px var(--sans);cursor:pointer}
+.mfin button.pri{border:0;background:linear-gradient(90deg,#c9a2ff,var(--acc2));color:#0a0618}
+body.mp .filt button[aria-pressed="true"]{background:#c9a2ff;color:#1a0a33}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -101,11 +146,13 @@ html[data-tema="claro"] .aviso{background:#c98d161f;border-color:#c98d1666;color
 <main>
   <section id="inicio">
     <h1>Geografía <span>del mundo</span></h1>
-    <p class="lead">Elegí a qué jugar. Tres opciones por pregunta: acertá seguidas y armá tu racha.</p>
+    <p class="lead">Elegí a qué jugar: capitales, banderas, de todo un poco o encontrar lugares en el mapa.</p>
     <div class="modos">
       <button type="button" class="modo" data-modo="paises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>Capitales de países</b><small>Las capitales de todos los países del mundo.</small><em id="nP"></em></button>
       <button type="button" class="modo pv" data-modo="prov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Capitales de provincias</b><small>Provincias, estados y regiones de países de todo el mundo.</small><em id="nV"></em></button>
       <button type="button" class="modo td" data-modo="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l6-10 4 6 3-4 5 8z"/><path d="M2 21c2-1.3 4-1.3 6 0s4 1.3 6 0 4-1.3 6 0"/></svg><b>De todo</b><small>Ríos, mares, montañas, ciudades, islas, desiertos y más, al azar.</small><em id="nT"></em></button>
+      <button type="button" class="modo bd" data-modo="banderas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/></svg><b>Banderas</b><small>¿De qué país es cada bandera? Todas las del mundo.</small><em id="nB"></em></button>
+      <button type="button" class="modo mp" data-modo="mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><b>En el mapa</b><small>Te nombra un país, una ciudad o un lugar y lo tocás en el mapa. Mientras más cerca, más puntos.</small><em>10 por partida</em></button>
     </div>
     <p class="mas">También: <a href="/crucigrama/">Crucigrama</a> · <a href="/verdadero-o-falso/">Verdadero o falso</a></p>
   </section>
@@ -123,9 +170,23 @@ html[data-tema="claro"] .aviso{background:#c98d161f;border-color:#c98d1666;color
     <div class="aviso" id="aviso" hidden></div>
     <div class="pie"><span>Racha <b id="racha">0</b></span><span>Tu récord <b id="rec">0</b></span><span>Aciertos <b id="tot">0/0</b></span></div>
   </section>
+
+  <section id="mapaJ" hidden>
+    <div class="barra"><span>En el mapa</span><button type="button" id="mCambiar">Cambiar</button></div>
+    <div class="filt" id="mFilt"></div>
+    <div class="mhead"><div class="mq" id="mq"></div><div class="mpts"><span>Ronda <b id="mR">1/10</b></span><span>Puntos <b id="mP">0</b></span></div></div>
+    <div class="mapw" id="mapw">
+      <div class="mayuda" id="mAy">Tocá donde creas que está. Acercá con dos dedos o la ruedita.</div>
+      <div class="zbt"><button type="button" id="zMas" aria-label="Acercar">+</button><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zCasa" aria-label="Ver todo" style="font-size:15px">⤢</button></div>
+      <div class="mres" id="mRes" hidden></div>
+    </div>
+    <div class="mfin" id="mFin" hidden></div>
+  </section>
 </main>
 <script src="capitales.js?v=1"></script>
 <script src="general.js?v=1"></script>
+<script src="paises.js?v=1"></script>
+<script src="lugares.js?v=1"></script>
 <script>
 (function () {
 'use strict';
@@ -148,18 +209,26 @@ function capitales(fuente, prov) {
   return Q;
 }
 const QP = capitales(CAP_PAISES, false), QV = capitales(CAP_PROV, true);
+// Banderas: las 2 incorrectas son del mismo continente (si no, es regalado)
+const POR_CONT = {}; for (const [n, , , , c] of GEO_PAISES) (POR_CONT[c] = POR_CONT[c] || []).push(n);
+// banderas casi iguales: nunca juntas como opciones (no se pueden distinguir de verdad)
+const GEMELAS = [['id', 'mc'], ['td', 'ro'], ['lu', 'nl'], ['ie', 'ci'], ['ml', 'gn'], ['pl', 'id'], ['pl', 'mc']];
+const A2 = Object.fromEntries(GEO_PAISES.map(x => [x[0], x[1]]));
+const gemela = (a, b) => GEMELAS.some(([x, y]) => (A2[a] === x && A2[b] === y) || (A2[a] === y && A2[b] === x));
+const QB = GEO_PAISES.map(([n, a2, , , c]) => ({ban: 1, p: `<img class="flg" src="/vendor/flags/${a2}.svg" alt="Bandera">¿De qué país es esta bandera?`, c: n, pool: POR_CONT[c], g: c, k: c}));
 const QG = [];
 for (const g in GEO_GENERAL) for (const [p, c, d, nota] of GEO_GENERAL[g]) QG.push({p, c, d, g, nota, k: g});
 // "De todo": las generales más una parte de capitales (si no, salen demasiadas capitales: hay más de 500)
 const muestra = (a, n) => mezclar(a.slice()).slice(0, n);
-const BASE = {paises: QP, prov: QV, todo: null};
-const todoMazo = () => [...QG, ...muestra(QP, Math.round(QG.length * .35)), ...muestra(QV, Math.round(QG.length * .2))];
+const BASE = {paises: QP, prov: QV, todo: null, banderas: QB};
+const todoMazo = () => [...QG, ...muestra(QP, Math.round(QG.length * .35)), ...muestra(QV, Math.round(QG.length * .2)), ...muestra(QB, Math.round(QG.length * .25))];
 // Grupos para el filtro de arriba
-const GRUPOS = {paises: Object.keys(CAP_PAISES), prov: Object.keys(CAP_PROV), todo: [...Object.keys(GEO_GENERAL), 'Capitales']};
+const GRUPOS = {paises: Object.keys(CAP_PAISES), prov: Object.keys(CAP_PROV), todo: [...Object.keys(GEO_GENERAL), 'Capitales', 'Banderas'], banderas: Object.keys(POR_CONT)};
 $('#nP').textContent = QP.length + ' países';
 $('#nV').textContent = QV.length + ' preguntas · ' + Object.keys(CAP_PROV).length + ' países';
-$('#nT').textContent = (QG.length + QP.length + QV.length) + ' preguntas';
-const enGrupo = (p, f) => f === 'todo' || p.g === f || (f === 'Capitales' && p.src);
+$('#nT').textContent = (QG.length + QP.length + QV.length + QB.length) + ' preguntas';
+$('#nB').textContent = QB.length + ' banderas';
+const enGrupo = (p, f) => f === 'todo' || (p.g === f && (M !== 'todo' || !p.pool)) || (f === 'Capitales' && p.src) || (f === 'Banderas' && p.pool);
 
 let M = null, F = 'todo', mazo = [], q = null, racha = 0, ok = 0, tot = 0, respondida = false;
 const recKey = () => 'pm-geo-rec-' + M;
@@ -171,19 +240,21 @@ function filtros() {
 $('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; filtros(); mazo = []; racha = 0; pintarPie(); nueva(); };
 
 function empezar(m) {
+  if (m === 'mapa') return mapaEmpezar();
   M = m; F = 'todo'; mazo = []; racha = 0; ok = 0; tot = 0;
-  document.body.classList.toggle('pv', m === 'prov'); document.body.classList.toggle('td', m === 'todo');
+  document.body.classList.toggle('pv', m === 'prov'); document.body.classList.toggle('td', m === 'todo'); document.body.classList.toggle('bd', m === 'banderas');
   $('#inicio').hidden = true; $('#juego').hidden = false; $('#chip').hidden = false;
-  $('#modoT').textContent = {paises: 'Capitales de países', prov: 'Capitales de provincias, estados y regiones', todo: 'De todo'}[m];
+  $('#modoT').textContent = {paises: 'Capitales de países', prov: 'Capitales de provincias, estados y regiones', todo: 'De todo', banderas: 'Banderas'}[m];
   filtros(); pintarPie(); nueva(); gc('geografia-' + m);
   scrollTo(0, 0);
 }
 document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => empezar(b.dataset.modo));
-$('#cambiar').onclick = () => { $('#juego').hidden = true; $('#inicio').hidden = false; $('#chip').hidden = true; document.body.classList.remove('pv', 'td'); };
+$('#cambiar').onclick = () => { $('#juego').hidden = true; $('#inicio').hidden = false; $('#chip').hidden = true; document.body.classList.remove('pv', 'td', 'bd'); };
 
 // Dos opciones incorrectas de la misma región o del mismo país (si no, cualquiera es obvia).
 function distractores(p) {
   if (p.d) return p.d.slice();
+  if (p.pool) return mezclar(p.pool.filter(c => c !== p.c && !(p.ban && gemela(c, p.c)))).slice(0, 2);
   let pool = p.src[p.g].map(x => x[1]).filter(c => c !== p.c);
   pool = [...new Set(pool)];
   if (pool.length < 2) pool = [...new Set(Object.values(p.src).flat().map(x => x[1]).filter(c => c !== p.c))];
@@ -191,10 +262,10 @@ function distractores(p) {
 }
 
 function nueva() {
-  if (!mazo.length) { mazo = mezclar((M === 'todo' && F === 'todo' ? todoMazo() : (BASE[M] || [...QG, ...QP, ...QV])).filter(p => enGrupo(p, F))); if (q && mazo.length > 1 && mazo[mazo.length - 1].p === q.p) mazo.unshift(mazo.pop()); }
+  if (!mazo.length) { mazo = mezclar((M === 'todo' && F === 'todo' ? todoMazo() : (BASE[M] || [...QG, ...QP, ...QV, ...QB])).filter(p => enGrupo(p, F))); if (q && mazo.length > 1 && mazo[mazo.length - 1].p === q.p) mazo.unshift(mazo.pop()); }
   q = mazo.pop(); respondida = false;
   const ops = mezclar([q.c, ...distractores(q)]);
-  $('#kick').textContent = M === 'todo' && q.src ? 'Capitales · ' + q.k : q.k;
+  $('#kick').textContent = M === 'todo' && q.src ? 'Capitales · ' + q.k : M === 'todo' && q.pool ? 'Banderas · ' + q.k : q.k;
   $('#preg').innerHTML = q.p;
   $('#ops').innerHTML = ops.map((c, i) => `<button type="button" class="op" data-c="${c.replace(/"/g, '&quot;')}"><span class="l">${'ABC'[i]}</span>${c}</button>`).join('');
   $('#carta').className = 'carta'; $('#nota').hidden = true; $('#sig').hidden = true; $('#aviso').hidden = true;
@@ -247,9 +318,140 @@ function confeti(n) {
     for (const q of ps) { q.y += q.vy; q.x += q.vx + Math.sin(q.g) * .6; q.g += .08; x.save(); x.globalAlpha = Math.max(0, Math.min(1, 3 - k)); x.translate(q.x, q.y); x.rotate(q.g); x.fillStyle = q.c; x.fillRect(-q.s, -q.s / 2, q.s * 2, q.s); x.restore(); }
     if (k < 3) requestAnimationFrame(p); else cv.remove(); })(t0);
 }
+// ---------- En el mapa (pedido del dueño 02/12/2026) ----------
+// Mapa del mundo de Natural Earth 1:50m (world-atlas, dominio público) con d3; zoom con dos dedos, la ruedita o los botones.
+// Países: tocar adentro = 100 puntos; si no, según la distancia al borde más cercano. Ciudades y lugares: distancia al punto.
+const MR = 6371, RONDAS = 10;
+const MGRUPOS = ['Países del mundo', 'América', 'Europa', 'Asia', 'África', 'Oceanía', 'Ciudades', 'Lugares famosos'];
+let MF = 'Países del mundo', MQ = null, mMazo = [], mRonda = 0, mPts = 0, mListo = false, mResp = false;
+const MM = {};   // d3, mapa, proyección, zoom
+const cargar = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function mapaEmpezar() {
+  document.body.classList.add('mp');
+  $('#inicio').hidden = true; $('#juego').hidden = true; $('#mapaJ').hidden = false; scrollTo(0, 0);
+  mFiltros(); gc('geografia-mapa');
+  if (!mListo) {
+    $('#mq').textContent = 'Cargando el mapa…';
+    try {
+      if (!window.d3) await cargar('/vendor/d3-7.8.5.min.js');
+      if (!window.topojson) await cargar('/vendor/topojson-3.0.2.min.js');
+      const topo = await (await fetch('mapa.json?v=1')).json();
+      mArmar(topo); mListo = true;
+    } catch (e) { $('#mq').textContent = 'No se pudo cargar el mapa. Probá recargar la página.'; return; }
+  }
+  mPartida();
+}
+function mFiltros() { $('#mFilt').innerHTML = MGRUPOS.map(g => `<button type="button" data-f="${g}" aria-pressed="${g === MF}">${g}</button>`).join(''); }
+$('#mFilt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; MF = b.dataset.f; mFiltros(); if (mListo) mPartida(); };
+$('#mCambiar').onclick = () => { $('#mapaJ').hidden = true; $('#inicio').hidden = false; document.body.classList.remove('mp'); };
+
+function mArmar(topo) {
+  const w = $('#mapw'), W = w.clientWidth, H = w.clientHeight;
+  const feats = topojson.feature(topo, topo.objects.countries).features;
+  MM.porId = {}; for (const f of feats) MM.porId[f.id] = f;
+  // En el celular (pantalla alta) el mundo llena el ALTO y se desliza de costado: así se ve grande (pedido del dueño)
+  const AR = 1.95, PW = W / H < AR ? Math.round(H * AR) : W, PH = H;
+  MM.proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [PW - 8, PH - 8]], {type: 'Sphere'});
+  MM.path = d3.geoPath(MM.proj);
+  const svg = d3.select(w).insert('svg', ':first-child').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet');
+  svg.append('defs').html('<radialGradient id="ocg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="var(--oc1)"/><stop offset="1" stop-color="var(--oc2)"/></radialGradient>');
+  const g = svg.append('g');
+  g.append('path').attr('class', 'sph').attr('d', MM.path({type: 'Sphere'}));
+  g.append('path').attr('class', 'grat').attr('d', MM.path(d3.geoGraticule10()));
+  MM.paises = g.append('g').selectAll('path').data(feats).join('path').attr('class', 'pais').attr('d', MM.path);
+  MM.capa = g.append('g');
+  MM.svg = svg; MM.g = g; MM.W = W; MM.H = H;
+  const x0 = Math.max(W - PW, Math.min(0, W / 2 - MM.proj([-35, 0])[0]));   // arranca con América y el Atlántico a la vista
+  MM.base = d3.zoomIdentity.translate(x0, 0);
+  MM.zoom = d3.zoom().scaleExtent([Math.min(1, W / PW), 24]).translateExtent([[0, 0], [PW, PH]]).clickDistance(8)
+    .on('zoom', ev => { MM.k = ev.transform.k; g.attr('transform', ev.transform); MM.capa.selectAll('[data-r]').attr('r', function () { return +this.dataset.r / ev.transform.k; });
+      MM.capa.selectAll('.etq').attr('font-size', 14 / ev.transform.k).attr('stroke-width', 3 / ev.transform.k); });
+  svg.call(MM.zoom).on('dblclick.zoom', null).call(MM.zoom.transform, MM.base);
+  MM.k = 1;
+  svg.on('click', ev => {
+    if (mResp || !MQ) return;
+    const [x, y] = d3.zoomTransform(svg.node()).invert(d3.pointer(ev, svg.node()));
+    const ll = MM.proj.invert([x, y]); if (!ll || !isFinite(ll[0]) || !isFinite(ll[1]) || Math.abs(ll[1]) > 90) return;
+    const v = MM.proj(ll); if (!v || Math.hypot(v[0] - x, v[1] - y) > 2) return;   // tocó afuera del planeta
+    mResolver(ll);
+  });
+  $('#zMas').onclick = () => svg.transition().duration(300).call(MM.zoom.scaleBy, 1.8);
+  $('#zMenos').onclick = () => svg.transition().duration(300).call(MM.zoom.scaleBy, 1 / 1.8);
+  $('#zCasa').onclick = () => svg.transition().duration(500).call(MM.zoom.transform, MM.base);
+}
+function mPool() {
+  if (MF === 'Ciudades' || MF === 'Lugares famosos') return GEO_LUGARES[MF].map(([n, d, lat, lon]) => ({t: 'pt', n, d, ll: [lon, lat], k: MF === 'Ciudades' ? 'Ciudad' : 'Lugar'}));
+  return GEO_PAISES.filter(p => MM.porId[p[3]] && (MF === 'Países del mundo' || p[4] === MF)).map(([n, , , id, c]) => ({t: 'pais', n, f: MM.porId[id], k: c}));
+}
+function mPartida() {
+  mMazo = mezclar(mPool()).slice(0, RONDAS); mRonda = 0; mPts = 0; $('#mFin').hidden = true; $('#mapw').hidden = false; mSig();
+}
+function mLimpiar() { MM.capa.selectAll('*').remove(); MM.paises.classed('ok casi lejos', false); }
+function mSig() {
+  mLimpiar(); $('#mRes').hidden = true; mResp = false;
+  if (mRonda >= mMazo.length) return mTerminar();
+  MQ = mMazo[mRonda++];
+  $('#mq').innerHTML = `<small>${MQ.k}${MQ.d ? ' · ' + MQ.d : ''}</small>¿Dónde está <i>${MQ.n}</i>?`;
+  $('#mR').textContent = mRonda + '/' + mMazo.length; $('#mP').textContent = mPts;
+  MM.svg.transition().duration(500).call(MM.zoom.transform, MM.base);
+}
+// distancia (km) del punto tocado al país: 0 si cae adentro; si no, al vértice más cercano de su borde
+function mDistPais(ll, f) {
+  if (d3.geoContains(f, ll)) return [0, ll];
+  let best = Infinity, bp = null;
+  const rec = c => { if (typeof c[0] === 'number') { const d = d3.geoDistance(ll, c); if (d < best) { best = d; bp = c; } } else c.forEach(rec); };
+  rec(f.geometry.coordinates);
+  return [best * MR, bp];
+}
+function mResolver(ll) {
+  mResp = true; $('#mAy').hidden = true;
+  let km, punto;
+  if (MQ.t === 'pais') [km, punto] = mDistPais(ll, MQ.f);
+  else { punto = MQ.ll; km = d3.geoDistance(ll, punto) * MR; }
+  const tol = MQ.t === 'pais' ? 0 : 25;
+  const pts = km <= tol ? 100 : Math.max(0, Math.round(100 * Math.exp(-(km - tol) / (MQ.t === 'pais' ? 900 : 700))));
+  mPts += pts;
+  const cls = pts >= 70 ? 'ok' : pts >= 30 ? 'casi' : 'lejos';
+  const k = MM.k || 1, P = MM.proj;
+  if (MQ.t === 'pais') MM.paises.filter(d => d === MQ.f).classed(cls, true).raise();
+  if (km > 0) MM.capa.append('path').attr('class', 'linea').attr('d', MM.path({type: 'LineString', coordinates: [ll, punto]}));
+  const [tx, ty] = P(ll); MM.capa.append('circle').attr('class', 'tap').attr('cx', tx).attr('cy', ty).attr('data-r', 6).attr('r', 6 / k);
+  const [ox, oy] = P(MQ.t === 'pais' ? d3.geoCentroid(MQ.f) : punto);
+  if (MQ.t === 'pt') {
+    MM.capa.append('circle').attr('class', 'pulso').attr('cx', ox).attr('cy', oy).attr('data-r', 8).attr('r', 8 / k);
+    MM.capa.append('circle').attr('class', 'obj').attr('cx', ox).attr('cy', oy).attr('data-r', 7).attr('r', 7 / k);
+  }
+  MM.capa.append('text').attr('class', 'etq').attr('x', ox).attr('y', oy - 12 / k).attr('text-anchor', 'middle').attr('font-size', 14 / k).attr('stroke-width', 3 / k).text(MQ.n);
+  // encuadrar lo tocado y el objetivo
+  const caja = MQ.t === 'pais' ? MM.path.bounds(MQ.f) : [[ox, oy], [ox, oy]];
+  const x0 = Math.min(caja[0][0], tx), y0 = Math.min(caja[0][1], ty), x1 = Math.max(caja[1][0], tx), y1 = Math.max(caja[1][1], ty);
+  const esc = Math.max(1, Math.min(8, .75 / Math.max((x1 - x0) / MM.W, (y1 - y0) / MM.H, .02)));
+  const t = d3.zoomIdentity.translate(MM.W / 2, MM.H / 2).scale(esc).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  if ([x0, y0, x1, y1, esc].every(isFinite)) setTimeout(() => MM.svg.interrupt().transition().duration(800).call(MM.zoom.transform, t), 60);   // después de que termine el toque (si no, con el dedo el zoom da NaN)
+  const txt = km <= tol ? (MQ.t === 'pais' ? '¡Adentro!' : '¡Justo ahí!') : `A ${Math.round(km).toLocaleString('es-AR')} km`;
+  $('#mRes').innerHTML = `<div class="pt" style="color:${pts >= 70 ? '#2fd27a' : pts >= 30 ? '#ffb13d' : '#ff4d5e'}">+${pts}</div><div><b>${txt}</b><br><span>${MQ.n}${MQ.d ? ', ' + MQ.d : ''}</span></div><button type="button" id="mSigB">${mRonda >= mMazo.length ? 'Ver resultado' : 'Siguiente'}</button>`;
+  $('#mRes').hidden = false; $('#mSigB').onclick = mSig; $('#mP').textContent = mPts;
+  if (pts === 100) confeti(50);
+  if (navigator.vibrate) try { navigator.vibrate(pts >= 70 ? 15 : [30, 40, 30]); } catch (e) {}
+}
+function mTerminar() {
+  MQ = null; const key = 'pm-geo-mapa-' + MF, rec = LS.get(key, 0), nuevo = mPts > rec; if (nuevo) LS.set(key, mPts);
+  const max = mMazo.length * 100;
+  $('#mFin').innerHTML = `<div class="t">${mPts}</div><p>de ${max} puntos posibles · ${MF}</p><p>${nuevo ? '¡Nuevo récord!' : 'Tu récord: ' + rec}</p>
+    <div class="acc"><button type="button" class="pri" id="mOtra">Jugar otra vez</button><button type="button" id="mCompartir">Compartir</button></div>`;
+  $('#mFin').hidden = false; $('#mRes').hidden = true; $('#mq').innerHTML = '¡Terminaste!';
+  mLimpiar(); MM.svg.transition().duration(700).call(MM.zoom.transform, MM.base);
+  $('#mOtra').onclick = mPartida;
+  const txt = `Saqué ${mPts} de ${max} puntos en "En el mapa" (${MF}) de Pulso Macro. ¿Vos?\npulsomacro.com.ar/geografia/`;
+  $('#mCompartir').onclick = () => { if (navigator.share) navigator.share({text: txt}).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(txt); aviso('Copiado'); } };
+  if (nuevo || mPts >= max * .7) confeti(140);
+  gc('geografia-mapa-fin');
+}
+document.addEventListener('keydown', e => { if (!$('#mapaJ').hidden && (e.key === 'Enter' || e.key === ' ') && mResp && !$('#mRes').hidden) { e.preventDefault(); mSig(); } });
+
 const pedido = new URLSearchParams(location.search).get('modo');
-if (pedido === 'paises' || pedido === 'prov' || pedido === 'todo') empezar(pedido);
-window.__cap = {QG, get q() { return q; }};
+if (['paises', 'prov', 'todo', 'banderas', 'mapa'].includes(pedido)) empezar(pedido);
+window.__cap = {QG, get q() { return q; }, get mq() { return MQ; }, mClick: (lon, lat) => mResolver([lon, lat])};
 })();
 </script>
 </body>

@@ -749,6 +749,14 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   a la izquierda Crucigrama (`/crucigrama/`), a la derecha Verdadero o falso. Chicos, para que en el celular se vea
   "¿Qué querés ver?" abajo. `portada.json` ya no lo usa la portada (queda generado, sin uso). Bandera argentina para los reels: `vendor/flags/ar.svg`.
 
+- Más alto o más bajo (pedido del dueño 02/12/2026: "metelo bien a fondo en verdadero o falso, así habrá más variedad"):
+  `scripts/mayormenor.py` (paso del workflow `verdadero-o-falso.yml`, baja solo si `mayormenor.json` tiene más de 6 días) trae del
+  Banco Mundial el último dato (`mrnev=1`, nada de más de 6 años) de 16 indicadores (población, superficie, PBI, PBI por habitante,
+  esperanza de vida, exportaciones, turistas, densidad, urbanización, hijos por mujer, internet, peso del agro, gasto militar,
+  desempleo, inflación, CO₂) para ~85 países conocidos; verdadero.py lo pasa como `P.mm`. En juego.js: Argentina contra todos,
+  45 pares al azar por indicador entre los conocidos (`FAMM`) y un país contra un número redondo (ni regalado ni imposible: entre
+  1,35 y 4 veces). Solo diferencias grandes (función de cada indicador en `IND`). "Más"/"menos" y el orden salen de un hash del
+  par (la misma pregunta siempre igual escrita). Formatos `mm` (peso 9) y `mmu` (3) en `FMT`.
 - Más dopamina (pedido del dueño 01/11/2026, "la mayor dopamina posible" y "pantalla roja si perdés"): al acertar, destello
   verde de pantalla (`fx('bien')`), anillos desde el botón (`onda`), número gigante "+N ×racha" (`grande`), confeti 45-110
   y lluvia desde arriba con racha ≥5 (`lluvia`), medidor de racha `#med` ("faltan N para el próximo hito"). Al errar:
@@ -775,6 +783,15 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   Filtro por grupo arriba (fila deslizable en celular). Racha, récord por modo (`pm-geo-rec-<modo>`), confeti a 5/10/20/30/50/75/100,
   verde y pasa sola al acertar (si hay nota, espera "Siguiente"); rojo y la correcta al errar. Teclas 1-3/A-C y Enter. Modo claro.
   GoatCounter `geografia-<modo>`, `geografia-acierto`, `geografia-error`. En sitemap (paginas.py).
+- Banderas (`?modo=banderas`, pedido del dueño 02/12/2026): 191 países de `geografia/paises.js` (`GEO_PAISES` = [nombre, iso2,
+  iso3, numérico, continente]), bandera de `vendor/flags/<iso2>.svg` (están las 270 de flag-icons; `ar.svg` es la simplificada
+  propia, no pisarla), 2 incorrectas del mismo continente, nunca dos casi iguales juntas (`GEMELAS`). "De todo" suma un 25 % de banderas.
+- En el mapa (`?modo=mapa`, `#mapaJ`, pedido del dueño 02/12/2026: "que el mapa sea grande y bien copado"): 10 rondas; tocar dónde
+  está un país (por continente), una ciudad o un lugar famoso (`geografia/lugares.js`, `GEO_LUGARES` [nombre, país, lat, lon]).
+  d3 + topojson de `vendor/` (se cargan al entrar), `geografia/mapa.json` (countries-50m de world-atlas, ids numéricos ISO, sin
+  nombres). Natural Earth, zoom con rueda/pellizco y botones; puntaje 0-100 por distancia (país: 0 km si cae adentro; ciudad: 25 km
+  de tolerancia); al responder pinta el país, la línea punteada y la distancia, y encuadra los dos puntos. Récord `pm-geo-mapa-<filtro>`.
+  Toques fuera de la esfera se ignoran (si no, el zoom quedaba en NaN). `window.__cap.mClick(lon, lat)` para pruebas.
 - Inicio: tercer botón de `.juegos#pLive` (`.jk`); desde el 02/12/2026 los tres en 3 columnas (en compu máx. 260 px cada uno; en
   celular ícono arriba del nombre y sin la bajada, para que entre "Verdadero o falso").
 

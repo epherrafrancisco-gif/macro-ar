@@ -415,6 +415,72 @@ const vf = (id, key, fl, kick, claim, ok, exp, src, go, score) => add({id: 'vf-'
     vf('crec-' + iso, o.k, o.fl, 'Crecimiento', rev ? `En los últimos 10 años, ${o.n} tuvo más años de crecimiento que Argentina` : `En los últimos 10 años, Argentina tuvo más años de crecimiento que ${o.n}`, rev ? nb > na : na > nb,
       `Argentina creció ${na} de 10 años (${yrs[0]}–${yrs[9]}); ${o.n}, ${nb}.`, 'Fuente: Banco Mundial.', [o.k, 'Ver ' + o.n]);
   }
+  // MÁS ALTO O MÁS BAJO (pedido del dueño 02/12/2026: "metelo bien a fondo en verdadero o falso"). Datos del Banco Mundial
+  // (mayormenor.json de scripts/mayormenor.py): dos países y un dato, o un país contra un número redondo. Solo con diferencias
+  // grandes (se tiene que poder saber, no adivinar). Más y menos, y el orden de los países, salen del texto (hash), no del azar:
+  // así la misma pregunta se escribe siempre igual y la memoria de "ya vista" la reconoce.
+  if (P.mm && Object.keys(P.mm).length) {
+    const MM = P.mm, M = 1e6, MM9 = 1e9;
+    const nM = v => v >= 1e9 ? fN(v / 1e9, v >= 1e10 ? 0 : 1) + ' mil millones' : v >= 1e6 ? fN(v / 1e6, v >= 1e7 ? 0 : 1) + ' millones' : fN(v);
+    const uU = v => v >= 1e12 ? 'US$ ' + fN(v / 1e12, 1) + ' billones' : 'US$ ' + fN(v / 1e9, v >= 1e10 ? 0 : 1) + ' mil millones';
+    // ind: [nombre, kick, "más" (A, B), "menos" (A, B), formato, ¿alcanza la diferencia?, umbral redondo (o null)]
+    const IND = {
+      pop: ['Población', (a, b) => `${a} tiene más habitantes que ${b}`, (a, b) => `${a} tiene menos habitantes que ${b}`, v => nM(v) + ' de habitantes', (x, y) => x / y > 1.5,
+        [[10 * M, '10 millones de habitantes'], [20 * M, '20 millones de habitantes'], [50 * M, '50 millones de habitantes'], [100 * M, '100 millones de habitantes'], [200 * M, '200 millones de habitantes'], [500 * M, '500 millones de habitantes'], [1000 * M, 'mil millones de habitantes']], 'tiene más de'],
+      sup: ['Superficie', (a, b) => `${a} tiene más superficie que ${b}`, (a, b) => `${a} tiene menos superficie que ${b}`, v => fN(v) + ' km²', (x, y) => x / y > 1.6,
+        [[1e5, '100.000 km²'], [5e5, '500.000 km²'], [1e6, 'un millón de km²'], [2e6, '2 millones de km²'], [5e6, '5 millones de km²']], 'mide más de'],
+      pbi: ['Tamaño de la economía', (a, b) => `La economía de ${a} es más grande que la de ${b}`, (a, b) => `La economía de ${a} es más chica que la de ${b}`, v => uU(v) + ' por año', (x, y) => x / y > 1.6, null],
+      pbipc: ['Riqueza por habitante', (a, b) => `En ${a} se produce más por habitante que en ${b}`, (a, b) => `En ${a} se produce menos por habitante que en ${b}`, v => 'US$ ' + fN(v) + ' por habitante por año', (x, y) => x / y > 1.7,
+        [[5000, 'US$ 5.000 por habitante'], [10000, 'US$ 10.000 por habitante'], [20000, 'US$ 20.000 por habitante'], [50000, 'US$ 50.000 por habitante']], 'produce por año más de'],
+      vida: ['Esperanza de vida', (a, b) => `En ${a} se vive más años que en ${b}`, (a, b) => `En ${a} se vive menos años que en ${b}`, v => fN(v, 1) + ' años', (x, y) => Math.abs(x - y) > 4,
+        [[65, '65 años'], [70, '70 años'], [75, '75 años'], [80, '80 años']], 'tiene una esperanza de vida de más de'],
+      expo: ['Exportaciones', (a, b) => `${a} le vende más al mundo que ${b}`, (a, b) => `${a} le vende menos al mundo que ${b}`, v => uU(v) + ' por año en bienes y servicios', (x, y) => x / y > 1.8, null],
+      tur: ['Turismo', (a, b) => `${a} recibe más turistas extranjeros que ${b}`, (a, b) => `${a} recibe menos turistas extranjeros que ${b}`, v => nM(v) + ' de turistas por año', (x, y) => x / y > 1.8,
+        [[5 * M, '5 millones de turistas por año'], [10 * M, '10 millones de turistas por año'], [30 * M, '30 millones de turistas por año'], [60 * M, '60 millones de turistas por año']], 'recibe más de'],
+      dens: ['Densidad', (a, b) => `${a} está más poblado por km² que ${b}`, (a, b) => `${a} está menos poblado por km² que ${b}`, v => fN(v) + ' habitantes por km²', (x, y) => x / y > 2.5, null],
+      urb: ['Ciudades', (a, b) => `En ${a} vive en ciudades una parte más grande de la gente que en ${b}`, (a, b) => `En ${a} vive en ciudades una parte más chica de la gente que en ${b}`, v => fN(v) + '% vive en ciudades', (x, y) => Math.abs(x - y) > 15, null],
+      hijos: ['Hijos por mujer', (a, b) => `En ${a} las mujeres tienen más hijos en promedio que en ${b}`, (a, b) => `En ${a} las mujeres tienen menos hijos en promedio que en ${b}`, v => fN(v, 1) + ' hijos por mujer', (x, y) => Math.abs(x - y) > .7,
+        [[2.1, '2,1 hijos por mujer (lo justo para que la población no baje)']], 'tiene, en promedio, más de'],
+      inet: ['Internet', (a, b) => `En ${a} usa internet una parte más grande de la gente que en ${b}`, (a, b) => `En ${a} usa internet una parte más chica de la gente que en ${b}`, v => fN(v) + '% usa internet', (x, y) => Math.abs(x - y) > 18, null],
+      agro: ['Campo', (a, b) => `El campo pesa más en la economía de ${a} que en la de ${b}`, (a, b) => `El campo pesa menos en la economía de ${a} que en la de ${b}`, v => 'agro, pesca y bosques: ' + fN(v, 1) + '% del PBI', (x, y) => x / y > 2 && Math.abs(x - y) > 3, null],
+      mil: ['Gasto militar', (a, b) => `${a} gasta en defensa una parte más grande de su PBI que ${b}`, (a, b) => `${a} gasta en defensa una parte más chica de su PBI que ${b}`, v => fN(v, 1) + '% del PBI en defensa', (x, y) => x / y > 1.8 && Math.abs(x - y) > 1, null],
+      desemp: ['Desempleo', (a, b) => `${a} tiene más desempleo que ${b}`, (a, b) => `${a} tiene menos desempleo que ${b}`, v => fN(v, 1) + '% de desempleo', (x, y) => Math.abs(x - y) > 3.5 && x / y > 1.6, null],
+      infl: ['Inflación del año', (a, b) => `${a} tuvo más inflación que ${b} en el último año medido`, (a, b) => `${a} tuvo menos inflación que ${b} en el último año medido`, v => fN(v, 1) + '% de inflación en el año', (x, y) => Math.abs(x - y) > 10, null],
+      co2: ['Contaminación', (a, b) => `Cada habitante de ${a} emite más dióxido de carbono que uno de ${b}`, (a, b) => `Cada habitante de ${a} emite menos dióxido de carbono que uno de ${b}`, v => fN(v, 1) + ' toneladas de CO₂ por habitante', (x, y) => x / y > 2.2, null],
+    };
+    const IN = Object.keys(MM).filter(i => MM[i].v && Object.keys(MM[i].v).length);
+    // los que todo el mundo conoce (para las comparaciones entre dos países que no son Argentina)
+    const FAMM = new Set('USA CHN JPN DEU GBR FRA ITA ESP BRA MEX CHL URY PRY BOL PER COL VEN CAN AUS RUS IND KOR EGY ZAF NGA TUR SAU ISR CUB NOR SWE CHE NLD PRT GRC POL IRL NZL IDN THA MAR CRI'.split(' '));
+    const ir = i => ISO[i] ? [ISO[i].k, 'Ver ' + ISO[i].n] : ['global', 'Ver el mundo'];
+    const par = (k, a, b) => {
+      const [nom, mas, menos, f, alcanza] = IND[k], A = MM[a], B = MM[b], x = A.v[k], y = B.v[k];
+      if (!x || !y || !(x[1] > 0 && y[1] > 0) && k !== 'infl') return;
+      const big = Math.max(x[1], y[1]), sml = Math.min(x[1], y[1]);
+      if (!(sml > 0 ? alcanza(big, sml) : Math.abs(x[1] - y[1]) > 10)) return;
+      const h = hash(k + a + b), [P1, P2] = h & 1 ? [A, B] : [B, A], [v1, v2] = h & 1 ? [x, y] : [y, x], dice = (h >> 1) & 1;   // más o menos
+      const claim = (dice ? mas : menos)(P1.n, P2.n), ok = dice ? v1[1] > v2[1] : v1[1] < v2[1];
+      const yrs = v1[0] === v2[0] ? ` (${v1[0]})` : '';
+      vf('mm-' + k + '-' + a + '-' + b, 'mm-' + (a === 'ARG' ? b : a), P1.fl, 'Más alto o más bajo · ' + nom, claim, ok,
+        `${P1.n}: ${f(v1[1])}${yrs ? '' : ' (' + v1[0] + ')'}. ${P2.n}: ${f(v2[1])}${yrs ? '' : ' (' + v2[0] + ')'}${yrs}.`, 'Fuente: Banco Mundial.', ir(a === 'ARG' ? b : a));
+    };
+    for (const k in IND) {
+      // Argentina contra todos
+      if (MM.ARG && MM.ARG.v[k]) for (const i of IN) if (i !== 'ARG') par(k, 'ARG', i);
+      // dos conocidos entre sí (una parte por visita, al azar, así no se gastan todas juntas)
+      const F = IN.filter(i => FAMM.has(i) && MM[i].v[k]);
+      for (let n = 0; n < 45 && F.length > 1; n++) { const a = F[Math.floor(rnd() * F.length)], b = F[Math.floor(rnd() * F.length)]; if (a < b) par(k, a, b); else if (b < a) par(k, b, a); }
+      // un país contra un número redondo (lejos del número: tiene que poder saberse)
+      const U = IND[k][5], verbo = IND[k][6];
+      if (U) for (const i of IN) {
+        const v = MM[i].v[k]; if (!v || !(i === 'ARG' || FAMM.has(i))) continue;
+        let lejos = U.filter(([n]) => Math.max(v[1] / n, n / v[1]) > 1.35); if (!lejos.length) continue;
+        const cerca = lejos.filter(([n]) => Math.max(v[1] / n, n / v[1]) < 4); if (cerca.length) lejos = cerca;   // ni regalada ni imposible
+        const [n, txt] = lejos[hash(k + i) % lejos.length];
+        vf('mmu-' + k + '-' + i + '-' + n, 'mm-' + i, MM[i].fl, 'Más alto o más bajo · ' + IND[k][0], `${MM[i].n} ${verbo} ${txt}`, v[1] > n,
+          `${MM[i].n}: ${IND[k][3](v[1])} (${v[0]}).`, 'Fuente: Banco Mundial.', ir(i));
+      }
+    }
+  }
   // bolsas del mundo en el año
   for (const k in P.bolsas) {
     const b = P.bolsas[k], o = pais(b.iso); if (Math.abs(b.va) < 1) continue;
@@ -601,6 +667,8 @@ const FMT = [  // [formato, id, peso]; el orden importa (el primero que coincide
   ['ia', /^vf-(ia|p-ia)-/, 7],           // inflación de Argentina en meses o años que se recuerdan
   ['dol', /^vf-(real|p-dr|bre)-/, 7],     // dólar a precios de hoy y brecha
   ['infar', /^vf-inf-ar-/, 5],            // país contra Argentina
+  ['mm', /^vf-mm-/, 9],                   // más alto o más bajo: dos países y un dato del Banco Mundial (pedido del dueño 02/12/2026)
+  ['mmu', /^vf-mmu-/, 3],                 // un país contra un número redondo
   ['infu', /^vf-infu-/, 3],               // un país contra un número
   ['treal', /^vf-treal-/, 2],             // tasa contra inflación
   ['ppa', /^vf-ppa[01]-/, 3],             // Argentina contra un país, producción por habitante (pocas: "son arduas")
