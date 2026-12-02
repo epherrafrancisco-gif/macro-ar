@@ -764,6 +764,20 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   `.lockr`/la fuente, uno por vez en fila (`COLA`, `sigCartel`), arrancan 950 ms después (cuando se fue el número grande) y se pliegan
   al irse. Duración 2,6 s; "¡Nuevo récord!" de todos, 4,2 s.
 
+## Geografía (`/geografia/`, pedido del dueño 02/12/2026; primero se llamó "Capitales" y lo cambió a Geografía "para meterle más cosas")
+- `geografia/index.html` (todo el juego adentro) + `capitales.js` (`CAP_PAISES` por continente: 191 países de la ONU, sin Israel ni
+  Nauru por capital discutida/inexistente; `CAP_PROV`: provincias, estados y regiones de 19 países, [nombre, capital, nota]) +
+  `general.js` (`GEO_GENERAL` por tema: ríos, mares, montañas, ciudades, países, lagos, desiertos e islas, Argentina, idiomas,
+  récords; [pregunta, correcta, [2 incorrectas], nota]; ~200; SOLO datos firmes, nada discutido).
+- Tres modos (`?modo=paises|prov|todo`): capitales de países, capitales de provincias (no se pregunta la que se llama igual que su
+  capital, `capitales()`; su capital sí sale como incorrecta), y "De todo" = las generales + 35 % y 20 % de esa cantidad en capitales
+  de países y de provincias al azar (`todoMazo`). 3 opciones: en capitales las 2 incorrectas son del mismo continente/país.
+  Filtro por grupo arriba (fila deslizable en celular). Racha, récord por modo (`pm-geo-rec-<modo>`), confeti a 5/10/20/30/50/75/100,
+  verde y pasa sola al acertar (si hay nota, espera "Siguiente"); rojo y la correcta al errar. Teclas 1-3/A-C y Enter. Modo claro.
+  GoatCounter `geografia-<modo>`, `geografia-acierto`, `geografia-error`. En sitemap (paginas.py).
+- Inicio: tercer botón de `.juegos#pLive` (`.jk`); desde el 02/12/2026 los tres en 3 columnas (en compu máx. 260 px cada uno; en
+  celular ícono arriba del nombre y sin la bajada, para que entre "Verdadero o falso").
+
 ## Crucigrama (`/crucigrama/`, pedido del dueño 01/11/2026: "uno por día, estilo crucigrama de La Nación pero de economía")
 - `crucigrama/index.html` + `crucigrama.js` + `palabras.js` (banco `PALABRAS` [palabra, pista], ~2.400 desde el 02/11/2026, 3-11 letras sin
   tildes; para sumar, agregar ahí). Todo en el navegador, sin robot: semilla = fecha de Buenos Aires (UTC−3), 30 pruebas

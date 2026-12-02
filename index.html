@@ -158,14 +158,17 @@ html[data-tema="orbita"] #pmCarga{background:#020306}
 @keyframes noveIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:640px){.nove{left:14px;right:14px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 
-/* Juegos en la portada (pedido del dueño 01/11/2026): dos botones en el lugar de la franja, Crucigrama a la izquierda y Verdadero o falso a la derecha */
-.juegos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+/* Juegos en la portada (pedido del dueño 01/11/2026): botones en el lugar de la franja. 02/12/2026: más cortos y tres (Crucigrama, Verdadero o falso, Geografía) */
+.juegos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media (min-width:1100px){.juegos{grid-template-columns:repeat(3,minmax(0,260px))}}
 .jg{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;text-decoration:none;color:inherit;border:1px solid #ffffff1f;transition:transform .15s,border-color .15s;min-width:0}
 .jg:hover{transform:translateY(-1px);border-color:#ffffff55}
 .jc{background:linear-gradient(100deg,#ff8a3d33,#ffd23d1f)}
 .jv{background:linear-gradient(100deg,#7b2ff733,#f107a326)}
 .ji{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
 .jc .ji{background:#ffd23d26;color:#ffd23d}.jv .ji{background:#ff4f9a26;color:#ff7ab3}
+.jk{background:linear-gradient(100deg,#3ee0b02e,#3fa8ff1f)}.jk .ji{background:#3ee0b026;color:#5ff0c4}
+html[data-tema="claro"] .jk{background:linear-gradient(100deg,#0e7a5a26,#1b5fd01c);border-color:#0e7a5a40}html[data-tema="claro"] .jk .ji{background:#0e7a5a1f;color:#0e7a5a}
 html[data-tema="claro"] .jc{background:linear-gradient(100deg,#d0812f3d,#d9a2432e);border-color:#c98d164d}html[data-tema="claro"] .jc .ji{background:#c98d162e;color:#9a5b00}
 .ji svg{width:20px;height:20px}
 .jt{display:grid;min-width:0}
@@ -173,8 +176,8 @@ html[data-tema="claro"] .jc{background:linear-gradient(100deg,#d0812f3d,#d9a2432
 .jt small{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){
   .juegos{margin:10px 0 0;gap:8px}
-  .jg{padding:7px 9px;gap:8px}.ji{width:28px;height:28px}.ji svg{width:17px;height:17px}
-  .jt b{font-size:13px}.jt small{font-size:11px}
+  .jg{flex-direction:column;justify-content:center;padding:8px 4px;gap:4px;text-align:center}.ji{width:26px;height:26px}.ji svg{width:16px;height:16px}
+  .jt b{font-size:12.5px;white-space:normal;overflow:visible;line-height:1.15}.jt small{display:none}
 }
 </style>
 </head>
@@ -1084,6 +1087,7 @@ body.mporta .hbus{display:none}
     <div class="juegos" id="pLive">
       <a class="jg jc" href="/crucigrama/"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/><path d="M9 9h6v6H9z" fill="currentColor" stroke="none" opacity=".9"/></svg></span><span class="jt"><b>Crucigrama</b><small>Uno nuevo cada día</small></span></a>
       <a class="jg jv" href="/verdadero-o-falso/"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l4 4 8-9"/><path d="M15 15l5 5M20 15l-5 5"/></svg></span><span class="jt"><b>Verdadero o falso</b><small>Sumá rachas</small></span></a>
+      <a class="jg jk" href="/geografia/"><span class="ji" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="jt"><b>Geografía</b><small>Capitales, ríos y más</small></span></a>
     </div>
     <div class="hello"><h2>¿Qué querés ver?</h2><p>Elegí una sección. Los dólares de hoy quedan siempre arriba.</p><button type="button" class="bfake" data-bus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg><span>Buscá cualquier dato: dólar blue, inflación, plazo fijo, Polonia…</span></button><div class="hacts"><button type="button" class="inst" data-inst hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Instalar Pulso Macro</span></button><button type="button" class="manbtn" data-man><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg><span>¿Cómo se usa?</span></button><button type="button" class="manbtn temabtn" data-tema aria-label="Cambiar entre modo claro y oscuro"></button></div></div>
     <div class="mporta-m"><div class="mbig" id="mHoy" hidden></div><!-- "Los datos del día" sacado del celular (pedido del dueño, 26/10/2026) -->
