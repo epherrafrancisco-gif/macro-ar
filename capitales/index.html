@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Capitales del mundo: el juego | Pulso Macro</title>
+<meta name="description" content="Juego de capitales de Pulso Macro: capitales de todos los países del mundo y de provincias, estados y regiones de Argentina, América, Europa y Asia. Tres opciones por pregunta. ¿Hasta dónde llega tu racha?">
+<link rel="canonical" href="https://pulsomacro.com.ar/capitales/">
+<meta property="og:title" content="Capitales · Pulso Macro">
+<meta property="og:description" content="Países o provincias de todo el mundo, tres opciones. ¿Hasta dónde llega tu racha?">
+<meta property="og:url" content="https://pulsomacro.com.ar/capitales/">
+<meta property="og:image" content="https://pulsomacro.com.ar/preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"Capitales del mundo · Pulso Macro","url":"https://pulsomacro.com.ar/capitales/","inLanguage":"es","about":"Capitales de países, provincias, estados y regiones del mundo","publisher":{"@type":"Organization","name":"Pulso Macro","url":"https://pulsomacro.com.ar/"}}</script>
+<link rel="icon" href="/icons/anillo.svg" type="image/svg+xml">
+<script>try{if(localStorage.getItem("pm-tema")==="claro"){document.documentElement.dataset.tema="claro";document.querySelector('meta[name="color-scheme"]').content="light"}}catch(e){}</script>
+<script>try{if(!localStorage.getItem("skipgc"))document.write('<script data-goatcounter="https://macroar.goatcounter.com/count" async src="//gc.zgo.at/count.js"><\/script>')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Capitales (pedido del dueño 02/12/2026): países o provincias de todo el mundo, 3 opciones por pregunta */
+:root{color-scheme:dark;--bg:#0e1319;--bg2:#141c26;--line:#233040;--fg:#e6edf3;--mut:#8b9bb0;--acc:#3ee0b0;--acc2:#3fa8ff;--ok:#2fd27a;--mal:#ff4d5e;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(90% 50% at 10% 0%,#3ee0b02a,transparent 60%),radial-gradient(70% 50% at 100% 10%,#3fa8ff26,transparent 60%),var(--bg);transition:background-color .3s}
+a{color:inherit}button{font-family:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;max-width:760px;margin:0 auto}
+.back{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:15px}
+.back svg.lg{width:22px;height:22px}.back .ar{width:16px;height:16px;color:var(--mut)}.back span{font-family:var(--mono);color:#6aa8d8;font-weight:500}
+.chip{margin-left:auto;font:600 13px var(--mono);padding:5px 12px;border-radius:99px;border:1px solid #3ee0b066;background:#3ee0b01a;color:#bff7e6;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
+h1{margin:8px 0 4px;font-size:clamp(30px,7vw,44px);letter-spacing:-.02em;line-height:1.05}
+h1 span{font-family:var(--mono);font-weight:500;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0 0 18px;color:var(--mut);font-size:15px}
+/* elegir modo */
+.modos{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media (max-width:520px){.modos{grid-template-columns:1fr}}
+.modo{display:grid;gap:6px;text-align:left;padding:18px;border-radius:16px;border:1px solid #ffffff22;background:linear-gradient(150deg,#3ee0b022,#141c26 70%);color:var(--fg);cursor:pointer;transition:transform .15s,border-color .15s}
+.modo.pv{background:linear-gradient(150deg,#3fa8ff26,#141c26 70%)}
+.modo:hover{transform:translateY(-2px);border-color:#ffffff66}
+.modo svg{width:34px;height:34px;color:var(--acc)}.modo.pv svg{color:var(--acc2)}
+.modo b{font-size:21px}.modo small{color:var(--mut);font-size:13.5px;line-height:1.4}
+.modo em{font-style:normal;font:600 12px var(--mono);color:var(--acc)}.modo.pv em{color:var(--acc2)}
+/* filtro */
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.filt button{padding:6px 11px;border-radius:99px;border:1px solid #ffffff26;background:#ffffff0c;color:var(--fg);font:500 13px var(--sans);cursor:pointer}
+.filt button[aria-pressed="true"]{background:var(--acc);color:#05231a;border-color:transparent;font-weight:600}
+body.pv .filt button[aria-pressed="true"]{background:var(--acc2);color:#04172a}
+@media (max-width:640px){.filt{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}.filt::-webkit-scrollbar{display:none}.filt button{flex:none}}
+/* pregunta */
+.barra{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:13px;color:var(--mut)}
+.barra button{margin-left:auto;background:none;border:1px solid #ffffff26;color:var(--fg);border-radius:99px;padding:5px 11px;font:500 13px var(--sans);cursor:pointer}
+.carta{position:relative;border-radius:20px;padding:22px 20px 20px;border:1px solid #ffffff1f;background:linear-gradient(160deg,#1a2532,#121a24);overflow:hidden;transition:background .25s,border-color .25s}
+.carta.ok{border-color:#2fd27a88;background:linear-gradient(160deg,#164a33,#121a24 75%)}
+.carta.mal{border-color:#ff4d5e88;background:linear-gradient(160deg,#4a1620,#121a24 75%)}
+.kick{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}body.pv .kick{color:var(--acc2)}
+.preg{margin:8px 0 18px;font-size:clamp(22px,5.4vw,30px);font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.preg i{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ops{display:grid;gap:10px}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff0d;color:var(--fg);font:600 17px var(--sans);cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.op:hover:not(:disabled){border-color:#ffffff77;background:#ffffff18}
+.op:active:not(:disabled){transform:scale(.98)}
+.op .l{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);background:#ffffff14;color:var(--mut)}
+.op:disabled{cursor:default}
+.op.si{background:#2fd27a2e;border-color:#2fd27a;color:#d9ffe9}.op.si .l{background:var(--ok);color:#03200f}
+.op.no{background:#ff4d5e2e;border-color:var(--mal);color:#ffe0e3;animation:temb .35s}.op.no .l{background:var(--mal);color:#2a0006}
+.op.apaga{opacity:.45}
+@keyframes temb{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.nota{margin:14px 0 0;font-size:14px;color:#c9d3df;min-height:0}
+.sig{margin-top:14px;width:100%;padding:14px;border-radius:14px;border:0;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#04141a;font:700 16px var(--sans);cursor:pointer}
+.pie{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font:500 13px var(--mono);color:var(--mut)}
+.pie b{color:var(--fg)}
+.flota{position:absolute;right:18px;top:16px;font:800 22px var(--mono);color:var(--ok);animation:flo .9s ease-out forwards;pointer-events:none}
+@keyframes flo{0%{opacity:0;transform:translateY(8px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+.confeti{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+.aviso{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#ffd23d1f;border:1px solid #ffd23d66;color:#ffe9a8;font-size:14px;text-align:center}
+.mas{margin-top:22px;font-size:13px;color:var(--mut);text-align:center}.mas a{color:var(--acc)}
+/* modo claro de Pulso Macro (dorado whisky y caramelo) */
+html[data-tema="claro"]{color-scheme:light;--bg:#f0dcb0;--bg2:#faefd6;--line:#d9b77a;--fg:#2a1c0c;--mut:#6e5230;--acc:#0e7a5a;--acc2:#1b5fd0;--ok:#1b8a4c;--mal:#c8202f}
+html[data-tema="claro"] body{background:radial-gradient(90% 50% at 10% 0%,#e9b86a55,transparent 60%),radial-gradient(70% 50% at 100% 10%,#f6d98a66,transparent 60%),var(--bg)}
+html[data-tema="claro"] .back svg.lg circle{stroke:#c98d16}html[data-tema="claro"] .back svg.lg path{stroke:#2a1e12}html[data-tema="claro"] .back span{color:#8a5600}
+html[data-tema="claro"] .chip{border-color:#c98d1666;background:#c98d161a;color:#6b4300}
+html[data-tema="claro"] .modo,html[data-tema="claro"] .carta{background:#faefd6;border-color:#d9b77a}
+html[data-tema="claro"] .modo:hover{border-color:#a8700a}
+html[data-tema="claro"] .op,html[data-tema="claro"] .filt button,html[data-tema="claro"] .barra button{background:#fff8ea;border-color:#d9b77a;color:var(--fg)}
+html[data-tema="claro"] .op .l{background:#f0dcb0;color:#6e5230}
+html[data-tema="claro"] .op.si{background:#1b8a4c22;color:#0d4a28}html[data-tema="claro"] .op.no{background:#c8202f1c;color:#6a0d16}
+html[data-tema="claro"] .carta.ok{background:linear-gradient(160deg,#cdeedb,#faefd6 75%)}html[data-tema="claro"] .carta.mal{background:linear-gradient(160deg,#f6d0d3,#faefd6 75%)}
+html[data-tema="claro"] .nota{color:#55401f}html[data-tema="claro"] .sig{color:#fff8ea}
+html[data-tema="claro"] .aviso{background:#c98d161f;border-color:#c98d1666;color:#6b4300}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/" aria-label="Volver a Pulso Macro"><svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg><svg class="lg" viewBox="40 40 432 432" aria-hidden="true"><circle cx="256" cy="256" r="176" fill="none" stroke="#6aa8d8" stroke-width="22"/><path d="M97.6 270 H205.6 L230.8 216 L259.6 342 L288.4 171 L313.6 270 H414.4" fill="none" stroke="#e6edf3" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></svg>Pulso<span>Macro</span></a>
+  <div class="chip" id="chip" hidden>Racha 0</div>
+</header>
+<main>
+  <section id="inicio">
+    <h1>Capitales <span>del mundo</span></h1>
+    <p class="lead">Tres opciones por pregunta. Acertá seguidas y armá tu racha.</p>
+    <div class="modos">
+      <button type="button" class="modo" data-modo="paises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>Países</b><small>Las capitales de todos los países del mundo.</small><em id="nP"></em></button>
+      <button type="button" class="modo pv" data-modo="prov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Provincias</b><small>Provincias, estados y regiones de países de todo el mundo.</small><em id="nV"></em></button>
+    </div>
+    <p class="mas">También: <a href="/crucigrama/">Crucigrama</a> · <a href="/verdadero-o-falso/">Verdadero o falso</a></p>
+  </section>
+
+  <section id="juego" hidden>
+    <div class="barra"><span id="modoT"></span><button type="button" id="cambiar">Cambiar</button></div>
+    <div class="filt" id="filt"></div>
+    <div class="carta" id="carta">
+      <div class="kick" id="kick"></div>
+      <div class="preg" id="preg"></div>
+      <div class="ops" id="ops"></div>
+      <p class="nota" id="nota" hidden></p>
+      <button type="button" class="sig" id="sig" hidden>Siguiente</button>
+    </div>
+    <div class="aviso" id="aviso" hidden></div>
+    <div class="pie"><span>Racha <b id="racha">0</b></span><span>Tu récord <b id="rec">0</b></span><span>Aciertos <b id="tot">0/0</b></span></div>
+  </section>
+</main>
+<script src="datos.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const sinT = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const mezclar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gc = p => { try { window.goatcounter && goatcounter.count({path: p, event: true}); } catch (e) {} };
+const LS = {get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+            set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+
+// Preguntas: [nombre, capital, nota, grupo]. En provincias no se pregunta la que tiene la capital con su mismo nombre
+// (Córdoba → Córdoba, Catamarca → San Fernando del Valle de Catamarca): se adivina sola.
+function armar(fuente, prov) {
+  const Q = [];
+  for (const g in fuente) for (const [n, c, nota] of fuente[g]) {
+    const a = sinT(n.replace(/\(.*\)/, '')), b = sinT(c.replace(/\(.*\)/, ''));
+    if (prov && (a.includes(b) || b.includes(a))) continue;
+    Q.push({n, c, nota, g});
+  }
+  return Q;
+}
+const BASE = {paises: armar(CAP_PAISES, false), prov: armar(CAP_PROV, true)};
+const POOL = {paises: CAP_PAISES, prov: CAP_PROV};
+$('#nP').textContent = BASE.paises.length + ' países';
+$('#nV').textContent = BASE.prov.length + ' preguntas · ' + Object.keys(CAP_PROV).length + ' países';
+
+let M = null, F = 'todo', mazo = [], q = null, racha = 0, ok = 0, tot = 0, respondida = false;
+const recKey = () => 'pm-cap-rec-' + M;
+
+function filtros() {
+  const gs = ['todo', ...Object.keys(POOL[M])];
+  $('#filt').innerHTML = gs.map(g => `<button type="button" data-f="${g}" aria-pressed="${g === F}">${g === 'todo' ? 'Todo el mundo' : g.replace(/ \(.*\)/, '')}</button>`).join('');
+}
+$('#filt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; F = b.dataset.f; filtros(); mazo = []; racha = 0; pintarPie(); nueva(); };
+
+function empezar(m) {
+  M = m; F = 'todo'; mazo = []; racha = 0; ok = 0; tot = 0;
+  document.body.classList.toggle('pv', m === 'prov');
+  $('#inicio').hidden = true; $('#juego').hidden = false; $('#chip').hidden = false;
+  $('#modoT').textContent = m === 'paises' ? 'Capitales de países' : 'Capitales de provincias, estados y regiones';
+  filtros(); pintarPie(); nueva(); gc('capitales-' + m);
+  scrollTo(0, 0);
+}
+document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => empezar(b.dataset.modo));
+$('#cambiar').onclick = () => { $('#juego').hidden = true; $('#inicio').hidden = false; $('#chip').hidden = true; document.body.classList.remove('pv'); };
+
+// Dos opciones incorrectas de la misma región o del mismo país (si no, cualquiera es obvia).
+function distractores(p) {
+  let pool = POOL[M][p.g].map(x => x[1]).filter(c => c !== p.c);
+  pool = [...new Set(pool)];
+  if (pool.length < 2) pool = [...new Set(Object.values(POOL[M]).flat().map(x => x[1]).filter(c => c !== p.c))];
+  return mezclar(pool).slice(0, 2);
+}
+
+function nueva() {
+  if (!mazo.length) { mazo = mezclar(BASE[M].filter(p => F === 'todo' || p.g === F)); if (q && mazo.length > 1 && mazo[mazo.length - 1].n === q.n) mazo.unshift(mazo.pop()); }
+  q = mazo.pop(); respondida = false;
+  const ops = mezclar([q.c, ...distractores(q)]);
+  $('#kick').textContent = M === 'paises' ? q.g : q.g.replace(/ \(.*\)/, '');
+  $('#preg').innerHTML = `¿Cuál es la capital de <i>${q.n}</i>?`;
+  $('#ops').innerHTML = ops.map((c, i) => `<button type="button" class="op" data-c="${c.replace(/"/g, '&quot;')}"><span class="l">${'ABC'[i]}</span>${c}</button>`).join('');
+  $('#carta').className = 'carta'; $('#nota').hidden = true; $('#sig').hidden = true; $('#aviso').hidden = true;
+}
+
+$('#ops').onclick = e => {
+  const b = e.target.closest('.op'); if (!b || respondida) return; respondida = true;
+  const bien = b.dataset.c === q.c; tot++;
+  document.querySelectorAll('.op').forEach(o => { o.disabled = true; if (o.dataset.c === q.c) o.classList.add('si'); else if (o !== b) o.classList.add('apaga'); });
+  const rec = LS.get(recKey(), 0);
+  if (bien) {
+    ok++; racha++; $('#carta').classList.add('ok');
+    const f = document.createElement('div'); f.className = 'flota'; f.textContent = '+1'; $('#carta').appendChild(f); setTimeout(() => f.remove(), 900);
+    if (racha > rec) { LS.set(recKey(), racha); if (racha >= 5 && racha === rec + 1 && rec > 0) aviso(`¡Nuevo récord: ${racha} seguidas!`); }
+    if ([5, 10, 20, 30, 50, 75, 100].includes(racha)) { confeti(racha >= 20 ? 160 : 90); if (!(racha > rec && rec > 0)) aviso(`¡${racha} seguidas!`); }
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {}
+    if (q.nota) { $('#nota').textContent = q.nota; $('#nota').hidden = false; $('#sig').hidden = false; }
+    else setTimeout(() => { if (respondida) nueva(); }, 850);
+    gc('capitales-acierto');
+  } else {
+    b.classList.add('no'); $('#carta').classList.add('mal');
+    $('#nota').textContent = `Es ${q.c}.${q.nota ? ' ' + q.nota + '.' : ''}${racha >= 3 ? ` Se cortó tu racha de ${racha}.` : ''}`;
+    $('#nota').hidden = false; $('#sig').hidden = false; racha = 0;
+    if (navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch (e) {}
+    gc('capitales-error');
+  }
+  pintarPie();
+};
+$('#sig').onclick = nueva;
+document.addEventListener('keydown', e => {
+  if ($('#juego').hidden) return;
+  const i = {'1': 0, '2': 1, '3': 2, a: 0, b: 1, c: 2}[e.key.toLowerCase()];
+  if (i != null && !respondida) { const o = document.querySelectorAll('.op')[i]; o && o.click(); }
+  else if ((e.key === 'Enter' || e.key === ' ') && respondida && !$('#sig').hidden) { e.preventDefault(); nueva(); }
+});
+function pintarPie() {
+  $('#racha').textContent = racha; $('#rec').textContent = M ? LS.get(recKey(), 0) : 0; $('#tot').textContent = ok + '/' + tot;
+  $('#chip').textContent = 'Racha ' + racha;
+}
+function aviso(t) { const a = $('#aviso'); a.textContent = t; a.hidden = false; }
+function confeti(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.className = 'confeti'; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv);
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const COL = ['#3ee0b0', '#3fa8ff', '#ffd23d', '#ff5c8a', '#ffffff', '#b57bff'];
+  const ps = Array.from({length: n}, () => ({x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vy: 2.5 + Math.random() * 4, vx: Math.random() * 2 - 1, s: 3 + Math.random() * 5, c: COL[Math.floor(Math.random() * COL.length)], g: Math.random() * 6}));
+  const t0 = performance.now();
+  (function p(t) { const k = (t - t0) / 1000; x.clearRect(0, 0, innerWidth, innerHeight);
+    for (const q of ps) { q.y += q.vy; q.x += q.vx + Math.sin(q.g) * .6; q.g += .08; x.save(); x.globalAlpha = Math.max(0, Math.min(1, 3 - k)); x.translate(q.x, q.y); x.rotate(q.g); x.fillStyle = q.c; x.fillRect(-q.s, -q.s / 2, q.s * 2, q.s); x.restore(); }
+    if (k < 3) requestAnimationFrame(p); else cv.remove(); })(t0);
+}
+const pedido = new URLSearchParams(location.search).get('modo');
+if (pedido === 'paises' || pedido === 'prov') empezar(pedido);
+window.__cap = {BASE, get q() { return q; }};
+})();
+</script>
+</body>
+</html>
