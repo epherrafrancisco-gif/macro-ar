@@ -141,8 +141,11 @@ his = {'f': F, 'mep': [sig(x) if x else None for x in H['mep']], 'acc': acc}
 
 cal, nots = [], []  # agenda y noticias se sacaron de los reels (pedido del dueño 01/11/2026: poco llamativos)
 
+# Más alto o más bajo (mayormenor.json de scripts/mayormenor.py, Banco Mundial)
+try: mm = json.load(open(R + 'mayormenor.json', encoding='utf-8')).get('paises', {})
+except Exception: mm = {}
 pack = {'hoy': HOY, 'gen': D['actualizado'], 'arg': arg, 'paises': paises, 'ppa': ppa, 'crec': crec, 'bigmac': bigmac, 'bmf': bm_fecha,
-        'bolsas': bolsas, 'bonos': bonos, 'com': com, 'his': his, 'cal': cal, 'nots': nots}
+        'bolsas': bolsas, 'bonos': bonos, 'com': com, 'his': his, 'cal': cal, 'nots': nots, 'mm': mm}
 os.makedirs(R + 'verdadero-o-falso', exist_ok=True)
 txt = json.dumps(pack, ensure_ascii=False, separators=(',', ':'))
 viejo = open(R + 'verdadero-o-falso/datos.json', encoding='utf-8').read() if os.path.exists(R + 'verdadero-o-falso/datos.json') else ''
