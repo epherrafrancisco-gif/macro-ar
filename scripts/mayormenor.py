@@ -11,10 +11,10 @@ UA = 'Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; conta
 ISO = ('ARG BRA CHL URY PRY BOL PER ECU COL VEN MEX CUB DOM CRI PAN GTM USA CAN GBR FRA DEU ITA ESP PRT NLD BEL CHE AUT IRL DNK '
        'NOR SWE FIN ISL POL CZE HUN GRC TUR RUS UKR ROU HRV SRB CHN JPN KOR IND IDN THA VNM PHL MYS SGP PAK BGD IRN IRQ SAU ARE '
        'ISR QAT EGY MAR DZA NGA ZAF KEN ETH GHA AUS NZL KAZ MNG NPL LKA TUN AGO COD').split()
-# indicador: código del Banco Mundial
+# indicador: código del Banco Mundial (turistas, ST.INT.ARVL, se sacó: el último dato es de 2020, año de pandemia)
 IND = {
   'pop': 'SP.POP.TOTL', 'pbi': 'NY.GDP.MKTP.CD', 'pbipc': 'NY.GDP.PCAP.CD', 'sup': 'AG.SRF.TOTL.K2', 'vida': 'SP.DYN.LE00.IN',
-  'expo': 'NE.EXP.GNFS.CD', 'tur': 'ST.INT.ARVL', 'dens': 'EN.POP.DNST', 'urb': 'SP.URB.TOTL.IN.ZS', 'hijos': 'SP.DYN.TFRT.IN',
+  'expo': 'NE.EXP.GNFS.CD', 'dens': 'EN.POP.DNST', 'urb': 'SP.URB.TOTL.IN.ZS', 'hijos': 'SP.DYN.TFRT.IN',
   'inet': 'IT.NET.USER.ZS', 'agro': 'NV.AGR.TOTL.ZS', 'mil': 'MS.MIL.XPND.GD.ZS', 'desemp': 'SL.UEM.TOTL.ZS',
   'infl': 'FP.CPI.TOTL.ZG', 'co2': 'EN.GHG.CO2.PC.CE.AR5',
 }
@@ -29,7 +29,8 @@ def nombres():
 def main():
   if '--forzar' not in sys.argv and os.path.exists(OUT) and time.time() - os.path.getmtime(OUT) < 6 * 86400:
     try:
-      if json.load(open(OUT)).get('paises'): print('mayormenor.json al día'); return
+      j0 = json.load(open(OUT))
+      if j0.get('paises') and not j0.get('errores'): print('mayormenor.json al día'); return   # con errores se vuelve a probar
     except Exception: pass
   N = nombres()
   prev = {}
@@ -39,9 +40,14 @@ def main():
   errores = []
   for k, cod in IND.items():
     try:
-      url = f'https://api.worldbank.org/v2/country/{";".join(paises)}/indicator/{cod}?format=json&per_page=5000&mrnev=1'
-      req = urllib.request.Request(url, headers={'user-agent': UA, 'accept': 'application/json'})
-      j = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+      for intento in range(3):   # el Banco Mundial a veces tarda mucho: hasta 3 intentos
+        try:
+          url = f'https://api.worldbank.org/v2/country/{";".join(paises)}/indicator/{cod}?format=json&per_page=5000&mrnev=1'
+          req = urllib.request.Request(url, headers={'user-agent': UA, 'accept': 'application/json'})
+          j = json.loads(urllib.request.urlopen(req, timeout=90).read().decode()); break
+        except Exception:
+          if intento == 2: raise
+          time.sleep(5)
       n = 0
       for r in (j[1] if isinstance(j, list) and len(j) > 1 and j[1] else []):
         i = r.get('countryiso3code')

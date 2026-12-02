@@ -751,11 +751,12 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 
 - Más alto o más bajo (pedido del dueño 02/12/2026: "metelo bien a fondo en verdadero o falso, así habrá más variedad"):
   `scripts/mayormenor.py` (paso del workflow `verdadero-o-falso.yml`, baja solo si `mayormenor.json` tiene más de 6 días) trae del
-  Banco Mundial el último dato (`mrnev=1`, nada de más de 6 años) de 16 indicadores (población, superficie, PBI, PBI por habitante,
-  esperanza de vida, exportaciones, turistas, densidad, urbanización, hijos por mujer, internet, peso del agro, gasto militar,
+  Banco Mundial el último dato (`mrnev=1`, nada de más de 6 años) de 15 indicadores (población, superficie, PBI, PBI por habitante,
+  esperanza de vida, exportaciones, densidad, urbanización, hijos por mujer, internet, peso del agro, gasto militar,
   desempleo, inflación, CO₂) para ~85 países conocidos; verdadero.py lo pasa como `P.mm`. En juego.js: Argentina contra todos,
   45 pares al azar por indicador entre los conocidos (`FAMM`) y un país contra un número redondo (ni regalado ni imposible: entre
-  1,35 y 4 veces). Solo diferencias grandes (función de cada indicador en `IND`). "Más"/"menos" y el orden salen de un hash del
+  1,35 y 4 veces). Solo diferencias grandes (función de cada indicador en `IND`). Inflación solo del mismo año y con el año en la pregunta;
+  desempleo sin países con casi todo informal (`DES_NO`). Turistas afuera (el Banco Mundial quedó en 2020). "Más"/"menos" y el orden salen de un hash del
   par (la misma pregunta siempre igual escrita). Formatos `mm` (peso 9) y `mmu` (3) en `FMT`.
 - Más dopamina (pedido del dueño 01/11/2026, "la mayor dopamina posible" y "pantalla roja si perdés"): al acertar, destello
   verde de pantalla (`fx('bien')`), anillos desde el botón (`onda`), número gigante "+N ×racha" (`grande`), confeti 45-110

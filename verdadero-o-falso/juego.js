@@ -435,8 +435,6 @@ const vf = (id, key, fl, kick, claim, ok, exp, src, go, score) => add({id: 'vf-'
       vida: ['Esperanza de vida', (a, b) => `En ${a} se vive más años que en ${b}`, (a, b) => `En ${a} se vive menos años que en ${b}`, v => fN(v, 1) + ' años', (x, y) => Math.abs(x - y) > 4,
         [[65, '65 años'], [70, '70 años'], [75, '75 años'], [80, '80 años']], 'tiene una esperanza de vida de más de'],
       expo: ['Exportaciones', (a, b) => `${a} le vende más al mundo que ${b}`, (a, b) => `${a} le vende menos al mundo que ${b}`, v => uU(v) + ' por año en bienes y servicios', (x, y) => x / y > 1.8, null],
-      tur: ['Turismo', (a, b) => `${a} recibe más turistas extranjeros que ${b}`, (a, b) => `${a} recibe menos turistas extranjeros que ${b}`, v => nM(v) + ' de turistas por año', (x, y) => x / y > 1.8,
-        [[5 * M, '5 millones de turistas por año'], [10 * M, '10 millones de turistas por año'], [30 * M, '30 millones de turistas por año'], [60 * M, '60 millones de turistas por año']], 'recibe más de'],
       dens: ['Densidad', (a, b) => `${a} está más poblado por km² que ${b}`, (a, b) => `${a} está menos poblado por km² que ${b}`, v => fN(v) + ' habitantes por km²', (x, y) => x / y > 2.5, null],
       urb: ['Ciudades', (a, b) => `En ${a} vive en ciudades una parte más grande de la gente que en ${b}`, (a, b) => `En ${a} vive en ciudades una parte más chica de la gente que en ${b}`, v => fN(v) + '% vive en ciudades', (x, y) => Math.abs(x - y) > 15, null],
       hijos: ['Hijos por mujer', (a, b) => `En ${a} las mujeres tienen más hijos en promedio que en ${b}`, (a, b) => `En ${a} las mujeres tienen menos hijos en promedio que en ${b}`, v => fN(v, 1) + ' hijos por mujer', (x, y) => Math.abs(x - y) > .7,
@@ -445,12 +443,13 @@ const vf = (id, key, fl, kick, claim, ok, exp, src, go, score) => add({id: 'vf-'
       agro: ['Campo', (a, b) => `El campo pesa más en la economía de ${a} que en la de ${b}`, (a, b) => `El campo pesa menos en la economía de ${a} que en la de ${b}`, v => 'agro, pesca y bosques: ' + fN(v, 1) + '% del PBI', (x, y) => x / y > 2 && Math.abs(x - y) > 3, null],
       mil: ['Gasto militar', (a, b) => `${a} gasta en defensa una parte más grande de su PBI que ${b}`, (a, b) => `${a} gasta en defensa una parte más chica de su PBI que ${b}`, v => fN(v, 1) + '% del PBI en defensa', (x, y) => x / y > 1.8 && Math.abs(x - y) > 1, null],
       desemp: ['Desempleo', (a, b) => `${a} tiene más desempleo que ${b}`, (a, b) => `${a} tiene menos desempleo que ${b}`, v => fN(v, 1) + '% de desempleo', (x, y) => Math.abs(x - y) > 3.5 && x / y > 1.6, null],
-      infl: ['Inflación del año', (a, b) => `${a} tuvo más inflación que ${b} en el último año medido`, (a, b) => `${a} tuvo menos inflación que ${b} en el último año medido`, v => fN(v, 1) + '% de inflación en el año', (x, y) => Math.abs(x - y) > 10, null],
+      infl: ['Inflación del año', (a, b) => `${a} tuvo más inflación que ${b}`, (a, b) => `${a} tuvo menos inflación que ${b}`, v => fN(v, 1) + '% de inflación en el año', (x, y) => Math.abs(x - y) > 10, null],
       co2: ['Contaminación', (a, b) => `Cada habitante de ${a} emite más dióxido de carbono que uno de ${b}`, (a, b) => `Cada habitante de ${a} emite menos dióxido de carbono que uno de ${b}`, v => fN(v, 1) + ' toneladas de CO₂ por habitante', (x, y) => x / y > 2.2, null],
     };
     const IN = Object.keys(MM).filter(i => MM[i].v && Object.keys(MM[i].v).length);
     // los que todo el mundo conoce (para las comparaciones entre dos países que no son Argentina)
     const FAMM = new Set('USA CHN JPN DEU GBR FRA ITA ESP BRA MEX CHL URY PRY BOL PER COL VEN CAN AUS RUS IND KOR EGY ZAF NGA TUR SAU ISR CUB NOR SWE CHE NLD PRT GRC POL IRL NZL IDN THA MAR CRI'.split(' '));
+    const DES_NO = new Set('NGA ETH KEN GHA COD AGO PAK BGD NPL IND LKA MNG VNM THA KHM'.split(' '));
     const ir = i => ISO[i] ? [ISO[i].k, 'Ver ' + ISO[i].n] : ['global', 'Ver el mundo'];
     const par = (k, a, b) => {
       const [nom, mas, menos, f, alcanza] = IND[k], A = MM[a], B = MM[b], x = A.v[k], y = B.v[k];
@@ -458,7 +457,10 @@ const vf = (id, key, fl, kick, claim, ok, exp, src, go, score) => add({id: 'vf-'
       const big = Math.max(x[1], y[1]), sml = Math.min(x[1], y[1]);
       if (!(sml > 0 ? alcanza(big, sml) : Math.abs(x[1] - y[1]) > 10)) return;
       const h = hash(k + a + b), [P1, P2] = h & 1 ? [A, B] : [B, A], [v1, v2] = h & 1 ? [x, y] : [y, x], dice = (h >> 1) & 1;   // más o menos
-      const claim = (dice ? mas : menos)(P1.n, P2.n), ok = dice ? v1[1] > v2[1] : v1[1] < v2[1];
+      if (k === 'infl' && x[0] !== y[0]) return;
+      if (k === 'desemp' && (DES_NO.has(a) || DES_NO.has(b))) return;   // desempleo "oficial" bajísimo donde casi todo es informal: confunde   // la inflación cambia mucho de un año a otro: mismo año y dicho en la pregunta
+      let claim = (dice ? mas : menos)(P1.n, P2.n); if (k === 'infl') claim = `En ${x[0]}, ${claim}`;
+      const ok = dice ? v1[1] > v2[1] : v1[1] < v2[1];
       const yrs = v1[0] === v2[0] ? ` (${v1[0]})` : '';
       vf('mm-' + k + '-' + a + '-' + b, 'mm-' + (a === 'ARG' ? b : a), P1.fl, 'Más alto o más bajo · ' + nom, claim, ok,
         `${P1.n}: ${f(v1[1])}${yrs ? '' : ' (' + v1[0] + ')'}. ${P2.n}: ${f(v2[1])}${yrs ? '' : ' (' + v2[0] + ')'}${yrs}.`, 'Fuente: Banco Mundial.', ir(a === 'ARG' ? b : a));
