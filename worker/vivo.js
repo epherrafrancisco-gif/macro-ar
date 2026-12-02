@@ -5,6 +5,8 @@
 // demora. Desde el 26/10/2026 no se usa data912 (API anónima sin licencia). Se publican los mismos precios que BYMA
 // muestra gratis al público, citando a BYMA. Plazo 24 hs (T1), como se opera normalmente.
 // Bindings: R2 bucket "DATOS". Cron: "* * * * *". Secreto opcional AISSTREAM_KEY (barcos en vivo, ver ais()).
+// Secreto GH_TOKEN (token de GitHub con permiso Actions: lectura y escritura SOLO en macro-ar): despertador() larga los robots a
+// horario (12/2026 GitHub atrasaba o salteaba las corridas programadas: Global corría 1 o 2 veces por día en vez de 12).
 
 const DOLAR = 'https://dolarapi.com/v1/dolares';
 const BYMA = 'https://open.bymadata.com.ar/vanoms-be-core/rest/api/bymadata/free/';
@@ -241,11 +243,52 @@ async function ais(env, ahora){
     regiones: AIS_REG.map((r, i) => [r[0], E.vis[i] || 0]), diag, fuente: 'AISStream.io (AIS de antenas costeras)'}), JSON_META);
 }
 
+// ---------- Despertador de los robots de GitHub ----------
+// GitHub no garantiza los horarios del "schedule" (en 11-12/2026 corría Global 1-2 veces por día en vez de 12 y Actualizar datos con
+// 6-12 h de atraso). El cron de este Worker sí corre cada minuto: a la hora de cada robot le pide a GitHub que lo largue
+// (workflow_dispatch). Los "schedule" de los .yml quedan de respaldo. Horarios en hora de Buenos Aires; d = días (0 = domingo).
+const REPO = 'epherrafrancisco-gif/macro-ar';
+const HAB = [1, 2, 3, 4, 5], TODOS = [0, 1, 2, 3, 4, 5, 6], FINDE = [0, 6];
+const ROBOTS = [
+  ['actualizar-datos.yml', HAB, [[10, 15], [11, 30], [18, 47]]],
+  ['global.yml', HAB, [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(h => [h, 23])],
+  ['global.yml', FINDE, [3, 9, 15, 21].map(h => [h, 23])],
+  ['noticias.yml', HAB, [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22].map(h => [h, 7])],
+  ['noticias.yml', FINDE, [9, 12, 15, 18, 21].map(h => [h, 7])],
+  ['ganaderia.yml', HAB, [[13, 40], [16, 40], [19, 40]]],
+  ['historia.yml', HAB, [[18, 35]]],
+  ['chequeo-sitio.yml', HAB, [[19, 43]]],
+  ['espacio.yml', TODOS, [[3, 37], [9, 37], [15, 37], [21, 37]]],
+  ['surtidores.yml', TODOS, [[9, 37], [17, 37]]],
+  ['vinos.yml', [1], [[9, 17]]],
+  ['quimica.yml', [2, 5], [[9, 41]]],
+  ['autos.yml', [1, 4], [[8, 20]]],
+];
+async function despertador(env, t){
+  if(!env.GH_TOKEN) return;
+  const ar = new Date(t - 3 * 3600e3), d = ar.getUTCDay(), h = ar.getUTCHours(), m = ar.getUTCMinutes();
+  const toca = ROBOTS.filter(([, dias, horas]) => dias.includes(d) && horas.some(([hh, mm]) => hh === h && mm === m)).map(r => r[0]);
+  if(!toca.length) return;
+  let est = {}; try{ const o = await env.DATOS.get('despertador/estado.json'); if(o) est = await o.json(); }catch(e){}
+  for(const wf of toca){
+    let r = 'sin respuesta';
+    try{
+      const x = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + wf + '/dispatches', {method: 'POST',
+        headers: {'authorization': 'Bearer ' + env.GH_TOKEN, 'accept': 'application/vnd.github+json', 'x-github-api-version': '2022-11-28',
+                  'user-agent': UA, 'content-type': 'application/json'}, body: JSON.stringify({ref: 'main'})});
+      r = x.status === 204 ? 'ok' : 'HTTP ' + x.status + ' ' + (await x.text()).slice(0, 120);
+    }catch(e){ r = String(e.message || e); }
+    est[wf] = {t: new Date(t).toISOString(), r};
+  }
+  try{ await env.DATOS.put('despertador/estado.json', JSON.stringify(est), {httpMetadata: {contentType: 'application/json'}}); }catch(e){}
+}
+
 export default {
   async scheduled(ev, env, ctx){
     const t = ev.scheduledTime || Date.now();
     ctx.waitUntil(actualizar(env, t));   // barcos por AIS (ais()) sacados el 12/11/2026 por pedido del dueño
     ctx.waitUntil(surtidores(env));
+    ctx.waitUntil(despertador(env, t));
   },
   // Visitar la dirección del Worker muestra el estado (sin datos), para revisar que corre.
   async fetch(req, env){
@@ -254,6 +297,8 @@ export default {
     let o = null; try{ const x = await env.DATOS.get('vivo.json'); if(x) o = await x.json(); }catch(e){}
     const s = o ? {t: new Date(o.t).toISOString(), dolar: new Date(o.tDol).toISOString(), mercado: o.tMkt ? new Date(o.tMkt).toISOString() : null,
                    fuente: o.fuente || 'data912 (versión vieja)', acciones: o.stocks ? o.stocks.length : 0, bonos: o.bonds ? o.bonds.length : 0, err: o.err} : {vacio: true};
+    let dsp = null; try{ const x = await env.DATOS.get('despertador/estado.json'); if(x) dsp = await x.json(); }catch(e){}
+    s.despertador = env.GH_TOKEN ? (dsp || 'todavía no le tocó a ningún robot') : 'falta el secreto GH_TOKEN';
     return new Response(JSON.stringify(s, null, 1), {headers: {'content-type': 'application/json'}});
   }
 };

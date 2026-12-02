@@ -796,7 +796,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - Formato La Nación desde el N.º 3 (pedido del dueño 02/11/2026: "25 a 32 palabras" y casilleros no más chicos que los de La
   Nación en el celular, ~31 px): grilla de 11×11 con casilleros negros, simétrica (giro de 180°), estilo británico: filas y
   columnas pares tienen palabras de 3, 5, 7 u 11 letras y en las impares una letra sí y una no (cada palabra se cruza cada dos
-  letras); todo conectado y el centro abierto. 26 palabras por día. Las grillas completas vienen hechas en `crucigrama/grillas.js`
+  letras); todo conectado y el centro abierto. 26 palabras por día (24 desde el N.º 33, ver "MÁS VARIEDAD"). Las grillas completas vienen hechas en `crucigrama/grillas.js`
   (`CRUCI_G`, 121 caracteres por día, `#` = negro, desde el N.º 3 hasta 12/2028) que arma `node scripts/crucigrama_grillas.js
   [días]` (búsqueda con vuelta atrás; prefiere las palabras que hace más que no salen). Reglas: ninguna palabra de 5+ letras
   antes de 60 días; las de 3 letras (hay pocas en español) nunca antes de 18; dos días cualesquiera con máx. 4 en común; máx. 3
@@ -817,6 +817,16 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   el N.º 3 quedó igual). Para separar más las repeticiones: sumar palabras de economía de 3, 5 y 7 letras y volver a correr
   `node scripts/crucigrama_grillas.js 760` (tarda ~15 min).
   El N.º 3 se cambió a mitad del día: su progreso guardado usa la clave `pm-cruci-2026-11-03-eco`.
+- MÁS VARIEDAD desde el N.º 33 (03/12/2026; el dueño: "las palabras se viven repitiendo y ya aburre"). Medido antes: 3 de cada 4
+  palabras de un día ya habían salido en los 30 días anteriores (las de 3 letras volvían cada ~7 días, las de 5 cada ~20) porque la
+  grilla solo admitía 3, 5, 7 y 11 letras y dejaba afuera la mitad del banco. Cambios: cortes también en columnas pares (`OPC`: [4,6]
+  y [6,4]) → entran palabras de 4 y 6 letras; 24 palabras por día (con 26 hacen falta 8 de 3 letras) con tope `MAX3` = 4 de 3 letras;
+  `GAP` = 40 (4+ letras), `GAP3` = 20, `MAXC` = 4. Banco: 238 palabras nuevas de economía al final de `palabras.js` y 167 palabras de
+  todos los días que estaban abajo de la marca recibieron pista de economía y el 1 (cambiadas EN SU LUGAR, para no correr índices).
+  Resultado medido en 2 años de plan: 8 % de palabras vistas en el mes anterior (antes 76 %), 3 letras cada ~31 días (mediana),
+  5 letras cada ~44. Para medir: contar en `grillas.js` cuántas palabras de cada día salieron en los 30 anteriores.
+  OJO al sumar palabras: la página toma la PRIMERA pista que encuentra de cada palabra en `palabras.js`; no repetir una palabra que
+  ya está (si está abajo sin el 1, cambiarle la pista y ponerle el 1 en su lugar).
 - Arreglos del 03/11/2026 (pedido del dueño): la racha se cuenta mirando los días resueltos guardados en el dispositivo (`racha()`,
   `resuelto(d)`, hacia atrás desde hoy) y el cartel dice cuáles son ("3 días seguidos resolviéndolo: 1, 2 y 3 de noviembre",
   `rachaTxt`); `pm-cruci-racha` queda solo por compatibilidad. En la compu (≥880px) la lista de pistas tiene su propio scroll
@@ -860,6 +870,13 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   Solo lee los JSON; solo escribe si cambió algo. Una página nueva = un bloque `pag_diaria`/`pag_mensual` en el script.
   No cambiar los slugs (son las URL que indexa Google). Google Search Console verificado con el archivo
   `google1d15c85ea7dfd326.html` en la raíz: NO borrarlo (se pierde la verificación).
+- DESPERTADOR (12/2026): GitHub atrasa o saltea las corridas "schedule" (medido 01/12/2026: Global 1-2 veces por día en vez de 12,
+  Actualizar datos y Ganadería con 6-12 h de atraso, Noticias 2-3 por día). El Worker `pulso-vivo` (cron cada minuto) larga cada robot a
+  su hora con workflow_dispatch (`despertador()`, tabla `ROBOTS` en hora de Buenos Aires; si se cambia un horario, cambiarlo en el .yml
+  Y en `ROBOTS`). Necesita el secreto `GH_TOKEN` en el Worker (token fine-grained SOLO de macro-ar, permiso Actions: lectura y
+  escritura; vence: renovarlo). Sin el secreto no hace nada. Estado: visitar la dirección del Worker (campo `despertador`, última
+  corrida pedida por robot y respuesta de GitHub; 'ok' = 204). Los schedule de los .yml quedan de respaldo (corren igual, tarde:
+  inofensivo, cada robot tiene su `concurrency`).
 - Chequeo diario del sitio publicado (`chequeo-sitio.yml` + `scripts/chequeo.mjs`, L a V 19:43 ART): si hay problemas
   graves abre un issue (avisa por mail al dueño) y lo cierra solo cuando se arregla. Revisa también la portada.
 - Chequeo con Safari (`chequeo-apple.yml` + `scripts/chequeo_apple.mjs`, en una Mac de GitHub, a mano o al cambiar esos archivos):

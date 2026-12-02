@@ -2,11 +2,12 @@
 // 02/11/2026: 25 a 32 palabras, casilleros grandes). Grilla de 11×11 con casilleros negros, simétrica (giro de 180°):
 // filas y columnas pares tienen palabras (de 3, 5, 7 u 11 letras); en las impares, una letra sí y una no, de modo que cada
 // palabra se cruza con otras cada dos letras.
-// Reglas comprobadas día por día (desde el 03/11/2026, solo economía: con menos palabras, se repiten antes; ver CLAUDE.md):
-//  - ninguna palabra de 5 letras o más se repite antes de GAP días (60, pedido del dueño); las de 3 letras, GAP3 (en español
-//    hay pocas palabras de 3 letras: se repiten antes, pero nunca dentro de las 3 semanas);
-//  - dos crucigramas cualesquiera comparten como mucho MAXC palabras (4, pedido del dueño);
-//  - entre 26 y 28 palabras por día; como mucho SIGLAS siglas por día.
+// Reglas (desde el 03/12/2026; antes, 3/5/7/11 letras y 26 palabras: 3 de cada 4 palabras ya habían salido en el último mes):
+//  - ninguna palabra de 4 letras o más se repite antes de GAP días (40); las de 3 letras, GAP3 (20); si un día no sale, se
+//    afloja de a poco (avisa al final);
+//  - dos crucigramas cualesquiera comparten como mucho MAXC palabras (4);
+//  - 24 a 32 palabras por día, como mucho MAX3 de 3 letras (4) y SIGLAS siglas (3): las de 3 letras son pocas y casi todas
+//    siglas, eran las que más se repetían. Con 26 palabras hacen falta 8 de 3 letras (dos filas de 3 + 3 + 3): por eso 24.
 // Uso: node scripts/crucigrama_grillas.js [días] [--desde=AAAA-MM-DD]
 //   Los días anteriores a --desde (por defecto, mañana) se conservan tal cual del archivo anterior (lo publicado no cambia).
 //   Palabras nuevas: SIEMPRE al final de palabras.js; para sacar una, dejar ['', ''] y volver a correr esto.
@@ -20,7 +21,7 @@ const N_ECO = CORTE > 0 ? (TXT.slice(0, CORTE).match(/^\s*\['/gm) || []).length 
 const PALABRAS = new Function(TXT.replace('const PALABRAS', 'var PALABRAS') + '; return PALABRAS;')().filter((e, i) => i < N_ECO || e[2] === 1);
 const ENV = k => process.env[k] != null ? +process.env[k] : null;
 let sigMax = 0;   // tope de siglas del día que se está armando (se afloja si no sale)
-const DIAS = +(process.argv.find(a => /^\d+$/.test(a)) || 760), N0 = 3, GAP = ENV('GAP') ?? 21, GAP3 = ENV('GAP3') ?? 6, MAXC = ENV('MAXC') ?? 6, SIGLAS = ENV('SIGLAS') ?? 3, SZ = 11;
+const DIAS = +(process.argv.find(a => /^\d+$/.test(a)) || 760), N0 = 3, GAP = ENV('GAP') ?? 40, GAP3 = ENV('GAP3') ?? 20, MAXC = ENV('MAXC') ?? 4, SIGLAS = ENV('SIGLAS') ?? 3, SZ = 11, MAX3 = ENV('MAX3') ?? 4, MINW = ENV('MINW') ?? 24;
 const fecha = n => new Date(Date.parse('2026-11-01') + (n - 1) * 864e5).toISOString().slice(0, 10);
 const desde = (process.argv.find(a => a.startsWith('--desde=')) || '').slice(8) || fecha(Math.round((Date.now() - 3 * 3600e3 - Date.parse('2026-11-01')) / 864e5) + 2);
 
@@ -29,7 +30,7 @@ function azar(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>
 
 // ---------- banco ----------
 const PISTA = new Map(); for (const [w, p] of PALABRAS) if (w && /^[A-ZÑ]+$/.test(w) && !PISTA.has(w)) PISTA.set(w, p);
-const byLen = {}; for (const w of PISTA.keys()) if ([3, 5, 7, 11].includes(w.length)) (byLen[w.length] = byLen[w.length] || []).push(w);
+const byLen = {}; for (const w of PISTA.keys()) if (w.length >= 3 && w.length <= SZ) (byLen[w.length] = byLen[w.length] || []).push(w);
 // siglas y códigos: por la pista, más las de 3 letras que son siglas aunque la pista no lo diga
 const SIG3 = new Set('FED FMI MEP IVA UVA YPF DAX CAC VIX DNI CGT ISO PIB PIN BCE BID OMC ONU CBU CNV SEC ETF FCI TIR CER IPC REM'.split(' '));
 const esSigla = w => /sigla|código|abreviatura/i.test(PISTA.get(w)) || SIG3.has(w);
@@ -45,10 +46,13 @@ const pc = a => { let c = 0; for (let v of a) { v = v - ((v >>> 1) & 0x55555555)
 function patron(rnd) {
   // un par con tres palabras de 3 (si no, no se llega a 26 palabras); el resto, 5 + 5 o 3 + 7. De vez en cuando una de 11
   // letras de punta a punta, compensada con otro par de tres palabras de 3 (pocas palabras de 3: se usan lo justo)
-  const pares = Array.from({length: 6}, () => { const x = rnd(); return x < .8 ? [5, 5] : x < .9 ? [3, 7] : [7, 3]; });   // menos palabras de 3 = menos siglas (pedido del dueño 03/11/2026)
+  // Desde el 02/12/2026 (el dueño: "las palabras se viven repitiendo"): también cortes en columnas pares ([4, 6] y [6, 4]), así
+  // entran palabras de 4, 6, 8, 9 y 10 letras (antes solo 3, 5, 7 y 11: quedaba afuera la mitad del banco y se repetían mucho).
+  const OPC = [[[5, 5], 3], [[4, 6], 1.5], [[6, 4], 1.5], [[3, 7], 1.2], [[7, 3], 1.2], [[11], .5]], tot = OPC.reduce((a, o) => a + o[1], 0);
+  const elegir = () => { let x = rnd() * tot; for (const [p, w] of OPC) if ((x -= w) < 0) return p; return [5, 5]; };
+  const pares = Array.from({length: 6}, elegir);
   const orden = [0, 1, 2, 3, 4, 5].sort(() => rnd() - .5);
-  pares[orden[0]] = [3, 3, 3];
-  if (rnd() < .12) { pares[orden[1]] = [11]; pares[orden[2]] = [3, 3, 3]; }
+  if (rnd() < .5) pares[orden[0]] = [3, 3, 3];
   const pr = pares.slice(0, 3), pcl = pares.slice(3);
   const g = Array.from({length: SZ}, (_, y) => Array.from({length: SZ}, (_, x) => (x % 2 && y % 2) ? 1 : 0));
   const corta = (parts, fn) => { let pos = 0; parts.forEach((L, j) => { pos += L; if (j < parts.length - 1) { fn(pos); pos++; } }); };
@@ -77,7 +81,8 @@ function llenar(g, permit, prio, rnd) {
   const S = [];
   for (let y = 0; y < SZ; y++) { let x = 0; while (x < SZ) { if (!g[y][x]) { const s = x; while (x < SZ && !g[y][x]) x++; if (x - s >= 3) S.push({c: Array.from({length: x - s}, (_, i) => y * SZ + s + i)}); } else x++; } }
   for (let x = 0; x < SZ; x++) { let y = 0; while (y < SZ) { if (!g[y][x]) { const s = y; while (y < SZ && !g[y][x]) y++; if (y - s >= 3) S.push({c: Array.from({length: y - s}, (_, i) => (s + i) * SZ + x)}); } else y++; } }
-  if (S.length < 26 || S.length > 32) return null;
+  if (S.length < MINW || S.length > 32) return null;
+  if (S.filter(s => s.c.length === 3).length > MAX3) return null;   // pocas de 3 letras: son las que más se repetían (02/12/2026)
   const L = new Array(SZ * SZ).fill(null), used = new Set(); let pasos = 0, sig = 0;
   const dom = s => { const n = s.c.length; let d = null; for (let p = 0; p < n; p++) { const ch = L[s.c[p]]; if (ch) { const m = M[n][p].get(ch); if (!m) return new Uint32Array(FULL[n].length); if (!d) d = m.slice(); else for (let i = 0; i < d.length; i++) d[i] &= m[i]; } } if (!d) return permit[n]; for (let i = 0; i < d.length; i++) d[i] &= permit[n][i]; return d; };
   function rec() {
