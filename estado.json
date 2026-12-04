@@ -1,14 +1,13 @@
 {
- "actualizado": "2026-12-03",
+ "actualizado": "2026-12-04",
  "ok": [
   "Ámbito blue: 214 días",
   "Ámbito oficial: 246 días",
   "Ámbito mep: 264 días",
   "Ámbito ccl: 264 días",
   "Ámbito riesgo: 264 días",
-  "Rava merval: 10 días (último 2026-12-02)",
-  "Propios: {'mep_pm': 1657.1, 'ccl_pm': 1749.47, 'riesgo_pm': 874}",
-  "BYMA merval: {'2026-12-02': 83528.19, '2026-12-03': 83127.6}",
+  "Rava merval: 10 días (último 2026-12-03)",
+  "BYMA merval: {'2026-12-03': 83528.19, '2026-12-04': 81288.41}",
   "BCRA compras: 238 días desde 2025-12-01",
   "BCRA bopreal: 240 días desde 2025-12-01",
   "BCRA reservas: 5 días",
@@ -36,7 +35,7 @@
   "Historia mep: 24 días en 1 tramos",
   "Historia ccl: 24 días en 1 tramos",
   "Historia may: 19 días en 1 tramos",
-  "Historia cer: 33 días en 1 tramos",
+  "Historia cer: 34 días en 1 tramos",
   "CPI EE.UU. (FRED): 118 meses"
  ],
  "errores": [
