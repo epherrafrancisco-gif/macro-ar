@@ -859,6 +859,15 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   5 letras cada ~44. Para medir: contar en `grillas.js` cuántas palabras de cada día salieron en los 30 anteriores.
   OJO al sumar palabras: la página toma la PRIMERA pista que encuentra de cada palabra en `palabras.js`; no repetir una palabra que
   ya está (si está abajo sin el 1, cambiarle la pista y ponerle el 1 en su lugar).
+- MÁS FÁCIL desde el N.º 35 (05/12/2026; el dueño: el N.º 34 salió "modo hardcore", "nadie lo completa", "no quiero que sean
+  extremos, que sean realizables"). Causa: el generador prefiere las palabras que hace más que no salen, y esas eran las rebuscadas
+  (FTSE, LIBOR, BOE, BEAR, SELL, HUAWEI...). Cambios: `DURAS` en scripts/crucigrama_grillas.js (~365 palabras que casi nadie sabe:
+  siglas raras, inglés, economistas, jerga técnica, monedas y bolsas lejanas) quedan en palabras.js (los ya publicados las necesitan
+  para sus pistas) pero el generador no las usa; ~530 palabras fáciles sumadas o pasadas a pista de economía (temas aprobados por el
+  dueño: plata de todos los días, súper, trabajo, campo, comercio de barrio, casa y servicios, transporte, bancos, empresas
+  argentinas, impuestos y viajes; NO historia económica); menos cortes [3,7] y [3,3,3]. Medido: siglas e inglés 2,3 por día (antes
+  hasta 11); repetidas en el mes anterior 20 % (las de 3 letras se repiten mucho: hay pocas; las de 4+ letras, 5-7 %). Al sumar
+  palabras: fáciles, de 4 a 7 letras sobre todo; si una es rara, a `DURAS`.
 - ANTERIORES (pedido del dueño 02/12/2026: "a veces no hago uno y lo quiero hacer al terminar el del día siguiente"):
   `/crucigrama/?d=AAAA-MM-DD` abre el de ese día (desde el N.º 3, `PRIMERO`, hasta ayer; otra fecha = el de hoy). `HOY` = el día
   que se juega, `HOY_REAL` = hoy, `ANT` = es uno anterior. Botón "Anteriores · N sin hacer" (`#antB`) al lado de la ayuda y
