@@ -837,7 +837,7 @@
   "mensual": "2026-10"
  },
  "historia": {
-  "url": "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/4358c995-bb04-4ad9-be4a-a9076dc3e42c/download/estadistica-inscripciones-iniciales-automotores-2000-01-2026-10.csv",
+  "url": "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/4358c995-bb04-4ad9-be4a-a9076dc3e42c/download/estadistica-inscripciones-iniciales-automotores-2000-01-2026-11.csv",
   "columnas": [
    "tipo_vehiculo",
    "anio_inscripcion_inicial",
@@ -848,7 +848,7 @@
    "provincia_id"
   ],
   "tipos": {
-   "AUTOMOTORES": 14320081
+   "AUTOMOTORES": 14359676
   }
  }
 }
