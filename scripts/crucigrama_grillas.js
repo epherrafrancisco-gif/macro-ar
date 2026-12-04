@@ -18,7 +18,36 @@ const R = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const TXT = R('crucigrama/palabras.js'), CORTE = TXT.indexOf('FIN DE ECONOMÍA');
 // también entran las de abajo que tienen un 1 como tercer dato (palabras con pista de economía, sumadas el 03/11/2026)
 const N_ECO = CORTE > 0 ? (TXT.slice(0, CORTE).match(/^\s*\['/gm) || []).length : Infinity;
-const PALABRAS = new Function(TXT.replace('const PALABRAS', 'var PALABRAS') + '; return PALABRAS;')().filter((e, i) => i < N_ECO || e[2] === 1);
+// DIFÍCILES (pedido del dueño 04/12/2026: el N.º 34 salió "modo hardcore", nadie lo completaba; "las que son difíciles al punto de
+// que casi nadie las sabe, sacalas"): siglas raras, inglés, nombres de economistas, jerga técnica, monedas y bolsas lejanas. Siguen en
+// palabras.js (los crucigramas ya publicados las necesitan para sus pistas) pero el generador no las usa más.
+const DURAS = new Set(`
+ABSOLUTA ADEBA ADR AGENTE AGIO AGREGADA AJENO ALADI ALFA ALFILER ALTCOIN ALYC ANATOCISMO ANCLAJE ANEXO
+ANTICICLICO APEC ARAMCO ART ARTICULO ASEAN ASIMETRIA ASK ATM AUTARQUIA BADLAR BAHT BANK BARRACA BASICO BASILEA
+BEAR BENCHMARK BERKSHIRE BERNANKE BETA BHP BILATERAL BLACKROCK BLEND BLUECHIP BNA BOE BOJ BONCAP BOND BONEX
+BOOM BOPREAL BPI BREAKEVEN BRETTON BRL BTC BULL BULLET BUY CAC CAF CALL CAMMESA CAMPANA CANON CAPEX CAPM CARRY
+CASH CAUCION CBA CBT CENTRO CFT CHARTISTA CHF CHIPRE CLEARING CLP CNY CODELCO COIN COLUSION COMITENTE COMPRAS
+CONSOL CONVEXIDAD COPOM CORRIDOS CORRIENTE CPI CRAWLING CREER CRM CTA CUPONCERO CUPONERA CUSTODIA DAX DEAL
+DEBT DECIL DEFI DEFLACTAR DEFLACTOR DELTA DENAR DEVENGADO DEVENGAR DGI DIETA DILUCION DINAR DIP DIRHAM
+DISPONIBLE DISTORSIVO DOLARLINKED DOMINANCIA DONG DOTE DRACMA DUAL DURATION EBITDA ECHEQ ECONOMETRIA EFECTOS
+EJERCICIO EMAE EMBI EMBRAER EPH ERP ESCALAR ESCISION ESCUDO ESTAÑO ESTERILIZAR ESTIBA ETHER EUR FEE FGS
+FIBONACCI FIRME FISIOCRATAS FLAT FLORIN FOLIO FOMO FORINT FORWARD FTSE FUNCION GAP GBP GEMELOS GOLD GREENSPAN
+GRIESA GUIDANCE HALVING HANGSENG HAYEK HECHO HEDGE HEURISTICA HODL HOLANDESA HOLD HOLDOUT HUAWEI IBEX IBOVESPA
+INCUBADORA INERCIA INFERIOR INSIDER INTRADIARIO IPI IRS ISO ISOCUANTA JOB JPMORGAN JPY JUNTA JUSTO KAHNEMAN
+KOSPI KPI KRUGMAN KUNA KWANZA LAFFER LANZAR LECOP LEMPIRA LETES LEU LIBOR LINO LOAN LOCADOR LONG MACD
+MALDICION MALTHUS MAQUILA MARKUP MATBA MEGACANJE MELI MISES MONOPSONIO MORAL MSCI MULTIPLO MXN NAIRA NAO NEO
+NFT NIQUEL NUDGE NYSE OIL OIT OPA OPEX OSLO OTC PALADIO PARES PARETO PARIPASSU PASE PASES PAYBACK PCE PEA
+PELLET PEMEX PER PERCIBIDO PERIFERIA PERPETUIDAD PHILLIPS PIKETTY PIMCO PITCH PIVOTEAR PLATINO PONDERACION
+PONDERAR POTENCIAL PPA PREBISCH PRIME PROSPECTO PUNITORIO PUT PYG QUINTIL RAND REASEGURO RECTA REDESCUENTO
+REGRESION REM REMONETIZAR REPO RESIDUO RIAL RIESGOMORAL RINDE RINGGIT RIPTE RIYAL ROA ROE ROFEX ROI ROLLOVER
+ROTACION RSI RUIDO SAAS SALE SAMBA SAS SATOSHI SEC SELECCION SELIC SELL SENSEX SEÑAL SEÑOREAJE SGR SHEKEL
+SINDICO SINOPEC SMVM SOFR SOFTLANDING SOLANA SORGO SOY SPOT SPREAD STANDBY STIGLITZ STOXX STRIKE TAMAR TAX TEA
+TECH TECNICO TEM TENCENT TENGE TERMINOS TESIS TETHER TICKER TIP TMEC TNA TRAMO TRAMPA TRAMPAS TRUST TSMC UIA
+URANIO USDT UYU VALE VAN VANGUARD VARIANZA VENTURE VIL VIX VODKA VOLCKER WACC WAIVER WALLET WARRANT WEIMAR
+YIELD ZAR ZLOTY
+SWAP SWAPS SEUL LATON BASES ENDOSO FALLIDO ELUSION
+`.split(/\s+/).filter(Boolean));
+const PALABRAS = new Function(TXT.replace('const PALABRAS', 'var PALABRAS') + '; return PALABRAS;')().filter((e, i) => i < N_ECO || e[2] === 1).filter(e => !DURAS.has(e[0]));
 const ENV = k => process.env[k] != null ? +process.env[k] : null;
 let sigMax = 0;   // tope de siglas del día que se está armando (se afloja si no sale)
 const DIAS = +(process.argv.find(a => /^\d+$/.test(a)) || 760), N0 = 3, GAP = ENV('GAP') ?? 40, GAP3 = ENV('GAP3') ?? 20, MAXC = ENV('MAXC') ?? 4, SIGLAS = ENV('SIGLAS') ?? 3, SZ = 11, MAX3 = ENV('MAX3') ?? 4, MINW = ENV('MINW') ?? 24;
@@ -48,11 +77,11 @@ function patron(rnd) {
   // letras de punta a punta, compensada con otro par de tres palabras de 3 (pocas palabras de 3: se usan lo justo)
   // Desde el 02/12/2026 (el dueño: "las palabras se viven repitiendo"): también cortes en columnas pares ([4, 6] y [6, 4]), así
   // entran palabras de 4, 6, 8, 9 y 10 letras (antes solo 3, 5, 7 y 11: quedaba afuera la mitad del banco y se repetían mucho).
-  const OPC = [[[5, 5], 3], [[4, 6], 1.5], [[6, 4], 1.5], [[3, 7], 1.2], [[7, 3], 1.2], [[11], .5]], tot = OPC.reduce((a, o) => a + o[1], 0);
+  const OPC = [[[5, 5], 3], [[4, 6], 1.2], [[6, 4], 1.2], [[3, 7], .9], [[7, 3], .9], [[11], .9]], tot = OPC.reduce((a, o) => a + o[1], 0);
   const elegir = () => { let x = rnd() * tot; for (const [p, w] of OPC) if ((x -= w) < 0) return p; return [5, 5]; };
   const pares = Array.from({length: 6}, elegir);
   const orden = [0, 1, 2, 3, 4, 5].sort(() => rnd() - .5);
-  if (rnd() < .5) pares[orden[0]] = [3, 3, 3];
+  if (rnd() < .2) pares[orden[0]] = [3, 3, 3];   // 04/12/2026: menos palabras de 3 (son pocas y se repetían)
   const pr = pares.slice(0, 3), pcl = pares.slice(3);
   const g = Array.from({length: SZ}, (_, y) => Array.from({length: SZ}, (_, x) => (x % 2 && y % 2) ? 1 : 0));
   const corta = (parts, fn) => { let pos = 0; parts.forEach((L, j) => { pos += L; if (j < parts.length - 1) { fn(pos); pos++; } }); };
