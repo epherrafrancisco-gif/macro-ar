@@ -358,6 +358,7 @@ function mArmar(topo) {
   const w = $('#mapw'), W = w.clientWidth, H = w.clientHeight;
   const feats = topojson.feature(topo, topo.objects.countries).features;
   // algunos ids vienen repetidos (Australia y sus islitas del mar del Coral): queda el pedazo más grande
+  MM.feats = feats;
   MM.porId = {}; for (const f of feats) { const o = MM.porId[f.id]; if (!o || d3.geoArea(f) > d3.geoArea(o)) MM.porId[f.id] = f; }
   // países limítrofes (los que comparten borde en el mapa) para explicar dónde queda uno al errar
   const vec = topojson.neighbors(topo.objects.countries.geometries); MM.vec = {};
@@ -404,8 +405,33 @@ function mPool() {
   if (MF === 'Ciudades' || MF === 'Lugares famosos') return GEO_LUGARES[MF].map(([n, d, lat, lon]) => ({t: 'pt', n, d, ll: [lon, lat], k: MF === 'Ciudades' ? 'Ciudad' : 'Lugar'}));
   return GEO_PAISES.filter(p => MM.porId[p[3]] && (MF === 'Países del mundo' || p[4] === MF)).map(([n, , , id, c]) => ({t: 'pais', n, f: MM.porId[id], k: c}));
 }
+// Océanos (pedido del dueño 04/12/2026: "que lo pregunte muy de vez en cuando, pero que esté"): en "Países del mundo", 1 de
+// cada 4 partidas trae un océano. Se acierta tocando agua de ese océano (límites aproximados de la OHI, con el Mediterráneo y el
+// Caribe dentro del Atlántico); si no, puntos por la distancia a su parte más cercana.
+const OCEANOS = [
+  {n: 'el océano Pacífico', e: 'Es el más grande: está entre América, Asia y Oceanía.', pts: [[-150, 0], [-130, 30], [170, 20], [-120, -30], [160, -35], [-90, -10], [150, 40], [-170, -50]]},
+  {n: 'el océano Atlántico', e: 'Está entre América, Europa y África.', pts: [[-30, 10], [-40, 35], [-20, -30], [-30, 50], [-10, -15], [-40, -45]]},
+  {n: 'el océano Índico', e: 'Está entre África, Asia y Australia.', pts: [[75, -15], [65, 10], [90, -30], [55, -20], [110, -25], [88, 12]]},
+  {n: 'el océano Ártico', e: 'Rodea el Polo Norte, al norte de Rusia, Canadá y Groenlandia.', pts: [[0, 85], [-150, 78], [90, 80], [40, 77], [160, 75]]},
+  {n: 'el océano Antártico', e: 'Rodea la Antártida, al sur de los otros tres.', pts: [[0, -65], [-120, -68], [100, -62], [170, -70], [-60, -62]]},
+];
+function oceanoDe([lon, lat]) {
+  if (MM.feats.some(f => d3.geoContains(f, [lon, lat]))) return null;   // es tierra
+  if (lat >= 66) return 'el océano Ártico';
+  if (lat <= -60) return 'el océano Antártico';
+  if (lat > 8) {
+    if (lon >= 30) return lat < 31 && lon < 100 ? 'el océano Índico' : 'el océano Pacífico';   // mar Rojo y Arábigo / Asia del este
+    if (lon < -100 || (lon < -84 && lat < 17.5)) return 'el océano Pacífico';
+    return lon < 30 ? 'el océano Atlántico' : 'el océano Pacífico';
+  }
+  if (lon >= 20 && lon <= 100) return 'el océano Índico';
+  if (lon > 100 && lon <= 146 && lat < -12) return 'el océano Índico';   // sur de Indonesia, oeste y sur de Australia
+  if (lon > -68 && lon < 20) return 'el océano Atlántico';
+  return 'el océano Pacífico';
+}
 function mPartida() {
-  mMazo = mezclar(mPool()).slice(0, RONDAS); mRonda = 0; mPts = 0; $('#mFin').hidden = true; $('#mapw').hidden = false; mSig();
+  mMazo = mezclar(mPool()).slice(0, RONDAS);
+  if (MF === 'Países del mundo' && Math.random() < .25) { const o = OCEANOS[Math.floor(Math.random() * OCEANOS.length)]; mMazo[Math.floor(Math.random() * mMazo.length)] = {t: 'oc', n: o.n, k: 'Océano', o}; } mRonda = 0; mPts = 0; $('#mFin').hidden = true; $('#mapw').hidden = false; mSig();
 }
 function mLimpiar() { MM.capa.selectAll('*').remove(); MM.paises.classed('ok casi lejos', false); }
 function mSig() {
@@ -441,12 +467,17 @@ function mUbicacion(Q) {
 function mResolver(ll) {
   mResp = true; $('#mAy').hidden = true;
   let km, punto;
-  if (MQ.t === 'pais') { [km, punto] = mDistPais(ll, MQ.f);
+  if (MQ.t === 'oc') {
+    const toco = oceanoDe(ll);
+    punto = MQ.o.pts.slice().sort((a, b) => d3.geoDistance(ll, a) - d3.geoDistance(ll, b))[0];
+    km = toco === MQ.n ? 0 : Math.max(1, d3.geoDistance(ll, punto) * MR);
+    MQ.toco = toco;
+  } else if (MQ.t === 'pais') { [km, punto] = mDistPais(ll, MQ.f);
     if (km > 0 && MM.chico.has(MQ.f.id)) { const [cx, cy] = MM.path.centroid(MQ.f), [px, py] = MM.proj(ll);   // islas chicas: cerca alcanza
       if (km <= 60 || Math.hypot(cx - px, cy - py) * (MM.k || 1) <= 12) km = 0; } }
   else { punto = MQ.ll; km = d3.geoDistance(ll, punto) * MR; }
   const tol = MQ.t === 'pais' ? 0 : 25;
-  const pts = km <= tol ? 100 : Math.max(0, Math.round(100 * Math.exp(-(km - tol) / (MQ.t === 'pais' ? 900 : 700))));
+  const pts = km <= tol ? 100 : Math.max(0, Math.round((MQ.t === 'oc' ? 50 : 100) * Math.exp(-(km - tol) / (MQ.t === 'pais' ? 900 : MQ.t === 'oc' ? 2500 : 700))));
   mPts += pts;
   const cls = pts >= 70 ? 'ok' : pts >= 30 ? 'casi' : 'lejos';
   const k = MM.k || 1, P = MM.proj;
@@ -454,20 +485,20 @@ function mResolver(ll) {
   if (km > 0) MM.capa.append('path').attr('class', 'linea').attr('d', MM.path({type: 'LineString', coordinates: [ll, punto]}));
   const [tx, ty] = P(ll); MM.capa.append('circle').attr('class', 'tap').attr('cx', tx).attr('cy', ty).attr('data-r', 6).attr('r', 6 / k);
   const [ox, oy] = P(MQ.t === 'pais' ? d3.geoCentroid(MQ.f) : punto);
-  if (MQ.t === 'pt') {
+  if (MQ.t !== 'pais' && km > 0) {
     MM.capa.append('circle').attr('class', 'pulso').attr('cx', ox).attr('cy', oy).attr('data-r', 8).attr('r', 8 / k);
     MM.capa.append('circle').attr('class', 'obj').attr('cx', ox).attr('cy', oy).attr('data-r', 7).attr('r', 7 / k);
   }
-  MM.capa.append('text').attr('class', 'etq').attr('x', ox).attr('y', oy - 12 / k).attr('text-anchor', 'middle').attr('font-size', 14 / k).attr('stroke-width', 3 / k).text(MQ.n);
+  MM.capa.append('text').attr('class', 'etq').attr('x', ox).attr('y', oy - 12 / k).attr('text-anchor', 'middle').attr('font-size', 14 / k).attr('stroke-width', 3 / k).text(MQ.t === 'oc' ? MQ.n.replace(/^el o/, 'O') : MQ.n);
   // encuadrar lo tocado y el objetivo
   const caja = MQ.t === 'pais' ? MM.path.bounds(MQ.f) : [[ox, oy], [ox, oy]];
   const x0 = Math.min(caja[0][0], tx), y0 = Math.min(caja[0][1], ty), x1 = Math.max(caja[1][0], tx), y1 = Math.max(caja[1][1], ty);
   const esc = Math.max(1, Math.min(8, .6 / Math.max((x1 - x0) / MM.W, (y1 - y0) / MM.H, .02)));
   const t = d3.zoomIdentity.translate(MM.W / 2, MM.H / 2).scale(esc).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
   if ([x0, y0, x1, y1, esc].every(isFinite)) setTimeout(() => MM.svg.interrupt().transition().duration(800).call(MM.zoom.transform, t), 60);   // después de que termine el toque (si no, con el dedo el zoom da NaN)
-  const txt = km <= tol ? (MQ.t === 'pais' ? '¡Adentro!' : '¡Justo ahí!') : `A ${Math.round(km).toLocaleString('es-AR')} km`;
-  const ubi = MQ.t === 'pais' && km > 0 ? `<p class="ubi">${mUbicacion(MQ)}</p>` : '';
-  $('#mRes').innerHTML = `<div class="pt" style="color:${pts >= 70 ? '#2fd27a' : pts >= 30 ? '#ffb13d' : '#ff4d5e'}">+${pts}</div><div><b>${txt}</b><br><span>${MQ.n}${MQ.d ? ', ' + MQ.d : ''}</span></div><button type="button" id="mSigB">${mRonda >= mMazo.length ? 'Ver resultado' : 'Siguiente'}</button>${ubi}`;
+  const txt = km <= tol ? (MQ.t === 'pais' ? '¡Adentro!' : MQ.t === 'oc' ? '¡Ese es!' : '¡Justo ahí!') : MQ.t === 'oc' ? (MQ.toco ? 'Tocaste ' + MQ.toco : 'Tocaste tierra') : `A ${Math.round(km).toLocaleString('es-AR')} km`;
+  const ubi = km > 0 && (MQ.t === 'pais' || MQ.t === 'oc') ? `<p class="ubi">${MQ.t === 'oc' ? MQ.o.e : mUbicacion(MQ)}</p>` : '';
+  $('#mRes').innerHTML = `<div class="pt" style="color:${pts >= 70 ? '#2fd27a' : pts >= 30 ? '#ffb13d' : '#ff4d5e'}">+${pts}</div><div><b>${txt}</b><br><span>${MQ.t === 'oc' ? MQ.n.replace(/^el o/, 'O') : MQ.n}${MQ.d ? ', ' + MQ.d : ''}</span></div><button type="button" id="mSigB">${mRonda >= mMazo.length ? 'Ver resultado' : 'Siguiente'}</button>${ubi}`;
   $('#mRes').hidden = false; $('#mSigB').onclick = mSig; $('#mP').textContent = mPts;
   if (pts === 100) confeti(50);
   if (navigator.vibrate) try { navigator.vibrate(pts >= 70 ? 15 : [30, 40, 30]); } catch (e) {}
@@ -489,7 +520,7 @@ document.addEventListener('keydown', e => { if (!$('#mapaJ').hidden && (e.key ==
 
 const pedido = new URLSearchParams(location.search).get('modo');
 if (['paises', 'prov', 'todo', 'banderas', 'mapa'].includes(pedido)) empezar(pedido, true);
-window.__cap = {QG, get q() { return q; }, get mq() { return MQ; }, mClick: (lon, lat) => mResolver([lon, lat]), ubic: n => { const p = GEO_PAISES.find(x => x[0] === n); return mUbicacion({f: MM.porId[p[3]], k: p[4]}); }, chicos: () => [...MM.chico].map(i => NOM_ID[i])};
+window.__cap = {QG, get q() { return q; }, get mq() { return MQ; }, mClick: (lon, lat) => mResolver([lon, lat]), ubic: n => { const p = GEO_PAISES.find(x => x[0] === n); return mUbicacion({f: MM.porId[p[3]], k: p[4]}); }, chicos: () => [...MM.chico].map(i => NOM_ID[i]), oc: (lon, lat) => oceanoDe([lon, lat]), forzarOc: i => { mRonda--; mMazo[mRonda] = {t: 'oc', n: OCEANOS[i].n, k: 'Océano', o: OCEANOS[i]}; mSig(); }};
 })();
 </script>
 </body>

@@ -798,6 +798,10 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   < 20.000) llevan un puntito y tocar a ≤60 km o a ≤12 px del punto cuenta como adentro; zoom hasta ×60 y se puede arrastrar más allá
   del borde (las islas del Pacífico quedan en los bordes del mapa). Ids repetidos en mapa.json (Australia y las islas del mar del
   Coral): `MM.porId` se queda con el pedazo más grande (antes Australia era una islita).
+  Océanos (pedido del dueño 04/12/2026: "muy de vez en cuando, pero que esté"): en "Países del mundo", 1 de cada 4 partidas cambia
+  una pregunta por un océano (`OCEANOS`, 5). `oceanoDe` decide qué océano es lo tocado (tierra = `geoContains` con `MM.feats`;
+  límites aproximados de la OHI, Mediterráneo y Caribe cuentan como Atlántico). Acertar = 100; si no, hasta 50 por cercanía al
+  punto más cercano de ese océano, "Tocaste el océano X" y una línea de dónde está.
 - Volver (pedido del dueño 04/12/2026): cada juego es una entrada del historial (`empezar` hace `pushState`, `?modo=`); la flecha de
   arriba, "Cambiar" y el atrás del navegador vuelven al menú de Geografía (`alMenu`/`menu`); desde el menú, la flecha va al inicio.
 - Inicio: tercer botón de `.juegos#pLive` (`.jk`); desde el 02/12/2026 los tres en 3 columnas (en compu máx. 260 px cada uno; en
