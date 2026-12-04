@@ -848,7 +848,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   6, máx. 6 en común entre dos días (variables GAP, GAP3, MAXC, SIGLAS). `grillas.js` llega hasta 12/2028 (se armó con `--desde=2026-11-04`;
   el N.º 3 quedó igual). Para separar más las repeticiones: sumar palabras de economía de 3, 5 y 7 letras y volver a correr
   `node scripts/crucigrama_grillas.js 760` (tarda ~15 min).
-  El N.º 3 se cambió a mitad del día: su progreso guardado usa la clave `pm-cruci-2026-11-03-eco`.
+  El N.º 3 y el N.º 34 (04/12/2026, pedido del dueño: "cambialo, total nadie lo jugó") se cambiaron a mitad del día: su progreso guardado usa otra clave (`CAMBIADO` en crucigrama.js: '-eco' y '-v2').
 - MÁS VARIEDAD desde el N.º 33 (03/12/2026; el dueño: "las palabras se viven repitiendo y ya aburre"). Medido antes: 3 de cada 4
   palabras de un día ya habían salido en los 30 días anteriores (las de 3 letras volvían cada ~7 días, las de 5 cada ~20) porque la
   grilla solo admitía 3, 5, 7 y 11 letras y dejaba afuera la mitad del banco. Cambios: cortes también en columnas pares (`OPC`: [4,6]

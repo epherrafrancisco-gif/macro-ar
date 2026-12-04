@@ -112,7 +112,9 @@ const HOR = P.puestas.filter(p => p.dx).sort((a, b) => a.n - b.n), VER = P.puest
 
 // ---------- estado guardado ----------
 // el N.º 3 (03/11/2026) se cambió a mitad del día por uno solo de economía: lo que alguien llenó del anterior no sirve
-const KEY = 'pm-cruci-' + HOY + (HOY === '2026-11-03' ? '-eco' : '');
+// días que se cambiaron a mitad de jornada: su progreso guardado usa otra clave (el viejo no coincide con la grilla nueva)
+const CAMBIADO = {'2026-11-03': '-eco', '2026-12-04': '-v2'};
+const KEY = 'pm-cruci-' + HOY + (CAMBIADO[HOY] || '');
 let E = {l: {}, t: 0, fin: false, pistas: 0};
 try { E = {...E, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch (e) {}
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(E)); } catch (e) {} };
@@ -295,7 +297,7 @@ function aviso(t) { const a = $('#aviso'); a.textContent = t; a.hidden = false; 
 const RK = 'pm-cruci-racha';
 // Racha (03/11/2026: el dueño no entendía de dónde salían sus "3 días"): se cuenta mirando qué días quedaron resueltos en este
 // dispositivo, hacia atrás desde hoy, y el cartel dice cuáles son.
-const resuelto = d => [d, d + '-eco'].some(k => { try { return JSON.parse(localStorage.getItem('pm-cruci-' + k) || '{}').fin; } catch (e) { return false; } });
+const resuelto = d => [d + (CAMBIADO[d] || '')].some(k => { try { return JSON.parse(localStorage.getItem('pm-cruci-' + k) || '{}').fin; } catch (e) { return false; } });
 function racha() { const dias = []; let d = HOY_REAL; while (dias.length < 400 && resuelto(d)) { dias.push(d); d = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10); } return dias.reverse(); }
 const MES_ = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 function rachaTxt(dias) {
@@ -354,7 +356,7 @@ $('#yaFin').onclick = () => $('#fin').hidden = false;
 // ---------- anteriores ----------
 const fLarga = d => `${+d.slice(8)} de ${MESES[+d.slice(5, 7) - 1]}`;
 const nDe = d => Math.round((Date.parse(d) - Date.parse('2026-11-01')) / 864e5) + 1;
-function estadoDe(d) { try { const e = JSON.parse(localStorage.getItem('pm-cruci-' + d + (d === '2026-11-03' ? '-eco' : '')) || '{}');
+function estadoDe(d) { try { const e = JSON.parse(localStorage.getItem('pm-cruci-' + d + (CAMBIADO[d] || '')) || '{}');
   return e.fin ? {k: 'ok', t: 'Resuelto en ' + fmtT(e.t || 0)} : e.l && Object.keys(e.l).some(k => e.l[k]) ? {k: 'emp', t: 'Empezado'} : {k: '', t: ''}; } catch (e) { return {k: '', t: ''}; } }
 function anteriores() { const L = []; let d = new Date(Date.parse(HOY_REAL) - 864e5).toISOString().slice(0, 10);
   while (d >= PRIMERO) { L.push(d); d = new Date(Date.parse(d) - 864e5).toISOString().slice(0, 10); } return L; }
