@@ -438,7 +438,7 @@ function mSig() {
   mLimpiar(); $('#mRes').hidden = true; mResp = false;
   if (mRonda >= mMazo.length) return mTerminar();
   MQ = mMazo[mRonda++];
-  $('#mq').innerHTML = `<small>${MQ.k}${MQ.d ? ' · ' + MQ.d : ''}</small>¿Dónde está <i>${MQ.n}</i>?`;
+  $('#mq').innerHTML = `<small>${MQ.t === 'pais' ? 'País' : MQ.k}${MQ.d ? ' · ' + MQ.d : ''}</small>¿Dónde está <i>${MQ.n}</i>?`;
   $('#mR').textContent = mRonda + '/' + mMazo.length; $('#mP').textContent = mPts;
   MM.svg.transition().duration(500).call(MM.zoom.transform, MM.base);
 }
