@@ -792,7 +792,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   d3 + topojson de `vendor/` (se cargan al entrar), `geografia/mapa.json` (countries-50m de world-atlas, ids numéricos ISO, sin
   nombres). Natural Earth, zoom con rueda/pellizco y botones; puntaje 0-100 por distancia (país: 0 km si cae adentro; ciudad: 25 km
   de tolerancia); al responder pinta el país, la línea punteada y la distancia, y encuadra los dos puntos. Récord `pm-geo-mapa-<filtro>`.
-  Toques fuera de la esfera se ignoran (si no, el zoom quedaba en NaN). `window.__cap.mClick(lon, lat)` para pruebas.
+  Toques fuera de la esfera se ignoran (si no, el zoom quedaba en NaN). Panel táctil (pedido del dueño 04/12/2026): pellizcar (rueda con Ctrl) hace zoom y deslizar con dos dedos mueve el mapa (`wheel.mover`; la rueda de mouse, `esRueda`, sigue haciendo zoom; sin zoom, deslizar vertical baja la página). `window.__cap.mClick(lon, lat)` para pruebas.
   La pregunta de un país dice solo "País" (no el continente: pedido del dueño 04/12/2026). 04/12/2026 (pedido del dueño): al errar un país, `mUbicacion` dice el continente y los limítrofes (`topojson.neighbors` → `MM.vec`;
   islas: "no tiene fronteras por tierra; queda cerca de A y B", por costa más cercana). Países chicos (`MM.chico`: < 6.000 km², o isla
   < 20.000) llevan un puntito y tocar a ≤60 km o a ≤12 px del punto cuenta como adentro; zoom hasta ×60 y se puede arrastrar más allá

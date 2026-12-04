@@ -178,7 +178,7 @@ body.mp .filt button[aria-pressed="true"]{background:#c9a2ff;color:#1a0a33}
     <div class="filt" id="mFilt"></div>
     <div class="mhead"><div class="mq" id="mq"></div><div class="mpts"><span>Ronda <b id="mR">1/10</b></span><span>Puntos <b id="mP">0</b></span></div></div>
     <div class="mapw" id="mapw">
-      <div class="mayuda" id="mAy">Tocá donde creas que está. Acercá con dos dedos o la ruedita.</div>
+      <div class="mayuda" id="mAy">Tocá donde creas que está. Acercá pellizcando con dos dedos o con la ruedita.</div>
       <div class="zbt"><button type="button" id="zMas" aria-label="Acercar">+</button><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zCasa" aria-label="Ver todo" style="font-size:15px">⤢</button></div>
       <div class="mres" id="mRes" hidden></div>
     </div>
@@ -388,7 +388,19 @@ function mArmar(topo) {
   MM.zoom = d3.zoom().scaleExtent([Math.min(1, W / PW), 60]).translateExtent([[-PW * .3, -PH * .3], [PW * 1.3, PH * 1.3]]).clickDistance(8)   // margen: las islas del borde (Pacífico) se pueden traer al centro
     .on('zoom', ev => { MM.k = ev.transform.k; g.attr('transform', ev.transform); g.selectAll('[data-r]').attr('r', function () { return +this.dataset.r / ev.transform.k; });
       MM.capa.selectAll('.etq').attr('font-size', 14 / ev.transform.k).attr('stroke-width', 3 / ev.transform.k); });
+  // Panel táctil de la compu (pedido del dueño 04/12/2026): pellizcar (llega como rueda con Ctrl) acerca o aleja; deslizar con
+  // dos dedos MUEVE el mapa (antes también hacía zoom y quedaba clavado). La ruedita de un mouse común sigue acercando.
+  const esRueda = ev => ev.deltaMode === 1 || (ev.deltaX === 0 && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
+  MM.zoom.filter(ev => ev.type === 'wheel' ? (ev.ctrlKey || esRueda(ev)) : (!ev.ctrlKey && !ev.button));
   svg.call(MM.zoom).on('dblclick.zoom', null).call(MM.zoom.transform, MM.base);
+  svg.on('wheel.mover', ev => {
+    if (ev.ctrlKey || esRueda(ev)) return;
+    const k = d3.zoomTransform(svg.node()).k, f = ev.deltaMode === 1 ? 16 : 1;
+    // sin zoom y deslizando para abajo o arriba: que baje la página como siempre
+    if (k <= MM.base.k * 1.02 && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) return;
+    ev.preventDefault();
+    svg.call(MM.zoom.translateBy, -ev.deltaX * f / k, -ev.deltaY * f / k);
+  }, {passive: false});
   MM.k = 1;
   svg.on('click', ev => {
     if (mResp || !MQ) return;
