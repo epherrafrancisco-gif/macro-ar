@@ -7,7 +7,6 @@
   "Ámbito ccl: 266 días",
   "Ámbito riesgo: 266 días",
   "Rava merval: 10 días (último 2026-12-07)",
-  "BYMA merval: {'2026-12-07': 83318.27, '2026-12-08': 81855.86}",
   "BCRA compras: 240 días desde 2025-12-01",
   "BCRA bopreal: 242 días desde 2025-12-01",
   "BCRA reservas: 3 días",
@@ -27,7 +26,10 @@
   "BCRA leliq mensual: 48 meses",
   "BCRA pases mensual: 48 meses",
   "BCRA lefi mensual: 13 meses",
-  "DolarApi: cripto ['2026-12-07'], tarjeta ['2026-12-04']",
+  "DolarApi: cripto ['2026-12-08'], tarjeta ['2026-12-04']",
+  "INDEC comercio: hasta 2026-10",
+  "INDEC PBI: hasta 2026-04",
+  "INDEC fiscal (Economía): hasta 2026-10",
   "Historia ofi: 22 días en 1 tramos",
   "Historia blue: 18 días en 1 tramos",
   "Historia mep: 26 días en 1 tramos",
@@ -38,6 +40,7 @@
  ],
  "errores": [
   "Ámbito merval: HTTP Error 404: Not Found",
+  "BYMA merval: no vino el MSCI Merval (MMSCI)",
   "datos.gob.ar fiscal y comercio: HTTP Error 521: <none>",
   "datos.gob.ar PBI: HTTP Error 521: <none>"
  ]
