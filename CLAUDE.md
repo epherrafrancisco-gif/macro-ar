@@ -947,6 +947,9 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - `global.yml` (08/12/2026): se cortaba a los 25 min y perdía TODO (8 de las últimas 40 corridas). Ahora cada paso tiene su límite, el
   trabajo 50 min y "Guardar cambios" corre siempre. Lo de la OCDE se renueva cada 48 h por país (`OECD_HORAS`, `ocde_al` en cada JSON) y
   un 429 frena a todos los países de esa corrida (`OECD_MARCA`): el cupo se reparte por turnos.
+  Antes de guardar, `scripts/no_retroceder.py` evita que una serie pierda su último mes (la OCDE a veces contesta desde una copia vieja).
+- EE.UU.: el BLS no tiene índices de octubre de 2025 (cierre del gobierno): octubre de 2026 no tiene inflación anual oficial; `yoyU` muestra el
+  último mes con dato anual y lo aclara.
 - Bolsa local: BYMA opera acciones y CEDEARs de 10:30 a 18:00 desde el 02/11/2026 (bonos hasta las 17). Días sin rueda: `SIN_RUEDA` en
   update.py y `FER_AR` en index.html y /terminal/ (misma lista; PENDIENTE cada diciembre: cargar el año siguiente; el 24/12 hay rueda). BYMA no
   manda la fecha del Merval: `byma_merval` la deduce de la hora (de madrugada trae la rueda anterior).

@@ -112,9 +112,10 @@ else {
       if (r.charts && r.vacios.length === r.charts) errores.push(`Pestaña ${tab}: ningún gráfico se dibujó.`);
       if (tab === 'mercado' && !r.heat) avisos.push('Mercado: no cargaron los precios de acciones (Open BYMADATA vía el Worker).');
       if (tab === 'noticias') {
-        const nn = await page.evaluate(() => document.querySelectorAll('#nwList li').length);
+        const nn = await page.evaluate(() => document.querySelectorAll('#nwList .nwc').length);
         nn ? ok.push(`Noticias: ${nn} titulares en la página.`) : avisos.push('Noticias: la pestaña no muestra titulares.');
       } else if (tab === 'calculadoras') {
+        await page.click('[data-calc="pf"]'); await page.waitForTimeout(800);
         const calc = await page.evaluate(() => /equilibrio/i.test(document.getElementById('pfR')?.textContent || ''));
         calc ? ok.push('Calculadoras: funcionan.') : avisos.push('Calculadoras: la de plazo fijo no muestra resultado.');
       } else ok.push(`Pestaña ${tab}: ${r.charts - r.vacios.length}/${r.charts} gráficos, ${r.kpis} indicadores.`);

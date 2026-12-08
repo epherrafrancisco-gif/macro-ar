@@ -325,6 +325,12 @@ jobs:
         timeout-minutes: 5
         continue-on-error: true
 
+      - name: Que ninguna serie vuelva para atrás
+        if: always()
+        run: python scripts/no_retroceder.py
+        timeout-minutes: 2
+        continue-on-error: true
+
       - name: Guardar cambios
         if: always()   # aunque la corrida se corte por tiempo, se guarda lo que se llegó a bajar
         run: |

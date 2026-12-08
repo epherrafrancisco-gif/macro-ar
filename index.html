@@ -4509,6 +4509,7 @@ body.mporta .hbus{display:none}
     if(actLoading) return; actLoading = true;
     try{ const r = await fetch('actividad.json?t='+VER(), {cache:'no-store'}); if(r.ok) act = await r.json(); }catch(e){}
     actLoading = false; if(tab==='actividad' || tab==='macro' || tab==='ganaderia' || tab==='vinos' || tab==='surtidores') render(); if(tab==='global' && SUBS.M[2]==='economias') renderComparador();
+    if(act && tab==='calculadoras' && calc==='alq') calcAlq();  // entrando directo a Calculadoras quedaba en "Cargando el IPC…"
   }
   const RUB = [['alimentos','Alimentos'],['bebidas','Alcohol y tabaco'],['prendas','Ropa y calzado'],['vivienda','Vivienda y servicios'],['equipamiento','Equipamiento hogar'],
     ['salud','Salud'],['transporte','Transporte'],['comunicacion','Comunicación'],['recreacion','Recreación'],['educacion','Educación'],['restaurantes','Restaurantes'],['varios','Otros']];
