@@ -7577,6 +7577,8 @@ body.mporta .hbus{display:none}
     usaLoading = false; if(tab==='global' && G.vista==='usa') renderUsa();
   }
   const yoy = (pts, i=pts.length-1) => { const p = pts[i], q = p && pts.find(x=>x[0]===`${+p[0].slice(0,4)-1}${p[0].slice(4)}`); return p && q ? (p[1]/q[1]-1)*100 : null; };
+  // último mes con variación anual: el BLS no tiene índices de octubre de 2025 (cierre del gobierno), así que octubre de 2026 no tiene dato anual oficial
+  const yoyU = pts => { for(let i=(pts?.length||0)-1; i>=Math.max(0,(pts?.length||0)-3); i--){ const v = yoy(pts, i); if(v!=null) return {v, m:pts[i][0]}; } return null; };
   async function usaMapDraw(){
     if(!usa?.estados) return;
     if(!usaMap){ await gInit(); const topo = await (await fetch('usa-estados.json')).json();
@@ -7646,9 +7648,9 @@ body.mporta .hbus{display:none}
       : `<b class="up">Tranquilo:</b> ${luces.length - amar} de ${luces.length} señales en verde. Por ahora no hay signos fuertes de recesión.`;
     // inflación por rubro
     const RB = [['r_vivienda','Vivienda'],['r_alimentos','Alimentos'],['r_energia','Energía'],['r_salud','Salud'],['r_transporte','Transporte'],['r_autos0','Autos nuevos'],['r_autosu','Autos usados'],['r_ropa','Ropa'],['r_servicios','Servicios']];
-    const ipcY = b.ipc?.length ? yoy(b.ipc) : null, rr = RB.map(([k,n])=>({n, v: b[k]?.length ? yoy(b[k]) : null})).filter(r=>r.v!=null).sort((x,y)=>y.v-x.v).map(r=>({...r, c: r.v>=(ipcY??0) ? '--neg' : '--s1'}));
+    const iu = yoyU(b.ipc), ipcY = iu ? iu.v : null, rr = RB.map(([k,n])=>{ const i = iu ? (b[k]||[]).findIndex(p=>p[0]===iu.m) : -1; return {n, v: i>=0 ? yoy(b[k], i) : null}; }).filter(r=>r.v!=null).sort((x,y)=>y.v-x.v).map(r=>({...r, c: r.v>=(ipcY??0) ? '--neg' : '--s1'}));
     hBars($('chURub'), rr, {aria:'Inflación por rubro', ref: ipcY ?? undefined, vfmt:v=>sg(v,1)+'%', rh:30});
-    $('uRubN').textContent = b.r_vivienda?.length ? `Interanual, ${mesTxt(b.r_vivienda[b.r_vivienda.length-1][0])}` : '';
+    $('uRubN').textContent = iu ? `Interanual, ${mesTxt(iu.m)}` : '';
     // calendario
     const prox = CAL_US.filter(([f])=>f>=hoy).sort((x,y)=>x[0]<y[0]?-1:1).slice(0,7);
     $('uCal').innerHTML = prox.map(([f,n,o,h])=>{ const d = dd(f); return `<div><span><b>${n}</b><small>${DSEM[new Date(f+'T12:00:00Z').getUTCDay()]} ${fd(f)} · ${etAr(f,h)} h · ${o}</small></span><span class="cd${d<=3?' pr':''}">${cdTxt(d)}</span></div>`; }).join('') || '<p class="note">Sin fechas cargadas.</p>';
@@ -9992,7 +9994,7 @@ ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noope
     cmpCarg[iso] = false; renderComparador();
   }
   const cL = a => a?.length ? a[a.length-1] : null;
-  const cYoY = (pts, mes) => { const m = new Map(pts||[]), l = mes ? [mes, m.get(mes)] : cL(pts); if(!l || l[1]==null) return null; const y = String(+l[0].slice(0,4)-1)+l[0].slice(4); const a = m.get(y); return a ? [l[0], (l[1]/a-1)*100] : null; };
+  const cYoY = (pts, mes) => { const m = new Map(pts||[]), l = mes ? [mes, m.get(mes)] : cL(pts); if(!l || l[1]==null) return null; const y = String(+l[0].slice(0,4)-1)+l[0].slice(4); const a = m.get(y); if(!a && !mes && pts.length>1) return cYoY(pts, pts[pts.length-2][0]); return a ? [l[0], (l[1]/a-1)*100] : null; };
   const cPer = f => !f ? '' : /Q\d/.test(f) ? `${f.slice(-1)}º trim ${f.slice(0,4)}` : f.length===7 ? mesTxt(f) : fd(f);
   // devuelve {infl, tasa, real, desemp, crec, mon, bolsa}: cada uno [valor, aclaración] o null
   function cmpDatos(iso){
@@ -10350,9 +10352,9 @@ ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noope
       $('uFedMini').innerHTML = `<div>Tasa actual<b>${nf(lo,2)}% – ${nf(hi,2)}%</b></div><div>Última modificación<b class="${dd>0?'dn':dd<0?'up':''}">${ult ? `${dd>0?'▲ subió':'▼ bajó'} ${nf(Math.abs(dd),2)} (${fd(ult.fecha)})` : '—'}</b></div>`; }
     if(!usaTimer){ usaTick(); usaTimer = setInterval(usaTick, 200); }
     // indicadores
-    const L = a => a?.length ? a[a.length-1] : null, ipcY = b.ipc?.length ? yoy(b.ipc) : null, nucY = b.nucleo?.length ? yoy(b.nucleo) : null, des = L(b.desemp), emp = b.empleo?.length>1 ? b.empleo[b.empleo.length-1][1]-b.empleo[b.empleo.length-2][1] : null, sal = b.salario?.length ? yoy(b.salario) : null;
-    $('uKpis').innerHTML = st('Inflación', ipcY==null?'—':nf(ipcY,1)+'%', b.ipc?.length?'interanual, '+mesTxt(L(b.ipc)[0]):'', ipcY>3?'dn':'')
-      + st('Inflación núcleo', nucY==null?'—':nf(nucY,1)+'%', 'sin alimentos ni energía')
+    const L = a => a?.length ? a[a.length-1] : null, iu = yoyU(b.ipc), nu = yoyU(b.nucleo), ipcY = iu ? iu.v : null, nucY = nu ? nu.v : null, ul = L(b.ipc), sinA = iu && ul && iu.m !== ul[0], mm = a => a?.length>1 ? (a[a.length-1][1]/a[a.length-2][1]-1)*100 : null, des = L(b.desemp), emp = b.empleo?.length>1 ? b.empleo[b.empleo.length-1][1]-b.empleo[b.empleo.length-2][1] : null, sal = b.salario?.length ? yoy(b.salario) : null;
+    $('uKpis').innerHTML = st('Inflación', ipcY==null?'—':nf(ipcY,1)+'%', iu ? `interanual, ${mesTxt(iu.m)}${sinA ? ` · ${mesTxt(ul[0]).split(' ')[0]}: ${sg(mm(b.ipc),1)}% en el mes (sin dato anual oficial: falta octubre de 2025 por el cierre del gobierno)` : ''}` : '', ipcY>3?'dn':'')
+      + st('Inflación núcleo', nucY==null?'—':nf(nucY,1)+'%', `sin alimentos ni energía${nu && sinA ? ', '+mesTxt(nu.m) : ''}`)
       + st('Desempleo', des?nf(des[1],1)+'%':'—', des?mesTxt(des[0]):'')
       + st('Empleos creados', emp==null?'—':sg(emp,0)+' mil', b.empleo?.length?mesTxt(L(b.empleo)[0]):'', emp>0?'up':emp<0?'dn':'')
       + st('Salarios', sal==null?'—':sg(sal,1)+'%', 'interanual, por hora', sal>(ipcY||0)?'up':'dn')

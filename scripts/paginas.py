@@ -329,7 +329,7 @@ pag_diaria("reservas-bcra", "Reservas del BCRA", "Reservas del Banco Central hoy
 pag_diaria("merval-hoy", "Merval", "Merval hoy", diaria("merval"), lambda z: nf(z, 0), "puntos", "#6aa8d8",
            P(("¿Qué es el Merval?", "El Merval es el principal índice de la Bolsa de Buenos Aires: sigue el precio de las acciones argentinas más negociadas (bancos, energéticas, servicios). Desde el 19/10/2026 lo calcula MSCI (antes S&P) y arrancó en 100.000 puntos al cierre del 16/10/2026; los datos anteriores están pasados a esa base, con las mismas subas y bajas."),
              ("En pesos y en dólares", "Como el peso pierde valor, una suba del Merval en pesos puede ser una baja en dólares. En la plataforma también lo mostramos convertido a dólares contado con liqui.")),
-           "mercado", "Ámbito")
+           "mercado", "BYMA / MSCI")
 pag_diaria("tasa-plazo-fijo", "Tasa de plazo fijo", "Tasa de plazo fijo hoy", diaria("pf"), lambda z: nf(z, 2), "%", "#3987e5",
            P(("¿Qué tasa es?", "Es la tasa nominal anual promedio que pagan los bancos por plazos fijos a 30 días de personas (dato del BCRA). Para comparar con la inflación mensual, dividila por 12: es lo que gana por mes."),
              ("¿Le gana a la inflación?", "En la plataforma comparamos todos los meses lo que rinde el plazo fijo contra la inflación del INDEC, y te decimos si ganó o perdió.")),

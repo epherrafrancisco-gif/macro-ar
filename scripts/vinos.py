@@ -22,15 +22,23 @@ def bajar(url, intentos=3):
     for i in range(intentos):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 return r.read()
         except Exception as e:
             if i == intentos - 1: raise
             time.sleep(4 * (i + 1))
 
 
+# datos.gob.ar solo copia el portal del Ministerio de Agricultura (y en 12/2026 daba 404 y 502): se va primero al original
+MAGYP = "https://datos.magyp.gob.ar/api/3/action/package_show?id={}"
+EN_MAGYP = {'agroindustria-inv---actividad-vitivinicola': 'inv-actividad-vitivinicola', 'agroindustria-inv---produccion-uvas': 'produccion-de-uvas',
+            'agroindustria-inv---superficie-implantada-con-vinedos': 'superficie-implantada-con-vinedos-republica-argentina',
+            'agroindustria-inv---elaboracion-mostos-vino': 'inv-elaboracion-de-mostos-y-vino'}
+
+
 def paquete(nombre):
-    d = json.loads(bajar(CKAN.format(nombre)))
+    try: d = json.loads(bajar(MAGYP.format(EN_MAGYP[nombre]), 2))
+    except Exception: d = json.loads(bajar(CKAN.format(nombre), 2))
     return d['result']['resources']
 
 
