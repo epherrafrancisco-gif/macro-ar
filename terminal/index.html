@@ -147,12 +147,13 @@ const MES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DI
 const flash=(el,d)=>{if(!el||!d)return;el.classList.remove('fu','fd');void el.offsetWidth;el.classList.add(d>0?'fu':'fd')};
 let DATA=null,prev={};
 
-// reloj y mercados abiertos (BYMA 11 a 17, NYSE 10:30 a 17 hora de Buenos Aires, días hábiles)
+// reloj y mercados abiertos (BYMA 10:30 a 18 desde el 02/11/2026, NYSE 10:30 a 17 hora de Buenos Aires, días hábiles)
+const FER_AR=new Set('2026-12-08 2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-24 2027-03-26 2027-04-02 2027-05-25 2027-06-21 2027-07-09 2027-08-16 2027-10-11 2027-12-08'.split(' '));  // misma lista que en index.html
 function clk(){
   const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   $('clk').textContent=`${p.hour}:${p.minute}:${p.second}`;
   const m=+p.hour*60+ +p.minute,hab=!['Sat','Sun'].includes(p.weekday);
-  $('dByma').classList.toggle('on',hab&&m>=660&&m<1020);$('dNy').classList.toggle('on',hab&&m>=630&&m<1020);
+  $('dByma').classList.toggle('on',hab&&!FER_AR.has(new Date(Date.now()-3*36e5).toISOString().slice(0,10))&&m>=630&&m<1080);$('dNy').classList.toggle('on',hab&&m>=630&&m<1020);
 }
 clk();setInterval(clk,1000);
 

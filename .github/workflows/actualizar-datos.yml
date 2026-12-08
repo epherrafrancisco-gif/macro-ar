@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Traer datos nuevos
-        run: python scripts/update.py --dias 10
+        run: pip install -q xlrd==2.0.1 && python scripts/update.py --dias 10
 
       - name: Ver si cambiaron los datos
         id: cambios

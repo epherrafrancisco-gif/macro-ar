@@ -60,6 +60,8 @@ on:
       - scripts/pais_bis.py
       - scripts/abiertas.py
       - scripts/actividad.py
+      - scripts/indec.py
+      - scripts/decisiones.json
       - .github/workflows/global.yml
 
 permissions:
@@ -72,7 +74,7 @@ concurrency:
 jobs:
   global:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50   # cada paso tiene su propio límite; si una fuente se cuelga, se pierde ese paso y no la corrida entera
     steps:
       - uses: actions/checkout@v4
 
@@ -82,57 +84,75 @@ jobs:
 
       - name: Traer datos del mundo
         run: pip install -q xlrd==2.0.1 openpyxl==3.1.5 && python scripts/global.py
+        timeout-minutes: 10
+
+      - name: Traer actividad, empleo e inflación por rubro de Argentina
+        run: python scripts/actividad.py
+        timeout-minutes: 5
+        continue-on-error: true
 
       - name: Traer datos de Estados Unidos
         run: python scripts/usa.py
+        timeout-minutes: 5
         env:
           BEA_KEY: ${{ secrets.BEA_KEY }}
         continue-on-error: true
 
       - name: Traer datos de Brasil
         run: python scripts/brasil.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Europa
         run: python scripts/europa.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de México
         run: python scripts/mexico.py
+        timeout-minutes: 3
         env:
           BANXICO_TOKEN: ${{ secrets.BANXICO_TOKEN }}
         continue-on-error: true
 
       - name: Traer datos de Chile
         run: python scripts/chile.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Japón
         run: python scripts/japon.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Reino Unido
         run: python scripts/reinounido.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Canadá
         run: python scripts/canada.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Colombia
         run: python scripts/colombia.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Turquía
         run: python scripts/turquia.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Perú
         run: python scripts/peru.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de Polonia
         run: python scripts/polonia.py
+        timeout-minutes: 3
         continue-on-error: true
 
       - name: Traer datos de India
@@ -302,13 +322,11 @@ jobs:
 
       - name: Traer datos que se suman a todos los países
         run: python scripts/paises_extra.py
-        continue-on-error: true
-
-      - name: Traer actividad, empleo e inflación por rubro de Argentina
-        run: python scripts/actividad.py
+        timeout-minutes: 5
         continue-on-error: true
 
       - name: Guardar cambios
+        if: always()   # aunque la corrida se corte por tiempo, se guarda lo que se llegó a bajar
         run: |
           if git diff --quiet global.json global_hist.json usa.json brasil.json europa.json mexico.json chile.json japon.json reinounido.json canada.json colombia.json turquia.json peru.json polonia.json paises_extra.json india.json arabia.json suiza.json australia.json corea.json sudafrica.json zelanda.json indonesia.json noruega.json suecia.json tailandia.json malasia.json filipinas.json islandia.json hungria.json hongkong.json chequia.json dinamarca.json rumania.json israel.json serbia.json china.json rusia.json espana.json macedonia.json singapur.json marruecos.json alemania.json francia.json italia.json paisesbajos.json grecia.json geopolitica.json actividad.json 2>/dev/null && git ls-files --error-unmatch global.json global_hist.json usa.json brasil.json europa.json mexico.json chile.json japon.json reinounido.json canada.json colombia.json turquia.json peru.json polonia.json paises_extra.json india.json arabia.json suiza.json australia.json corea.json sudafrica.json zelanda.json indonesia.json noruega.json suecia.json tailandia.json malasia.json filipinas.json islandia.json hungria.json hongkong.json chequia.json dinamarca.json rumania.json israel.json serbia.json china.json rusia.json espana.json macedonia.json singapur.json marruecos.json alemania.json francia.json italia.json paisesbajos.json grecia.json geopolitica.json actividad.json >/dev/null 2>&1; then
             echo "Sin cambios"

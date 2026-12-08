@@ -1,0 +1,5 @@
+{
+ "_nota": "Decisiones de tasa que el BIS todavía no cargó (publica con 1 a 7 semanas de atraso). Clave = país de 2 letras del BIS; [fecha, tasa nueva en %]. Solo se usan si son posteriores al último dato del BIS; después quedan sin efecto solas. Cargar a mano con la fuente oficial del banco central.",
+ "KR": [["2026-11-26", 3.25]],
+ "IN": [["2026-12-04", 6.0]]
+}

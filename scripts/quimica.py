@@ -69,10 +69,16 @@ def serie(sid, prev):
 
 
 def grupo(nombre, ids):
-    prev = (viejo.get(nombre) or {})
+    """Primero la planilla del INDEC (scripts/indec.py: original y al día); lo que falte, de datos.gob.ar."""
+    prev, ind = (viejo.get(nombre) or {}), {}
+    try:
+        import indec
+        ind = (indec.ipi if nombre == 'ipi' else indec.capacidad)()
+    except Exception as e:  # noqa: BLE001
+        diag['errores'].append(f'INDEC {nombre}: {e}')
     out = {}
     for k, sid in ids.items():
-        p = serie(sid, prev.get(k))
+        p = sorted([m, round(v, 3)] for m, v in {**dict(prev.get(k) or []), **ind[k]}.items()) if k in ind else serie(sid, prev.get(k))
         if corte_ok(p): out[k] = p
         else: diag['series_vacias'].append(f'{nombre}.{k} ({sid}): {p[-1][0] if p else "sin datos"}')
     return out

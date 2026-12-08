@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import abiertas  # noqa: E402  fuentes abiertas (plan legal 10/2026)
+from pais_bis import decisiones  # noqa: E402
 
 FX_HIST = {}  # monedas del BCE/BIS (se llena en main)
 SYM_HIST = {}  # tasas del Tesoro de EE.UU. y petróleo/gas de la EIA, por símbolo CNBC (se llena en main)
@@ -177,6 +178,7 @@ def bis(paises):
     n = 0
     for a, pts in series.items():
         pts.sort()
+        pts = [tuple(p) for p in decisiones(a, [list(p) for p in pts])]  # decisiones que el BIS todavía no cargó
         tasa, fecha = pts[-1][1], pts[-1][0]
         prev, cambio = None, None
         for f, v in reversed(pts):  # última decisión: el último día en que cambió la tasa

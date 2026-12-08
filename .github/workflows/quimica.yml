@@ -32,7 +32,7 @@ jobs:
 
       - name: Traer datos de la industria química
         run: |
-          pip install -q openpyxl
+          pip install -q openpyxl xlrd==2.0.1
           python scripts/quimica.py
 
       - name: Precios de importación de los insumos (INDEC, comercio exterior)

@@ -5,7 +5,7 @@ Ojo: los informes mensuales del INV en argentina.gob.ar son PDF y su robots.txt 
 no se usan. Lo mensual sale de la API de series; lo anual (cosecha, superficie, elaboración, exportaciones, mercado
 interno por envase y variedad) de los CSV. Si una fuente falla, queda lo que había en vinos.json (nunca se inventa).
 """
-import csv, io, json, os, re, time, urllib.request
+import csv, io, json, os, re, sys, time, urllib.request
 from collections import defaultdict
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..') + '/'
@@ -68,6 +68,14 @@ def tramo(nombre, fn):
 
 # ---------- series mensuales (API de Series de Tiempo) ----------
 def series():
+    # 12/2026: la API de datos.gob.ar devolvió la serie rota (hasta 07/2020, con el precio de otro año): se usa la planilla del INDEC
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import indec
+        out['series'] = {'precio': [[k, v] for k, v in sorted(indec.precios()['vino'].items())]}
+        return
+    except Exception as e:
+        diag['errores'].append(f'INDEC precios: {e}')
     d = json.loads(bajar(API.format(','.join(SERIES.values()))))
     claves = list(SERIES)
     s = {k: [] for k in claves}
@@ -75,6 +83,8 @@ def series():
         for i, k in enumerate(claves):
             v = fila[i + 1]
             if v is not None: s[k].append([fila[0][:7], round(v, 2)])
+    if not s['precio'] or s['precio'][-1][0] < time.strftime('%Y-%m', time.gmtime(time.time() - 150 * 86400)):
+        raise ValueError('serie del precio cortada o atrasada')
     out['series'] = s
 tramo('series', series)
 

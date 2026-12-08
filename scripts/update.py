@@ -118,6 +118,23 @@ def fecha_ambito(s):
     return f"{y}-{m.zfill(2)}-{d.zfill(2)}"
 
 
+# Días de semana sin rueda en BYMA (feriados nacionales y cierres especiales). El 7 y el 24/12/2026 SÍ hay rueda.
+# PENDIENTE cada diciembre: cargar los del año siguiente (byma.com.ar/mercado/calendario-bursatil). Misma lista: FER_AR en index.html y /terminal/.
+SIN_RUEDA = set("""2026-11-09 2026-11-10 2026-11-23 2026-12-08 2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-24 2027-03-26
+2027-04-02 2027-05-25 2027-06-21 2027-07-09 2027-08-16 2027-10-11 2027-12-08""".split())
+
+
+def hay_rueda(f):
+    return date.fromisoformat(f).weekday() < 5 and f not in SIN_RUEDA
+
+
+def rueda_anterior(f):
+    d = date.fromisoformat(f) - timedelta(days=1)
+    while not hay_rueda(d.isoformat()):
+        d -= timedelta(days=1)
+    return d.isoformat()
+
+
 def es_habil(f):
     return date.fromisoformat(f).weekday() < 5
 
@@ -217,17 +234,20 @@ def byma_merval(ahora):
         x = next((i for i in d.get("data") or [] if i.get("symbol") == "MMSCI"), None)
         if not x:
             raise ValueError("no vino el MSCI Merval (MMSCI)")
-        hoy = x.get("date") or ahora.date().isoformat()
-        ant = date.fromisoformat(hoy) - timedelta(days=1)
-        while ant.weekday() >= 5:
-            ant -= timedelta(days=1)
-        if (x.get("previousClosingPrice") or 0) > 0:
-            out[ant.isoformat()] = round(float(x["previousClosingPrice"]), 2)  # si el día anterior fue feriado, Rava/Ámbito lo corrigen
-        cierre = x.get("closingPrice") or 0
-        if cierre <= 0 and ahora.hour >= 17 and ahora.weekday() < 5 and hoy == ahora.date().isoformat():
-            cierre = x.get("trade") or 0  # mercado ya cerrado: el último operado es el cierre
-        if cierre > 0:
-            out[hoy] = round(float(cierre), 2)
+        # BYMA no manda la fecha: se deduce de la hora. Desde el 02/11/2026 las acciones operan de 10:30 a 18:00 y el dato llega con 20
+        # minutos de demora. De madrugada todavía trae la rueda ANTERIOR (GitHub corre tarde: el 08/12/2026 se guardó corrido un día).
+        hoy, mins = ahora.date().isoformat(), ahora.hour * 60 + ahora.minute
+        ant = rueda_anterior(hoy)
+        ult, prev = float(x.get("closingPrice") or x.get("trade") or 0), float(x.get("previousClosingPrice") or 0)
+        if hay_rueda(hoy) and mins >= 18 * 60 + 25:      # terminó la rueda de hoy
+            pares = [(hoy, ult), (ant, prev)]
+        elif hay_rueda(hoy) and mins >= 10 * 60 + 55:    # rueda en curso: solo el cierre anterior
+            pares = [(ant, prev)]
+        elif mins < 9 * 60:                              # madrugada: la última rueda terminada
+            pares = [(ant, ult), (rueda_anterior(ant), prev)]
+        else:                                            # entre medio (o feriado de día) no se sabe de qué rueda es: queda Rava
+            pares = []
+        out = {f: round(v, 2) for f, v in pares if v > 0}
         log_ok.append(f"BYMA merval: {out}")
     except Exception as e:  # noqa: BLE001
         log_err.append(f"BYMA merval: {e}")
@@ -255,7 +275,7 @@ def byma_bonos():
 def propios_cierre(ahora):
     """MEP, CCL y riesgo país calculados por Pulso Macro (scripts/propios.py) con los precios de cierre de los bonos.
     Solo en la corrida de la tarde de un día hábil (después de las 17 h, con el mercado cerrado): así es el cierre del día."""
-    if ahora.weekday() >= 5 or ahora.hour < 17:
+    if not hay_rueda(ahora.date().isoformat()) or ahora.hour * 60 + ahora.minute < 17 * 60 + 25:  # bonos: hasta las 17 + 20 min de demora
         return {}
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -355,6 +375,26 @@ def datos_gob_ar():
     except Exception as e:  # noqa: BLE001
         log_err.append(f"datos.gob.ar PBI: {e}")
     return mensual, trimestral
+
+
+def indec_directo(mensual, trimestral):
+    """Comercio y PBI de las planillas del INDEC y resultado fiscal del comunicado de Economía (scripts/indec.py).
+    datos.gob.ar los copia con semanas de atraso (y en 12/2026 estuvo caído)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import indec
+    for nombre, fn, destino, desde in (("comercio", indec.comercio, mensual, HISTORIA[:7]), ("PBI", indec.pbi, trimestral, "2022-01"),
+                                       ("fiscal (Economía)", indec.fiscal, mensual, HISTORIA[:7])):
+        try:
+            res, ult = fn(), ""
+            for campo, serie in res.items():
+                for mes, v in serie.items():
+                    if mes < desde or (campo in ("prim", "fin") and campo in mensual.get(mes, {})):  # fiscal: si Hacienda ya cargó la serie, manda esa
+                        continue
+                    destino.setdefault(mes, {})[campo] = v
+                    ult = max(ult, mes)
+            log_ok.append(f"INDEC {nombre}: hasta {ult or 'sin novedades'}")
+        except Exception as e:  # noqa: BLE001
+            log_err.append(f"INDEC {nombre}: {e}")
 
 
 def tramos(desde, hasta):
@@ -558,6 +598,7 @@ def main():
     bd, bm = bcra(desde, hasta, mensual_desde, anual_desde)
     dapi = dolarapi()
     gm, gt = datos_gob_ar()
+    indec_directo(gm, gt)  # pisa a datos.gob.ar: es el original y sale antes
     for mes, campos in gm.items():
         bm.setdefault(mes, {}).update(campos)
 
@@ -608,6 +649,12 @@ def main():
     for trim, campos in gt.items():
         trimestral.setdefault(trim, {"trim": trim}).update(campos)
 
+    # limpieza: precios de la bolsa local guardados en un día sin rueda o del futuro (corridas de madrugada)
+    for f in [k for k in diario if (k in SIN_RUEDA or k > hoy.isoformat())]:
+        for campo in ("merval", "mep_pm", "ccl_pm", "riesgo_pm"):
+            diario[f].pop(campo, None)
+        if len(diario[f]) == 1:
+            del diario[f]
     data["diario"] = [diario[k] for k in sorted(diario)]
     data["mensual"] = [mensual[k] for k in sorted(mensual)]
     data["trimestral"] = [trimestral[k] for k in sorted(trimestral)]

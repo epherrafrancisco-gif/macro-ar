@@ -54,6 +54,25 @@ try {
   else if (resta <= 21) avisos.push(`El calendario de publicaciones vence el ${c.vigente_hasta}: cargar el del semestre siguiente.`);
 } catch (e) { avisos.push(`No se pudo leer calendario.json: ${e.message}`); }
 
+// 3a) Lo que el INDEC ya publicó (calendario.json) tiene que estar cargado, y el robot del mundo tiene que haber corrido
+try {
+  const [c, a, d, g] = await Promise.all(['calendario.json', 'actividad.json', 'data.json', 'global.json'].map(json));
+  const MES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+  const ult = k => (a[k] || []).at(-1)?.[0], mens = k => [...d.mensual].reverse().find(m => m[k] != null)?.mes;
+  const QUE = [[/Inflaci/, 'inflación por rubro', () => ult('alimentos')], [/Inflaci/, 'canasta básica', () => ult('cbt')], [/Intercambio/, 'comercio exterior', () => mens('saldo')],
+    [/EMAE/, 'actividad económica', () => ult('emae')], [/salarios/, 'salarios', () => ult('sal_total')]];
+  let mal = 0;
+  for (const [re, nom, ver] of QUE) {
+    const e = [...c.eventos].reverse().find(x => re.test(x.n) && dias(x.f, hoyAR) >= 1); if (!e) continue;
+    const m = MES.indexOf(e.p.toLowerCase()) + 1, anio = +e.f.slice(0, 4) - (m > +e.f.slice(5, 7) ? 1 : 0), esp = `${anio}-${String(m).padStart(2, '0')}`, hay = ver() || 'nada';
+    if (hay < esp) { mal++; (dias(e.f, hoyAR) >= 4 ? errores : avisos).push(`Mes viejo en ${nom}: el INDEC publicó ${esp} el ${e.f} y el sitio sigue en ${hay}.`); }
+  }
+  if (!mal) ok.push('Los datos mensuales del INDEC están al día con el calendario.');
+  const hs = (Date.now() - Date.parse(g.actualizado)) / 36e5;
+  if (hs > 60) errores.push(`Mundo y países: sin actualizar desde hace ${Math.round(hs)} horas (robot Global).`);
+  else if (hs > 20) avisos.push(`Mundo y países: sin actualizar desde hace ${Math.round(hs)} horas.`);
+} catch (e) { avisos.push(`No se pudo controlar los meses publicados: ${e.message}`); }
+
 // 3b) Noticias
 try {
   const n = await json('noticias.json');

@@ -7,15 +7,17 @@ La usan scripts/india.py y scripts/arabia.py. Nunca inventa datos: si una serie 
 import csv
 import io
 import json
+import tempfile
 import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
 OECD = "https://sdmx.oecd.org/public/rest/data/"
 
 
-def get(url, accept="*/*", tries=3, timeout=90):
+def get(url, accept="*/*", tries=2, timeout=40):
     last = None
     for i in range(tries):
         try:
@@ -62,18 +64,31 @@ def bis(flujo, clave, desde):
     return filas(get(f"https://stats.bis.org/api/v1/data/{flujo}/{clave}/all?startPeriod={desde}&format=csv", "text/csv"))
 
 
+def decisiones(a2, pts):
+    """Suma las decisiones de tasa posteriores al último dato del BIS (scripts/decisiones.json, cargadas a mano con fuente oficial)."""
+    try:
+        d = json.loads((Path(__file__).resolve().parent / "decisiones.json").read_text(encoding="utf-8")).get(a2) or []
+    except Exception:  # noqa: BLE001
+        d = []
+    hoy = date.today().isoformat()
+    return pts + [[f, float(v)] for f, v in d if pts[-1][0] < f <= hoy]
+
+
 OECD_CORTADA = False  # si la OCDE da 429, no se le pide más en esta corrida (si no, el workflow se pasa de tiempo)
+OECD_MARCA = Path(tempfile.gettempdir()) / "ocde_cortada"  # cada país es un proceso aparte: así el corte lo ven todos
+OECD_HORAS = 48  # lo mensual y trimestral de la OCDE se renueva cada 2 días por país: el cupo alcanza para todos, por turnos
 
 
 def oecd(flujo, clave, desde):
     global OECD_CORTADA
-    if OECD_CORTADA:
+    if OECD_CORTADA or (OECD_MARCA.exists() and time.time() - OECD_MARCA.stat().st_mtime < 3600):
         raise ValueError("la OCDE cortó por exceso de pedidos (429); queda el dato anterior")
     try:
         return filas(get(f"{OECD}{flujo}/{clave}?startPeriod={desde}&format=csvfile", "text/csv"))
     except Exception as e:  # noqa: BLE001
         if "429" in str(e):
             OECD_CORTADA = True
+            OECD_MARCA.touch()
         raise
 
 
@@ -110,7 +125,7 @@ def armar(out_path, bis2, moneda, oecd3, wb3, extra=None):
     hoy = date.today()
     oecd_ok = bool(oecd3)  # países que no están en la OCDE: se pasa None y no se le pide nada
     tareas = {
-        "tasa": (lambda: solo_cambios(bis("WS_CBPOL", f"D.{bis2}", f"{hoy.year - 8}-01-01")), 1),
+        "tasa": (lambda: solo_cambios(decisiones(bis2, bis("WS_CBPOL", f"D.{bis2}", f"{hoy.year - 8}-01-01"))), 1),
         "usd": (lambda: bis("WS_XRU", f"D.{bis2}.{moneda}.A", (hoy - timedelta(days=760)).isoformat()), 1),
         "infl": (lambda: bis("WS_LONG_CPI", f"M.{bis2}.771", f"{hoy.year - 6}-01"), 4),
         "ipc_ind": (lambda: bis("WS_LONG_CPI", f"M.{bis2}.628", f"{hoy.year - 4}-01"), 4),
@@ -125,9 +140,14 @@ def armar(out_path, bis2, moneda, oecd3, wb3, extra=None):
         for k in ("desemp", "pbi_tri", "pbi_anual"):
             tareas.pop(k, None)
     tareas.update(extra or {})
+    ahora, ocde_al = time.time(), dict(prev.get("ocde_al") or {})
     for k, (fn, meses) in tareas.items():
+        if k in ("desemp", "pbi_tri", "pbi_anual") and prev.get(k) and ahora - ocde_al.get(k, 0) < OECD_HORAS * 3600 and fresco(prev[k], meses):
+            continue
         try:
             v = fn()
+            if k in ("desemp", "pbi_tri", "pbi_anual"):
+                ocde_al[k] = int(ahora)
             if not fresco(v, meses):
                 raise ValueError(f"los datos están atrasados (último: {v[-1][0]})")
             data[k] = v
@@ -136,6 +156,7 @@ def armar(out_path, bis2, moneda, oecd3, wb3, extra=None):
             if "atrasados" in str(e):
                 data.pop(k, None)
         time.sleep(0.5)
+    data["ocde_al"] = ocde_al
     data["actualizado"] = datetime.now(timezone.utc).isoformat(timespec="minutes")
     data["errores"] = errores[:30]
     out_path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

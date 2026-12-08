@@ -375,6 +375,8 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   OCDE (`sdmx.oecd.org`: DF_IALFS_UNE_M desempleo, DF_QNA_EXPENDITURE_GROWTH_OECD PBI G1/GY; los períodos "2026-Q2" no se
   comparan con fechas). Banxico SIE pide clave (secreto opcional `BANXICO_TOKEN`: FIX SF43718, reservas SF43707,
   remesas SE27803). INEGI pide clave; Frankfurter y FRED dan timeout desde Actions.
+- Tarjetas de país sin dato reciente: se ocultan solas (`sinVacias`) y los casilleros dicen "sin un dato reciente"; una moneda con más de 60 días
+  de atraso no se muestra (Marruecos: el BIS quedó en 08/2026).
 - Todas las secciones de país tienen un cuarto apartado "Noticias" (ver noticias_paises.json).
 
 ### Chile (`#chile`, sección `vCl`, `renderChile`, datos `chile.json` de scripts/chile.py en `global.yml`)
@@ -437,7 +439,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - CNBC: `PLN=`, `EURPLN=`, `EPOL` (`global.json → polonia`); la cotización de `.WIG20` viene vacía pero la historia sí
   (`global_hist → wig20`): el indicador de arriba sale de los dos últimos cierres. `BOLSAS.GPW` queda por si CNBC lo agrega.
 - Arriba: zloty por dólar, un zloty en pesos, tasa del NBP con cuenta regresiva (`BCAL` POL: decisión el 2.º día de cada
-  reunión; PENDIENTE: cargar 2027 cuando el NBP publique el calendario), inflación, desempleo y WIG20.
+  reunión; 2027 cargado el 08/12/2026), inflación, desempleo y WIG20.
 - Economía abre con "Polonia y Argentina desde 1990" (PBI por habitante PPA con la UE y el año desde el que Polonia quedó
   siempre adelante) y "Crecimiento de cada año". Mercados: zloty/dólar, zloty/euro, zloty en pesos, WIG20 y EPOL.
 - También en: comparador (`CMP_*` POL), "¿Dónde está Argentina?", bancos centrales, reloj de mercados (GPW, Varsovia),
@@ -471,8 +473,8 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 
 ### Corea del Sur y Sudáfrica (`#corea` `vKr` `renderCorea` `SUBS.Q`; `#sudafrica` `vZa` `renderSudafrica` `SUBS.S`)
 - Robots `scripts/corea.py` y `scripts/sudafrica.py` (base `pais_bis.py`). Corea: won (`KRW=`, `fx_krw`), mil wones en pesos,
-  KOSPI (`bolsas.KRX` `.KS11`, historia `kospi`; KRX Seúl en `GEX`), bono `kr10`, `EWY`, ADR `acciones.kor`. `BCAL` KOR solo
-  2026-11-26 (PENDIENTE: cargar 2027 cuando el Banco de Corea publique el calendario; anuncio ~10:00 de Seúl, aproximada).
+  KOSPI (`bolsas.KRX` `.KS11`, historia `kospi`; KRX Seúl en `GEX`), bono `kr10`, `EWY`, ADR `acciones.kor`. `BCAL` KOR hasta
+  07/2027 (PENDIENTE: agosto, octubre y noviembre de 2027; anuncio ~10:00 de Seúl, aproximada).
 - Sudáfrica: rand (`ZAR=`, `fx_zar`), JSE Top 40 (`.JTOPI`: la cotización viene vacía pero la historia `jse` sí; el
   indicador sale de los dos últimos cierres), bono `za10`, `EZA`, ADR `acciones.zaf`. Desempleo: solo anual del Banco
   Mundial (la OCDE no lo tiene). `BCAL` ZAF con fechas oficiales del SARB hasta nov-2027 (anuncio ~15:00, aproximada).
@@ -482,7 +484,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 ### Nueva Zelanda e Indonesia (`#zelanda` `vNz` `renderZelanda` `SUBS.N`; `#indonesia` `vId` `renderIndonesia` `SUBS.Y`)
 - Robots `scripts/zelanda.py` e `scripts/indonesia.py` (base `pais_bis.py`). Nueva Zelanda se armó como Australia: US$ por
   dólar neozelandés (CNBC `NZD=`, `fx_nzd`; el BIS viene al revés) e IPC trimestral. NZX 50 (`bolsas.NZX` `.NZ50`, historia
-  `nzx`), bono `nz10`, `ENZL`. `BCAL` NZL solo hasta dic-2026 (PENDIENTE 2027: las fuentes no coinciden; anuncio 14:00 de
+  `nzx`), bono `nz10`, `ENZL`. `BCAL` NZL hasta dic-2027 (8 reuniones por año desde 2027, calendario oficial; anuncio 14:00 de
   Wellington). Indonesia: rupia (`IDR=`, `fx_idr`), mil rupias en pesos, Jakarta Composite (`bolsas.IDX` `.JKSE`, historia
   `jkse`), bono `id10`, `EIDO` y `TLK`. `BCAL` IDN con el calendario oficial de 2026 (PENDIENTE 2027; anuncio ~14:30 de
   Yakarta, aproximada). Desempleo de los dos: anual del Banco Mundial. NZX y IDX en `GEX`.
@@ -495,7 +497,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   `psei`); fondos NORW, EWD, THD, EWM, EPHE; ADR EQNR, ERIC, SPOT, PHI. Bonos: CNBC trae SE10Y-SE y TH10Y; los de Noruega,
   Malasia y Filipinas no (la tarjeta se oculta sola si no hay bono ni historia).
 - `BCAL`: NOR (oficial hasta dic-2027, 10:00 Oslo), SWE (hasta mar-2027, 9:30 Estocolmo), THA (2026, ~14:00 Bangkok),
-  MYS (5/11/2026, 15:00 Kuala Lumpur). PENDIENTE: completar 2027 de SWE, THA y MYS cuando se publiquen. Filipinas no tiene:
+  MYS (5/11/2026, 15:00 Kuala Lumpur). 2027 de THA y MYS cargado el 08/12/2026 (oficial). PENDIENTE: completar SWE. Filipinas no tiene:
   `VIVO.D.nocal` muestra el aviso. Bolsas OSE, OMX, SET, KLSE y PSE en `GEX`.
 - La OCDE corta con 429 si se le pide mucho seguido. En 10/2026 esperar y reintentar hizo pasar `global.yml` de los 20 min
   y se perdió la corrida entera: ahora `pais_bis` NO reintenta ante 404/429, deja de pedirle a la OCDE en esa corrida
@@ -533,8 +535,8 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   `pais_bis.py`, sin OCDE). China ya estaba en varias tablas del Mundo (BC, DG_*, XP_*, monedas): el generador no la duplicó.
   China: la "tasa" del BIS es la LPR a 1 año (`BCAL` CHN: día 20 de cada mes o el hábil siguiente, 9:00 de Pekín, aproximada,
   cargada hasta dic-2027), Shanghái Compuesto (`bolsas.SSE`, historia `shanghai`), bono `cn10`, FXI, BABA, PDD y BIDU.
-- Rusia: rublo (`RUB=`, `fx_rub`), tasa del Banco Central de Rusia (`BCAL` RUS oficial 2026, 13:30 de Moscú; PENDIENTE
-  2027). CNBC no trae el MOEX ni bonos rusos: esas tarjetas no aparecen. Noticias: South China Morning Post y CGTN; The
+- Rusia: rublo (`RUB=`, `fx_rub`), tasa del Banco Central de Rusia (`BCAL` RUS oficial 2026, 13:30 de Moscú; 2027
+  cargado). CNBC no trae el MOEX ni bonos rusos: esas tarjetas no aparecen. Noticias: South China Morning Post y CGTN; The
   Moscow Times (además de los medios en español).
 
 ### España, Macedonia del Norte, Singapur y Marruecos (`#espana` `vEs` `SUBS.ES`; `#macedonia` `vMk` `SUBS.MK`; `#singapur` `vSg` `SUBS.SG`; `#marruecos` `vMa` `SUBS.MA`)
@@ -930,6 +932,24 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   Solo lee los JSON; solo escribe si cambió algo. Una página nueva = un bloque `pag_diaria`/`pag_mensual` en el script.
   No cambiar los slugs (son las URL que indexa Google). Google Search Console verificado con el archivo
   `google1d15c85ea7dfd326.html` en la raíz: NO borrarlo (se pierde la verificación).
+- INDEC DIRECTO (08/12/2026, revisión a fondo: la balanza y el fiscal seguían en septiembre, el EMAE en agosto y el PBI en 2025 porque
+  datos.gob.ar copia con semanas de atraso, manda meses vacíos o rotos (07/2020 de carnes y vino con el precio de otro año) y ese día
+  estaba caída, HTTP 521): `scripts/indec.py` lee las planillas originales (`indec.gob.ar/ftp/cuadros/`, robots.txt permite todo): EMAE,
+  comercio (`balanmensual.xls`), canastas, salarios (CSV), precios medios (carnes y vino, con las 6 regiones), IPI, capacidad instalada,
+  PBI corriente, desocupación e IPC por división; y el resultado fiscal del título del comunicado en `argentina.gob.ar/economia/noticias`.
+  Lo usan update.py (`indec_directo`), actividad.py (`del_indec`), quimica.py y vinos.py: el INDEC manda y a datos.gob.ar se le pide solo
+  lo que falta (faena, surtidores; si no responde, `CAIDA`: no se insiste). Validado serie por serie contra lo guardado. `controlar()`
+  frena si cambia una planilla. Necesita xlrd (instalado en los .yml). Exportaciones de vino del INDEC: probadas y descartadas (secreto
+  estadístico por país: dan menos que el INV). El chequeo diario compara los meses cargados con calendario.json y avisa si quedó uno viejo.
+- `scripts/decisiones.json`: decisiones de tasa que el BIS todavía no cargó (atraso de 1 a 7 semanas: el 08/12/2026 faltaban Corea 3,25 %
+  e India 6 %). Las usan pais_bis.py y global.py solo si son posteriores al último dato del BIS. En la agenda de bancos centrales, si hubo
+  una reunión después de ese dato, dice "tasa al dd/mm" en vez de "tasa hoy".
+- `global.yml` (08/12/2026): se cortaba a los 25 min y perdía TODO (8 de las últimas 40 corridas). Ahora cada paso tiene su límite, el
+  trabajo 50 min y "Guardar cambios" corre siempre. Lo de la OCDE se renueva cada 48 h por país (`OECD_HORAS`, `ocde_al` en cada JSON) y
+  un 429 frena a todos los países de esa corrida (`OECD_MARCA`): el cupo se reparte por turnos.
+- Bolsa local: BYMA opera acciones y CEDEARs de 10:30 a 18:00 desde el 02/11/2026 (bonos hasta las 17). Días sin rueda: `SIN_RUEDA` en
+  update.py y `FER_AR` en index.html y /terminal/ (misma lista; PENDIENTE cada diciembre: cargar el año siguiente; el 24/12 hay rueda). BYMA no
+  manda la fecha del Merval: `byma_merval` la deduce de la hora (de madrugada trae la rueda anterior).
 - DESPERTADOR (12/2026): GitHub atrasa o saltea las corridas "schedule" (medido 01/12/2026: Global 1-2 veces por día en vez de 12,
   Actualizar datos y Ganadería con 6-12 h de atraso, Noticias 2-3 por día). El Worker `pulso-vivo` (cron cada minuto) larga cada robot a
   su hora con workflow_dispatch (`despertador()`, tabla `ROBOTS` en hora de Buenos Aires; si se cambia un horario, cambiarlo en el .yml
@@ -945,7 +965,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   Acá no se puede bajar WebKit: leer el resultado con `git fetch origin chequeo-apple:refs/remotes/origin/chequeo-apple`.
 - Secretos del repo: `BEA_KEY` (clave gratis del BEA para el PBI de EE.UU.; si falta, la tarjeta de PBI no aparece) y
   `BANXICO_TOKEN` (opcional, SIE de Banxico; si falta, México no muestra remesas, reservas ni FIX).
-- `global.yml` tiene 20 min de límite: cuando se suman claves a `HIST`, global.py vuelve a bajar toda la historia (~6 min).
+- Cuando se suman claves a `HIST`, global.py vuelve a bajar toda la historia (~6 min).
 
 ## Fuentes (verificadas desde Actions)
 - Ámbito `https://mercados.ambito.com//<ruta>/historico-general/DESDE/HASTA` (el rango EXCLUYE HASTA; rutas

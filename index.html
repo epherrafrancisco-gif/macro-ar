@@ -2444,7 +2444,7 @@ body.mporta .hbus{display:none}
     <div class="gsub" data-sub="tasas">
       <div class="grid2">
         <div class="card"><div class="head"><h2>Tasa del Banco de la Reserva de Nueva Zelanda contra inflación</h2><span class="note">Últimos 5 años</span></div><div class="chart" id="chNzTasa"></div><p class="note">Azul: tasa oficial (OCR) del Banco de la Reserva de Nueva Zelanda (RBNZ). Rojo: inflación de los últimos 12 meses. La diferencia es la tasa real.</p></div>
-        <div class="card"><div class="head"><h2>Decisiones del Banco de la Reserva de Nueva Zelanda</h2><span class="note" id="nzBcN"></span></div><div class="tw"><table class="gcmp" id="nzBc"></table></div><p class="note">El RBNZ decide siete veces por año y anuncia a las 14:00 de Wellington.</p></div>
+        <div class="card"><div class="head"><h2>Decisiones del Banco de la Reserva de Nueva Zelanda</h2><span class="note" id="nzBcN"></span></div><div class="tw"><table class="gcmp" id="nzBc"></table></div><p class="note">El RBNZ decide ocho veces por año (desde 2027) y anuncia a las 14:00 de Wellington.</p></div>
       </div>
       <div class="card"><div class="head"><h2>Bono del gobierno neozelandés a 10 años</h2><span class="note" id="nzBonN"></span></div><p class="sub">Lo que paga Nueva Zelanda por endeudarse a 10 años en dólares neozelandeses, contra el bono a 10 años de EE.UU. en dólares.</p><div class="stats" id="nzBonSt"></div><div class="chart" id="chNzBon"></div><div class="legend" id="lgNzBon"></div><p class="note">Fuente: el banco central del país (diario) o la OCDE (promedio de cada mes).</p></div>
     </div>
@@ -4613,9 +4613,12 @@ body.mporta .hbus{display:none}
   // Panel de dato / cuenta regresiva al lado de cada animación (pedido del dueño 04/11/2026: "un buen dato o una cuenta regresiva, como en Espacio")
   const FX_KP = {M:'kpis', N:'kpisN', F:'kpisF', A:'kpisA', Ga:'kpisGa', Vi:'kpisVi', Su:'kpisSu', Qu:'kpisQu', Ok:'kpisOk', K:'kpisK'};
   const FX_CAL = {M:'macro', F:'fiscal', N:'dinero'};
+  // días de semana sin rueda en BYMA ni mercado de cambios (misma lista que SIN_RUEDA de scripts/update.py y /terminal/). PENDIENTE cada diciembre: cargar el año siguiente
+  const FER_AR = new Set('2026-12-08 2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-24 2027-03-26 2027-04-02 2027-05-25 2027-06-21 2027-07-09 2027-08-16 2027-10-11 2027-12-08'.split(' '));
+  const ferAR = (k = 0) => FER_AR.has(new Date(Date.now() + k*864e5 - 3*36e5).toISOString().slice(0,10));
   function fxHabil(ab, ci, ahora = Date.now()){ // horario de lunes a viernes (hora argentina): devuelve [abierto, momento del próximo cambio]
     const ar = new Date(ahora - 3*3600e3); let d = new Date(Date.UTC(ar.getUTCFullYear(), ar.getUTCMonth(), ar.getUTCDate()));
-    const en = (dd, h) => dd.getTime() + (h + 3)*3600e3, hab = dd => dd.getUTCDay() > 0 && dd.getUTCDay() < 6;
+    const en = (dd, h) => dd.getTime() + (h + 3)*3600e3, hab = dd => dd.getUTCDay() > 0 && dd.getUTCDay() < 6 && !FER_AR.has(dd.toISOString().slice(0,10));
     if(hab(d) && ahora < en(d, ab)) return [false, en(d, ab)];
     if(hab(d) && ahora < en(d, ci)) return [true, en(d, ci)];
     do d = new Date(d.getTime() + 864e5); while(!hab(d)); return [false, en(d, ab)];
@@ -4630,7 +4633,7 @@ body.mporta .hbus{display:none}
       const el = FX_KP[k] && $(FX_KP[k]), c = el && el.querySelector('.k');
       if(c && c.querySelector('.v')){ const lb = c.querySelector('.lbl'), d = c.querySelector('.d');
         h = `<div class="fxn">${lb ? lb.innerHTML : ''}</div><div class="fxbig">${c.querySelector('.v').innerHTML}</div><div class="fxs">${d ? d.innerHTML : ''}</div>`; }
-      if(k==='K'){ const [ab, t] = fxHabil(11, 17); h += fxCd(t, ab ? 'Cierra la bolsa porteña (17 hs) en' : 'Abre la bolsa porteña (11 hs) en'); }
+      if(k==='K'){ const [ab, t] = fxHabil(10.5, 18); h += fxCd(t, ab ? 'Cierra la bolsa porteña (18 hs) en' : 'Abre la bolsa porteña (10:30 hs) en'); }
       else if(FX_CAL[k] && cal){ const now = Date.now(), e = cal.eventos.filter(e=>e.tab===FX_CAL[k] && e.h && evT(e) > now).sort((a,b)=>evT(a)-evT(b))[0];
         if(e) h += fxCd(evT(e), `Próximo dato: ${esc(e.n)}${e.p ? ' de '+esc(e.p.toLowerCase()) : ''} (${esc(e.org)}), en`); }
       return h;
@@ -5364,9 +5367,9 @@ body.mporta .hbus{display:none}
     const ok = r => tc ? Math.abs(r/tc-1) < 0.06 : r>1200 && r<2500;
     return Object.values(O).some(o=>o!==x && o.c>0 && o.symbol[0]===s[0] && (!d || ultDig(o.symbol)===d) && ok(o.c/x.c)); };
   const espPesos = O => Object.values(O||{}).filter(x=>x && x.symbol && (x.m ? x.m==='ARS' && !/\./.test(x.symbol) : !enDolares(x, O)));  // m = moneda que informa BYMA
-  // BYMA opera de lunes a viernes de 11 a 17 (hora argentina). Fuera de eso, Open BYMADATA repite los precios del último cierre.
+  // BYMA: acciones y CEDEARs de 10:30 a 18:00 desde el 02/11/2026 (antes 11 a 17). Fuera de eso, Open BYMADATA repite los precios del último cierre.
   const bymaAbierto = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
-    const m = (+p.hour%24)*60 + +p.minute; return !['Sat','Sun'].includes(p.weekday) && m>=660 && m<1020; };
+    const m = (+p.hour%24)*60 + +p.minute; return !['Sat','Sun'].includes(p.weekday) && !ferAR() && m>=630 && m<1080; };
   const mktCuando = () => bymaAbierto() ? `precios de BYMA (Open BYMADATA) de las ${horaAR(mkt.dato||mkt.at)} · 20 minutos de demora` : 'mercado cerrado: precios del último cierre';
   let stkOrd = 'var', bondQ = '';
   document.querySelectorAll('#stkOrd button').forEach(b=>b.addEventListener('click', ()=>{ stkOrd = b.dataset.o; renderStocks(); }));
@@ -6213,13 +6216,13 @@ body.mporta .hbus{display:none}
   const gcol = v => { const C = GL[G.layer]; if(v==null) return null; let k = C.cut.findIndex(c=>v<c); if(k<0) k = C.cut.length; return C.pal[k]; };
   let regionNames = null; try{ regionNames = new Intl.DisplayNames(['es'], {type:'region'}); }catch(e){}
   const gname = iso => { const f = G.byId?.[iso], a2 = f?.properties?.a2; try{ if(a2 && regionNames) return regionNames.of(a2); }catch(e){} return iso; };
-  const GEX = [['NYSE / Nasdaq','Nueva York','America/New_York',-74,40.7,[['09:30','16:00']],[1,2,3,4,5]],['BYMA','Buenos Aires','America/Argentina/Buenos_Aires',-58.4,-34.6,[['11:00','17:00']],[1,2,3,4,5]],['B3','San Pablo','America/Sao_Paulo',-46.6,-23.5,[['10:00','17:00']],[1,2,3,4,5]],['BMV','Ciudad de México','America/Mexico_City',-99.1,19.4,[['08:30','15:00']],[1,2,3,4,5]],['TSX','Toronto','America/Toronto',-79.4,43.7,[['09:30','16:00']],[1,2,3,4,5]],['LSE','Londres','Europe/London',-.1,51.5,[['08:00','16:30']],[1,2,3,4,5]],['Xetra','Fráncfort','Europe/Berlin',8.7,50.1,[['09:00','17:30']],[1,2,3,4,5]],['Euronext','París','Europe/Paris',2.35,48.86,[['09:00','17:30']],[1,2,3,4,5]],['JSE','Johannesburgo','Africa/Johannesburg',28,-26.2,[['09:00','17:00']],[1,2,3,4,5]],['Tadawul','Riad','Asia/Riyadh',46.7,24.7,[['10:00','15:00']],[0,1,2,3,4]],['NSE','Bombay','Asia/Kolkata',72.9,19.1,[['09:15','15:30']],[1,2,3,4,5]],['SSE','Shanghái','Asia/Shanghai',121.5,31.2,[['09:30','11:30'],['13:00','15:00']],[1,2,3,4,5]],['HKEX','Hong Kong','Asia/Hong_Kong',114.2,22.3,[['09:30','12:00'],['13:00','16:00']],[1,2,3,4,5]],['GPW','Varsovia','Europe/Warsaw',21,52.2,[['09:00','17:00']],[1,2,3,4,5]],['SIX','Zúrich','Europe/Zurich',8.5,47.4,[['09:00','17:30']],[1,2,3,4,5]],['Borsa İstanbul','Estambul','Europe/Istanbul',29,41,[['10:00','18:00']],[1,2,3,4,5]],['BCS','Santiago','America/Santiago',-70.6,-33.4,[['09:30','16:00']],[1,2,3,4,5]],['BVC','Bogotá','America/Bogota',-74.1,4.7,[['09:30','16:00']],[1,2,3,4,5]],['BVL','Lima','America/Lima',-77,-12,[['09:00','16:00']],[1,2,3,4,5]],['TSE','Tokio','Asia/Tokyo',139.7,35.7,[['09:00','11:30'],['12:30','15:30']],[1,2,3,4,5]],['OSE','Oslo','Europe/Oslo',10.75,59.9,[['09:00', '16:20']],[1,2,3,4,5]],['OMX','Estocolmo','Europe/Stockholm',18.07,59.33,[['09:00', '17:30']],[1,2,3,4,5]],['SET','Bangkok','Asia/Bangkok',100.5,13.75,[['10:00', '12:30'], ['14:30', '16:30']],[1,2,3,4,5]],['KLSE','Kuala Lumpur','Asia/Kuala_Lumpur',101.7,3.15,[['09:00', '12:30'], ['14:30', '17:00']],[1,2,3,4,5]],['PSE','Manila','Asia/Manila',121.0,14.6,[['09:30', '12:00'], ['13:00', '15:00']],[1,2,3,4,5]],['ICEX','Reikiavik','Atlantic/Reykjavik',-21.9,64.1,[['09:30', '15:30']],[1,2,3,4,5]],['BUX','Budapest','Europe/Budapest',19.04,47.5,[['09:00', '17:00']],[1,2,3,4,5]],['BCPP','Praga','Europe/Prague',14.42,50.08,[['09:00', '16:25']],[1,2,3,4,5]],['CPH','Copenhague','Europe/Copenhagen',12.57,55.68,[['09:00', '17:00']],[1,2,3,4,5]],['BVB','Bucarest','Europe/Bucharest',26.1,44.43,[['10:00', '17:45']],[1,2,3,4,5]],['TASE','Tel Aviv','Asia/Jerusalem',34.78,32.08,[['09:59', '17:25']],[1,2,3,4,5]],['BELEX','Belgrado','Europe/Belgrade',20.46,44.82,[['09:30', '14:00']],[1,2,3,4,5]],['MOEX','Moscú','Europe/Moscow',37.62,55.75,[['09:50', '18:50']],[1,2,3,4,5]],['BME','Madrid','Europe/Madrid',-3.7,40.42,[['09:00', '17:30']],[1,2,3,4,5]],['BIT','Milán','Europe/Rome',9.19,45.46,[['09:00', '17:30']],[1,2,3,4,5]],['AEX','Ámsterdam','Europe/Amsterdam',4.9,52.37,[['09:00', '17:30']],[1,2,3,4,5]],['ATHEX','Atenas','Europe/Athens',23.73,37.98,[['10:00', '17:20']],[1,2,3,4,5]],['MSE','Skopie','Europe/Skopje',21.43,42.0,[['09:00', '13:00']],[1,2,3,4,5]],['SGX','Singapur','Asia/Singapore',103.85,1.29,[['09:00', '12:00'], ['13:00', '17:00']],[1,2,3,4,5]],['CSE','Casablanca','Africa/Casablanca',-7.59,33.57,[['09:30', '15:30']],[1,2,3,4,5]],['NZX','Wellington','Pacific/Auckland',174.8,-41.3,[['10:00','16:45']],[1,2,3,4,5]],['IDX','Yakarta','Asia/Jakarta',106.8,-6.2,[['09:00','12:00'],['13:30','15:50']],[1,2,3,4,5]],['KRX','Seúl','Asia/Seoul',127,37.6,[['09:00','15:30']],[1,2,3,4,5]],['ASX','Sídney','Australia/Sydney',151.2,-33.9,[['10:00','16:00']],[1,2,3,4,5]]];
+  const GEX = [['NYSE / Nasdaq','Nueva York','America/New_York',-74,40.7,[['09:30','16:00']],[1,2,3,4,5]],['BYMA','Buenos Aires','America/Argentina/Buenos_Aires',-58.4,-34.6,[['10:30','18:00']],[1,2,3,4,5]],['B3','San Pablo','America/Sao_Paulo',-46.6,-23.5,[['10:00','17:00']],[1,2,3,4,5]],['BMV','Ciudad de México','America/Mexico_City',-99.1,19.4,[['08:30','15:00']],[1,2,3,4,5]],['TSX','Toronto','America/Toronto',-79.4,43.7,[['09:30','16:00']],[1,2,3,4,5]],['LSE','Londres','Europe/London',-.1,51.5,[['08:00','16:30']],[1,2,3,4,5]],['Xetra','Fráncfort','Europe/Berlin',8.7,50.1,[['09:00','17:30']],[1,2,3,4,5]],['Euronext','París','Europe/Paris',2.35,48.86,[['09:00','17:30']],[1,2,3,4,5]],['JSE','Johannesburgo','Africa/Johannesburg',28,-26.2,[['09:00','17:00']],[1,2,3,4,5]],['Tadawul','Riad','Asia/Riyadh',46.7,24.7,[['10:00','15:00']],[0,1,2,3,4]],['NSE','Bombay','Asia/Kolkata',72.9,19.1,[['09:15','15:30']],[1,2,3,4,5]],['SSE','Shanghái','Asia/Shanghai',121.5,31.2,[['09:30','11:30'],['13:00','15:00']],[1,2,3,4,5]],['HKEX','Hong Kong','Asia/Hong_Kong',114.2,22.3,[['09:30','12:00'],['13:00','16:00']],[1,2,3,4,5]],['GPW','Varsovia','Europe/Warsaw',21,52.2,[['09:00','17:00']],[1,2,3,4,5]],['SIX','Zúrich','Europe/Zurich',8.5,47.4,[['09:00','17:30']],[1,2,3,4,5]],['Borsa İstanbul','Estambul','Europe/Istanbul',29,41,[['10:00','18:00']],[1,2,3,4,5]],['BCS','Santiago','America/Santiago',-70.6,-33.4,[['09:30','16:00']],[1,2,3,4,5]],['BVC','Bogotá','America/Bogota',-74.1,4.7,[['09:30','16:00']],[1,2,3,4,5]],['BVL','Lima','America/Lima',-77,-12,[['09:00','16:00']],[1,2,3,4,5]],['TSE','Tokio','Asia/Tokyo',139.7,35.7,[['09:00','11:30'],['12:30','15:30']],[1,2,3,4,5]],['OSE','Oslo','Europe/Oslo',10.75,59.9,[['09:00', '16:20']],[1,2,3,4,5]],['OMX','Estocolmo','Europe/Stockholm',18.07,59.33,[['09:00', '17:30']],[1,2,3,4,5]],['SET','Bangkok','Asia/Bangkok',100.5,13.75,[['10:00', '12:30'], ['14:30', '16:30']],[1,2,3,4,5]],['KLSE','Kuala Lumpur','Asia/Kuala_Lumpur',101.7,3.15,[['09:00', '12:30'], ['14:30', '17:00']],[1,2,3,4,5]],['PSE','Manila','Asia/Manila',121.0,14.6,[['09:30', '12:00'], ['13:00', '15:00']],[1,2,3,4,5]],['ICEX','Reikiavik','Atlantic/Reykjavik',-21.9,64.1,[['09:30', '15:30']],[1,2,3,4,5]],['BUX','Budapest','Europe/Budapest',19.04,47.5,[['09:00', '17:00']],[1,2,3,4,5]],['BCPP','Praga','Europe/Prague',14.42,50.08,[['09:00', '16:25']],[1,2,3,4,5]],['CPH','Copenhague','Europe/Copenhagen',12.57,55.68,[['09:00', '17:00']],[1,2,3,4,5]],['BVB','Bucarest','Europe/Bucharest',26.1,44.43,[['10:00', '17:45']],[1,2,3,4,5]],['TASE','Tel Aviv','Asia/Jerusalem',34.78,32.08,[['09:59', '17:25']],[1,2,3,4,5]],['BELEX','Belgrado','Europe/Belgrade',20.46,44.82,[['09:30', '14:00']],[1,2,3,4,5]],['MOEX','Moscú','Europe/Moscow',37.62,55.75,[['09:50', '18:50']],[1,2,3,4,5]],['BME','Madrid','Europe/Madrid',-3.7,40.42,[['09:00', '17:30']],[1,2,3,4,5]],['BIT','Milán','Europe/Rome',9.19,45.46,[['09:00', '17:30']],[1,2,3,4,5]],['AEX','Ámsterdam','Europe/Amsterdam',4.9,52.37,[['09:00', '17:30']],[1,2,3,4,5]],['ATHEX','Atenas','Europe/Athens',23.73,37.98,[['10:00', '17:20']],[1,2,3,4,5]],['MSE','Skopie','Europe/Skopje',21.43,42.0,[['09:00', '13:00']],[1,2,3,4,5]],['SGX','Singapur','Asia/Singapore',103.85,1.29,[['09:00', '12:00'], ['13:00', '17:00']],[1,2,3,4,5]],['CSE','Casablanca','Africa/Casablanca',-7.59,33.57,[['09:30', '15:30']],[1,2,3,4,5]],['NZX','Wellington','Pacific/Auckland',174.8,-41.3,[['10:00','16:45']],[1,2,3,4,5]],['IDX','Yakarta','Asia/Jakarta',106.8,-6.2,[['09:00','12:00'],['13:30','15:50']],[1,2,3,4,5]],['KRX','Seúl','Asia/Seoul',127,37.6,[['09:00','15:30']],[1,2,3,4,5]],['ASX','Sídney','Australia/Sydney',151.2,-33.9,[['10:00','16:00']],[1,2,3,4,5]]];
   const gLocal = z => { const p = new Intl.DateTimeFormat('en-US',{timeZone:z,weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()), g = t=>p.find(x=>x.type===t).value;
     return {wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')), m:(+g('hour')%24)*60 + +g('minute'), hhmm:`${String(+g('hour')%24).padStart(2,'0')}:${g('minute')}`}; };
   const gMin = s => { const [a,b] = s.split(':'); return +a*60 + +b; };
   // minutos hasta la próxima apertura (mira hasta 7 días adelante)
   function gProx(e){ const t = gLocal(e[2]);
-    for(let k=0;k<8;k++){ const wd = (t.wd+k)%7; if(!e[6].includes(wd)) continue;
+    for(let k=0;k<8;k++){ const wd = (t.wd+k)%7; if(!e[6].includes(wd) || (e[0]==='BYMA' && ferAR(k))) continue;
       for(const [a] of e[5]){ const st = gMin(a)+k*1440; if(st>t.m) return {min:st-t.m, wd, hora:a}; } } return null; }
   const DSEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const durTxt = m => m<60 ? `${m} min` : m<1440 ? `${Math.floor(m/60)} h ${m%60} min` : null;
@@ -6256,7 +6259,7 @@ body.mporta .hbus{display:none}
     $('rljNota').textContent = `Hora argentina ${ar.hhmm} · ${GEX.filter(e=>gEx(e).open).length} de ${GEX.length} abiertas`;
   }
   renderTape3(); setInterval(()=>{ if(!document.hidden){ renderTape3(); if(tab==='global' && G.vista==='mundo') renderReloj(); } }, 30000);
-  function gEx(e){ const t = gLocal(e[2]), dayOk = e[6].includes(t.wd), tr = dayOk ? e[5].find(([a,b])=>t.m>=gMin(a) && t.m<gMin(b)) : null; let txt;
+  function gEx(e){ const t = gLocal(e[2]), dayOk = e[6].includes(t.wd) && !(e[0]==='BYMA' && ferAR()), tr = dayOk ? e[5].find(([a,b])=>t.m>=gMin(a) && t.m<gMin(b)) : null; let txt;
     if(tr){ const r = gMin(tr[1])-t.m; txt = `cierra en ${durTxt(r)}`; }
     else { const nx = dayOk ? e[5].find(([a])=>gMin(a)>t.m) : null; txt = nx ? `abre a las ${nx[0]}` : 'abre el próximo día hábil'; }
     return {open:!!tr, hora:t.hhmm, txt}; }
@@ -6605,7 +6608,7 @@ body.mporta .hbus{display:none}
   // ---- Mundo: agenda de bancos centrales, bonos, "¿dónde está Argentina?", cripto y noticias ----
   // Fechas de anuncio publicadas por cada banco (cargar las del año siguiente cuando salgan; Banxico publica 2027 en diciembre)
   const BCAL = [
-    ['USA','Fed (EE.UU.)',['2026-10-28','2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-12-08']],
+    ['USA','Fed (EE.UU.)',['2026-10-28','2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-09','2027-07-28','2027-09-15','2027-10-27','2027-11-17']],
     ['DEU','BCE (zona euro)',['2026-10-29','2026-12-17','2027-02-04','2027-03-18','2027-04-29','2027-06-10','2027-07-22','2027-09-09','2027-10-28','2027-12-16']],
     ['GBR','Banco de Inglaterra',['2026-11-05','2026-12-17','2027-02-04','2027-03-18','2027-04-29','2027-06-17','2027-07-29','2027-09-16','2027-11-04','2027-12-16']],
     ['JPN','Banco de Japón',['2026-10-30','2026-12-18','2027-01-22','2027-03-18','2027-04-28','2027-06-11','2027-07-22','2027-09-22','2027-10-29','2027-12-17']],
@@ -6614,24 +6617,24 @@ body.mporta .hbus{display:none}
     ['CAN','Banco de Canadá',['2026-10-28','2026-12-09','2027-01-27','2027-03-03','2027-04-28','2027-06-02','2027-07-21','2027-09-08','2027-10-27','2027-12-08']],
     ['COL','Banco de la República (Colombia)',['2026-10-30','2026-12-18']],
     ['TUR','Banco Central de Turquía',['2026-10-22','2026-12-10','2027-01-21','2027-03-18','2027-04-22','2027-06-10']],
-    ['POL','Banco Nacional de Polonia',['2026-01-14','2026-02-04','2026-03-04','2026-04-09','2026-05-06','2026-06-10','2026-07-08','2026-09-02','2026-10-07','2026-11-04','2026-12-02']],
-    ['KOR','Banco de Corea',['2026-11-26']],
+    ['POL','Banco Nacional de Polonia',['2026-01-14','2026-02-04','2026-03-04','2026-04-09','2026-05-06','2026-06-10','2026-07-08','2026-09-02','2026-10-07','2026-11-04','2026-12-02','2027-01-13','2027-02-03','2027-03-03','2027-04-07','2027-05-06','2027-06-02','2027-07-07','2027-09-08','2027-10-06','2027-11-04','2027-12-08']],
+    ['KOR','Banco de Corea',['2026-11-26','2027-01-14','2027-02-25','2027-04-09','2027-05-27','2027-07-15']],
     ['NOR','Banco de Noruega',['2026-11-05','2026-12-17','2027-01-21','2027-03-18','2027-05-05','2027-06-17','2027-08-19','2027-09-23','2027-11-04','2027-12-16']],
     ['SWE','Riksbank',['2026-11-04','2026-12-16','2027-02-03','2027-03-24']],
-    ['THA','Banco de Tailandia',['2026-10-28','2026-12-23']],
-    ['MYS','Banco Negara Malaysia',['2026-11-05']],
+    ['THA','Banco de Tailandia',['2026-10-28','2026-12-23','2027-03-03','2027-04-28','2027-06-23','2027-08-25','2027-10-27','2027-12-22']],
+    ['MYS','Banco Negara Malaysia',['2026-11-05','2027-01-21','2027-03-04','2027-05-06','2027-07-08','2027-09-09','2027-11-04']],
     ['ISL','Banco Central de Islandia',['2026-11-18']],
-    ['HUN','Banco Nacional de Hungría',['2026-11-17','2026-12-15','2027-02-16']],
-    ['CZE','Banco Nacional Checo',['2026-11-05','2026-12-17']],
-    ['ROU','Banco Nacional de Rumania',['2026-11-12']],
+    ['HUN','Banco Nacional de Hungría',['2026-11-17','2026-12-15','2027-02-16','2027-03-23','2027-05-04','2027-06-22','2027-08-03','2027-09-21','2027-11-09','2027-12-14']],
+    ['CZE','Banco Nacional Checo',['2026-11-05','2026-12-17','2027-02-04','2027-03-25','2027-05-06','2027-06-23','2027-08-05','2027-09-23','2027-11-04','2027-12-16']],
+    ['ROU','Banco Nacional de Rumania',['2026-11-12','2027-01-19']],
     ['ISR','Banco de Israel',['2026-11-23','2027-01-04','2027-02-22','2027-04-05','2027-05-24','2027-07-05','2027-08-18','2027-09-27','2027-11-22']],
     ['SRB','Banco Nacional de Serbia',['2026-11-12','2026-12-10']],
     ['CHN','Banco Popular de China',['2026-11-20','2026-12-21','2027-01-20','2027-02-22','2027-03-22','2027-04-20','2027-05-20','2027-06-21','2027-07-20','2027-08-20','2027-09-20','2027-10-20','2027-11-22','2027-12-20']],
-    ['RUS','Banco Central de Rusia',['2026-10-23','2026-12-18']],
+    ['RUS','Banco Central de Rusia',['2026-10-23','2026-12-18','2027-02-12','2027-03-19','2027-04-30','2027-06-11','2027-07-30','2027-09-10','2027-10-22','2027-12-17']],
     ['MKD','Banco Nacional de Macedonia del Norte',['2026-11-03','2026-12-22']],
     ['SGP','MAS',['2027-01-29']],
     ['MAR','Banco Al-Maghrib',['2026-12-15']],
-    ['NZL','Banco de la Reserva de Nueva Zelanda',['2026-10-28','2026-12-09']],
+    ['NZL','Banco de la Reserva de Nueva Zelanda',['2026-10-28','2026-12-09','2027-02-10','2027-03-17','2027-05-05','2027-06-16','2027-08-04','2027-09-15','2027-10-27','2027-12-08']],
     ['IDN','Banco de Indonesia',['2026-11-18','2026-12-16']],
     ['ZAF','Banco de la Reserva de Sudáfrica',['2026-11-19','2027-01-28','2027-03-18','2027-05-27','2027-07-22','2027-09-29','2027-11-25']],
     ['AUS','Banco de la Reserva de Australia',['2026-11-03','2026-12-08','2027-02-09','2027-03-23','2027-05-04','2027-06-22','2027-08-10','2027-09-28','2027-11-02','2027-12-14']],
@@ -6648,9 +6651,9 @@ body.mporta .hbus{display:none}
   function gMundoExtra(){
     const g = glob || {}, hoy = hoyAR(), dd = f => Math.round((T(f)-T(hoy))/864e5);
     // agenda
-    const ag = BCAL.map(([iso,n,fs])=>({iso, n, f: fs.find(f=>f>=hoy), tasa: g.paises?.[iso]?.tasa})).sort((a,b)=>(a.f||'9')<(b.f||'9')?-1:1);
+    const ag = BCAL.map(([iso,n,fs])=>({iso, n, f: fs.find(f=>f>=hoy), tasa: g.paises?.[iso]?.tasa, al: g.paises?.[iso]?.tasa_al, vieja: fs.some(f=>f<=hoy && f>(g.paises?.[iso]?.tasa_al||'9'))})).sort((a,b)=>(a.f||'9')<(b.f||'9')?-1:1);
     $('gAgenda').innerHTML = ag.map(x=>{ const d = x.f ? dd(x.f) : null, cd = d==null ? 'fecha a confirmar' : d===0 ? 'HOY' : d===1 ? 'mañana' : `en ${d} días`;
-      return `<div><span><b>${x.n}</b><small>${x.f ? `${DSEM[new Date(x.f+'T12:00:00Z').getUTCDay()]} ${fd(x.f)}` : 'todavía no publicó las fechas del año que viene'}${x.tasa!=null ? ` · tasa hoy ${nf(x.tasa,2)}%` : ''}</small></span><span class="cd${d!=null && d<=7 ? ' pr' : ''}">${cd}</span></div>`; }).join('');
+      return `<div><span><b>${x.n}</b><small>${x.f ? `${DSEM[new Date(x.f+'T12:00:00Z').getUTCDay()]} ${fd(x.f)}` : 'todavía no publicó las fechas del año que viene'}${x.tasa!=null ? ` · tasa ${x.vieja ? 'al '+fds(x.al) : 'hoy'} ${nf(x.tasa,2)}%` : ''}</small></span><span class="cd${d!=null && d<=7 ? ' pr' : ''}">${cd}</span></div>`; }).join('');
     // bonos
     // bonos a 10 años: diario (Tesoro y bancos centrales) o promedio del mes (OCDE). Los mensuales se comparan con EE.UU. del mismo mes.
     const B = g.bonos || {}, us = B.USA, edad = x => (Date.now() - Date.parse(x.mensual ? x.t+'-15' : x.t))/864e5, fresco = x => x && x.t && edad(x) < (x.mensual ? 75 : 10);
@@ -7681,7 +7684,7 @@ body.mporta .hbus{display:none}
     PB_L[f] = false; if(tab===tb) fn();
   }
   // piezas comunes de las dos secciones
-  const pbSt = (l,val,d,cls='')=>`<div class="k"><span class="lbl">${l}</span><span class="v ${cls}">${val}</span><span class="d">${d}</span></div>`;
+  const pbSt = (l,val,d,cls='')=>`<div class="k"><span class="lbl">${l}</span><span class="v ${cls}">${val}</span><span class="d">${val==='—' ? 'sin un dato reciente' : d}</span></div>`;
   const pbL = a => a?.length ? a[a.length-1] : null;
   const pbCut = (a, y) => (a||[]).filter(p=>p[0] >= String(new Date().getFullYear()-y));
   const pbXf = x=>x.slice(5,7)+'/'+x.slice(2,4);
@@ -7690,7 +7693,8 @@ body.mporta .hbus{display:none}
     const m = new Map((C.usd || []).map(p=>[p[0], p[1]]));
     for(const p of (gHist?.series?.[serie] || [])) m.set(p[0], p[1]);
     const f = mq?.t ? String(mq.t).slice(0,10) : null; if(mq && f) m.set(f, mq.v);
-    return [...m].sort((a,b)=>a[0]<b[0]?-1:1);
+    const a = [...m].sort((a,b)=>a[0]<b[0]?-1:1);
+    return a.length && (Date.now()-T(a[a.length-1][0]))/864e5 > 60 ? [] : a;  // más de 60 días de atraso (Marruecos en 12/2026): no se muestra
   }
   function pbArs(fx, x=1){ const may = new Map(days.filter(d=>get(d,'mayorista')).map(d=>[d.fecha, get(d,'mayorista')])); return fx.filter(p=>may.has(p[0])).map(p=>[p[0], may.get(p[0])/p[1]*x]); }
   function pbMm(C){ const ind = C.ipc_ind || []; return ind.map((p,i)=>i ? [p[0], (p[1]/ind[i-1][1]-1)*100] : null).filter(Boolean); }
@@ -8049,7 +8053,7 @@ body.mporta .hbus{display:none}
       if(it.length){ legend($('lgNzAr'), [{n:'Nueva Zelanda', c:'--s2'},{n:'Argentina', c:'--s4'}]); lineChart($('chNzAr'), [{n:'Nueva Zelanda', c:'--s2', pts:it},{n:'Argentina', c:'--s4', pts:ia}], {xfmt:pbXf, yfmt:v=>nf(v,0)+'%', vfmt:v=>nf(v,1)+'%', aria:'Inflación de Nueva Zelanda y Argentina'}); }
     }
     if(sub==='tasas'){
-      pbTasa(C, 'Au', 'el RBNZ', prox);
+      pbTasa(C, 'Nz', 'el RBNZ', prox);
       const GB = glob?.bonos || {}, b10 = GB.NZL, us = GB.USA;
       const bst = (l,x,d)=>x ? `<div class="st"><span class="lbl">${l}</span><span class="v">${nf(x.v,2)}%</span><span class="d">${d}</span></div>` : '';
       $('nzBonSt').innerHTML = bst('Nueva Zelanda 10 años', b10, 'en dólares neozelandeses') + bst('EE.UU. 10 años', us, 'en dólares') + (b10 && us ? `<div class="st"><span class="lbl">Diferencia</span><span class="v">${sg(b10.v-us.v,2)} pp</span><span class="d">Nueva Zelanda contra EE.UU.</span></div>` : '');
@@ -9484,6 +9488,12 @@ body.mporta .hbus{display:none}
         $(id('bm')+'S').textContent = x.vs_usa!=null && iso!=='USA' ? `Según el índice, la moneda de ${N==='La zona euro'?'la zona euro':N} está ${x.vs_usa>0?'sobrevaluada':'subvaluada'} ${nf(Math.abs(x.vs_usa*100),0)}% contra el dólar${ar?.vs_usa!=null ? `; la de Argentina, ${ar.vs_usa>0?'sobrevaluada':'subvaluada'} ${nf(Math.abs(ar.vs_usa*100),0)}%` : ''}.` : ''; }
     }
   }
+  // países: una tarjeta cuyo gráfico quedó sin dato reciente se oculta (con la de decisiones si falta la tasa) y vuelve sola cuando hay dato
+  function sinVacias(vid){ if(!glob || !gHist || !pxD) return;
+    const ocultar = (c, si) => { if(!c) return; if(si){ if(!c.hidden){ c.hidden = true; c.dataset.vacia = 1; } } else if(c.dataset.vacia){ c.hidden = false; delete c.dataset.vacia; } };
+    document.querySelectorAll(`#${vid} .gsub:not([hidden]) .card`).forEach(c=>{ const ch = [...c.querySelectorAll('.chart[id]')]; if(!ch.length) return;
+      const va = ch.every(x=>!x.firstElementChild || /Sin un dato reciente|Sin historia todavía/.test(x.textContent)); ocultar(c, va);
+      const m = ch[0].id.match(/^ch([A-Z][a-z])Tasa$/); if(m) ocultar($(m[1].toLowerCase()+'Bc')?.closest('.card'), va); }); }
   function aplicarSub(k){ const [tid, vid, sel] = SUBS[k];
     document.querySelectorAll(`#${vid} .gsub`).forEach(d=>d.hidden = d.dataset.sub!==sel);
     document.querySelectorAll(`#${tid} button`).forEach(b=>b.setAttribute('aria-selected', String(b.dataset.s===sel)));
@@ -9493,6 +9503,7 @@ body.mporta .hbus{display:none}
     if(k==='M' && sel==='geo') renderGeo();
     if(k==='M' && sel==='espacio') renderEspacio();
     if(PX_ISO[k]) setTimeout(()=>pxRender(k), 0);
+    if(VIVO[k]) setTimeout(()=>sinVacias(vid), 0);
     if(VIVO[k]) vvMount(k); }
   // celular: al cambiar de apartado estando abajo, volver a la barra de apartados (si no, el apartado nuevo se ve desde el fondo)
   function mSubArriba(k){ try{ if(!mobil()) return; const b = $(SUBS[k][0]); if(!b) return; const mb = $('mbar'), h = mb && mb.offsetParent!==null ? mb.getBoundingClientRect().height : 0, t = b.getBoundingClientRect().top;

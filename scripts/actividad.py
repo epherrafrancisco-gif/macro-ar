@@ -48,7 +48,7 @@ TANDAS = {
 }
 
 
-def get(url, tries=3, timeout=90):
+def get(url, tries=2, timeout=40):
     last = None
     for i in range(tries):
         try:
@@ -83,6 +83,32 @@ def una(sid, clave, desde):
     return pts
 
 
+# Lo que sale directo de las planillas del INDEC (scripts/indec.py): es el original, sale el mismo día y no tiene meses vacíos.
+# A datos.gob.ar se le pide solo lo que falte.
+CAIDA = []  # si la API no responde, no se le insiste más en esta corrida (el 08/12/2026 tardó 12 minutos y se cortó todo Global)
+
+
+def del_indec(prev_desde):
+    out, errores = {}, []
+    try:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import indec
+    except Exception as e:  # noqa: BLE001
+        return {}, [f"INDEC: {e}"]
+    for fn in (indec.emae, indec.salarios, indec.desocupacion, indec.canasta, indec.precios, indec.ipi, indec.ipc):
+        try:
+            for k, s in fn().items():
+                out[k] = s
+        except Exception as e:  # noqa: BLE001
+            errores.append(f"INDEC {fn.__name__}: {e}")
+    if "general" in out and "alimentos" in out:
+        out["ipc"] = out["general"]
+    elif "general" in out:
+        del out["general"]  # es el nivel general del IPI, no del IPC
+    return {k: s for k, s in out.items() if k in prev_desde}, errores
+
+
 def tanda(series, desde, prev):
     """Una consulta por serie. La API a veces devuelve meses vacíos al azar: se pide hasta 4 veces,
     se juntan los resultados y se completa con lo que ya estaba guardado (los datos publicados no cambian)."""
@@ -91,14 +117,15 @@ def tanda(series, desde, prev):
         paso = 3 if clave in TRIM else 1
         junt = {p[0]: p[1] for p in prev.get(clave, []) if p[0] >= desde[:7]}
         nuevos = {}
-        for intento in range(5):
+        for intento in range(0 if CAIDA else 5):
             try:
                 # la API cachea por dirección: cada intento pide desde un año distinto para no recibir el mismo hueco
                 d = desde if intento == 0 else f"{int(desde[:4]) - intento}{desde[4:]}"
                 nuevos.update({k: v for k, v in una(sid, clave, d).items() if k >= desde[:7]})
             except Exception as e:  # noqa: BLE001
-                if intento == 4 and not nuevos:
-                    raise
+                if not nuevos and ("HTTP Error 5" in str(e) or "timed out" in str(e) or intento == 4):
+                    CAIDA.append(str(e))
+                    break
             pts = sorted({**junt, **nuevos}.items())
             if nuevos and huecos([list(p) for p in pts], paso) == 0:
                 break
@@ -124,9 +151,23 @@ def main():
     except ValueError:
         pass
     data, errores, hoy = dict(prev), [], date.today()
+    desdes = {clave: desde for series, desde, _ in TANDAS.values() for clave in series.values()}
+    ind, errores = del_indec(desdes)
     for nombre, (series, desde, meses) in TANDAS.items():
         try:
-            res = tanda(series, desde, prev)
+            res = {}
+            for clave in series.values():
+                if clave in ind:
+                    pts = {**({p[0]: p[1] for p in prev.get(clave, [])} if clave in TRIM else {}), **ind[clave]}
+                    res[clave] = [[k, v] for k, v in sorted(pts.items()) if k >= desde[:7]]
+            faltan = {s: c for s, c in series.items() if c not in ind}
+            if faltan:
+                res.update(tanda(faltan, desde, prev))
+                if CAIDA:
+                    errores.append(f"{nombre}: datos.gob.ar no responde ({CAIDA[0]}); queda lo que había")
+                    for c in faltan.values():
+                        if c in prev and c not in res:
+                            res[c] = prev[c]
             if not res:
                 raise ValueError("sin datos")
             lim = (hoy - timedelta(days=31 * meses)).isoformat()[:7]

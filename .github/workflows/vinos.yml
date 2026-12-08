@@ -30,7 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Traer datos del INV
-        run: python scripts/vinos.py
+        run: pip install -q xlrd==2.0.1 && python scripts/vinos.py
 
       - name: Guardar cambios
         run: |
