@@ -10352,8 +10352,8 @@ ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noope
       $('uFedMini').innerHTML = `<div>Tasa actual<b>${nf(lo,2)}% – ${nf(hi,2)}%</b></div><div>Última modificación<b class="${dd>0?'dn':dd<0?'up':''}">${ult ? `${dd>0?'▲ subió':'▼ bajó'} ${nf(Math.abs(dd),2)} (${fd(ult.fecha)})` : '—'}</b></div>`; }
     if(!usaTimer){ usaTick(); usaTimer = setInterval(usaTick, 200); }
     // indicadores
-    const L = a => a?.length ? a[a.length-1] : null, iu = yoyU(b.ipc), nu = yoyU(b.nucleo), ipcY = iu ? iu.v : null, nucY = nu ? nu.v : null, ul = L(b.ipc), sinA = iu && ul && iu.m !== ul[0], mm = a => a?.length>1 ? (a[a.length-1][1]/a[a.length-2][1]-1)*100 : null, des = L(b.desemp), emp = b.empleo?.length>1 ? b.empleo[b.empleo.length-1][1]-b.empleo[b.empleo.length-2][1] : null, sal = b.salario?.length ? yoy(b.salario) : null;
-    $('uKpis').innerHTML = st('Inflación', ipcY==null?'—':nf(ipcY,1)+'%', iu ? `interanual, ${mesTxt(iu.m)}${sinA ? ` · ${mesTxt(ul[0]).split(' ')[0]}: ${sg(mm(b.ipc),1)}% en el mes (sin dato anual oficial: falta octubre de 2025 por el cierre del gobierno)` : ''}` : '', ipcY>3?'dn':'')
+    const L = a => a?.length ? a[a.length-1] : null, iu = yoyU(b.ipc), nu = yoyU(b.nucleo), ipcY = iu ? iu.v : null, nucY = nu ? nu.v : null, ul = L(b.ipc), sinA = iu && ul && iu.m !== ul[0], des = L(b.desemp), emp = b.empleo?.length>1 ? b.empleo[b.empleo.length-1][1]-b.empleo[b.empleo.length-2][1] : null, sal = b.salario?.length ? yoy(b.salario) : null;
+    $('uKpis').innerHTML = st('Inflación', ipcY==null?'—':nf(ipcY,1)+'%', iu ? `interanual, ${mesTxt(iu.m)}${sinA ? `. EE.UU. no publicó la anual de ${mesTxt(ul[0]).split(' ')[0]}` : ''}` : '', ipcY>3?'dn':'')
       + st('Inflación núcleo', nucY==null?'—':nf(nucY,1)+'%', `sin alimentos ni energía${nu && sinA ? ', '+mesTxt(nu.m) : ''}`)
       + st('Desempleo', des?nf(des[1],1)+'%':'—', des?mesTxt(des[0]):'')
       + st('Empleos creados', emp==null?'—':sg(emp,0)+' mil', b.empleo?.length?mesTxt(L(b.empleo)[0]):'', emp>0?'up':emp<0?'dn':'')
