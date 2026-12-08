@@ -1,14 +1,16 @@
-import urllib.request,os
+import urllib.request,os,io,zipfile,json,re
 UA="Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
-def g(u,t=60): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA}),timeout=t).read()
-B="https://www.indec.gob.ar/ftp/cuadros/"
+def g(u,t=90): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA}),timeout=t).read()
 os.makedirs("bajado",exist_ok=True)
-for u in ["economia/sh_emae_mensual_base2004.xls","economia/balanmensual.xls","sociedad/serie_cba_cbt.xls","economia/sh_ipc_precios_promedio.xls","economia/sh_ipi_manufacturero_2026.xls","economia/sh_capacidad_11_26.xls","sociedad/indice_salarios.csv","economia/sh_oferta_demanda_09_26.xls","sociedad/cuadros_tasas_indicadores_eph_09_26.xls","sociedad/cuadros_eph_informe_09_26.xls"]:
+for a,m in ((2026,10),(2026,"A"),(2026,"M"),(2025,"M"),(2025,"A")):
+    u=f"https://comex.indec.gob.ar/files/zips/exports_{a}_M.zip" if m=="M" else f"https://comex.indec.gob.ar/files/zips/exports_{a}_{m}.zip"
     try:
-        b=g(B+u); print(u,len(b),b[:4]); open("bajado/"+u.split("/")[1],"wb").write(b)
-    except Exception as e: print("XX",u,repr(e)[:100])
-for n,u in {"bis_kr":"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.KR?startPeriod=2026-10-01&format=csv","bis_in":"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.IN?startPeriod=2026-09-01&format=csv","bis_ma":"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.MA+M.MA?startPeriod=2026-06-01&format=csv",
- "magyp":"https://datos.magyp.gob.ar/api/3/action/package_list","magyp2":"https://datos.magyp.gob.ar/api/3/action/package_search?q=vitivinicola","dgob":"https://datos.gob.ar/api/3/action/package_search?q=vitivinicola&rows=20","dgob2":"https://www.datos.gob.ar/api/3/action/package_search?q=vitivinicola&rows=20",
- "fiscal":"https://www.argentina.gob.ar/economia/sechacienda/resultadosfiscales"}.items():
-    try: b=g(u); print(n,len(b),b[:200]); open("bajado/"+n+".txt","wb").write(b[:400000])
-    except Exception as e: print("XX",n,repr(e)[:140])
+        z=zipfile.ZipFile(io.BytesIO(g(u))); print(u,[(i.filename,i.file_size) for i in z.infolist()])
+        for n in z.namelist():
+            if n.lower().startswith("expon") and n.lower().endswith("csv") or n.lower().startswith("expom") :
+                t=z.read(n).decode("latin-1").splitlines(); print(n,t[:3]); v=[l for l in t[1:] if l.split(";")[2].strip().strip('"').startswith("2204")]; print(len(v),v[:6],v[-4:]); open("bajado/vino_%s.csv"%a,"w").write("\n".join([t[0]]+v))
+    except Exception as e: print("XX",u,repr(e)[:150])
+for n,u in {"n1":"https://www.argentina.gob.ar/economia/noticias","n2":"https://www.argentina.gob.ar/noticias?jurisdiccion=economia","n3":"https://www.argentina.gob.ar/node/521334","r":"https://www.argentina.gob.ar/robots.txt","of":"https://www.argentina.gob.ar/economia/hacienda/ejecucion","of2":"https://www.economia.gob.ar/onp/ejecucion/"}.items():
+    try:
+        b=g(u).decode("utf8","replace"); print(n,len(b),re.findall(r"[^<>]{0,90}(?:uperávit|éficit)[^<>]{0,160}",b)[:4]); open("bajado/"+n+".txt","w").write(b[:300000])
+    except Exception as e: print("XX",n,repr(e)[:120])
