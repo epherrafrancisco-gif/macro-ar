@@ -1,0 +1,15 @@
+name: Prueba datos (temporal)
+on:
+  push:
+    branches: [prueba-datos]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q xlrd==2.0.1 openpyxl==3.1.5 && python prueba.py
