@@ -804,6 +804,13 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   una pregunta por un océano (`OCEANOS`, 5). `oceanoDe` decide qué océano es lo tocado (tierra = `geoContains` con `MM.feats`;
   límites aproximados de la OHI, Mediterráneo y Caribe cuentan como Atlántico). Acertar = 100; si no, hasta 50 por cercanía al
   punto más cercano de ese océano, "Tocaste el océano X" y una línea de dónde está.
+  Final de la partida (pedido del dueño 08/12/2026: "aparece abajo y no se ve… sobre el mapa, con mejores animaciones, que sea
+  adictivo"): `#mFin` es una capa ADENTRO de `#mapw` (nunca debajo del mapa). `mTerminar` suma ronda por ronda (anillo con una marca
+  en el récord, número, casilleros `.mfr`, tus toques `.tiro` en el mapa; `mFinN` corta la animación si se sale o se empieza otra;
+  tocar la tarjeta o Enter la apura, `mSaltar`), después el rango (`RANGOS`, por porcentaje), "te faltaron N para…", récord o
+  "¡Casi!" (≤80), "Jugar otra vez" (Enter) y "Probar <otro filtro>". En cada ronda: "+N" grande (`.mgr`), destello del borde
+  (`.mdes`), buenas seguidas (≥70, no cambian el puntaje) y tira de avance `#mProg`. El alto del mapa se calcula para que entre en
+  notebooks chicas (`100dvh - 214px`).
 - Volver (pedido del dueño 04/12/2026): cada juego es una entrada del historial (`empezar` hace `pushState`, `?modo=`); la flecha de
   arriba, "Cambiar" y el atrás del navegador vuelven al menú de Geografía (`alMenu`/`menu`); desde el menú, la flecha va al inicio.
 - Inicio: tercer botón de `.juegos#pLive` (`.jk`); desde el 02/12/2026 los tres en 3 columnas (en compu máx. 260 px cada uno; en
