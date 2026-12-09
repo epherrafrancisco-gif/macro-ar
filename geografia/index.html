@@ -528,14 +528,42 @@ function mDistPais(ll, f) {
 const NOM_ID = {}; GEO_PAISES.forEach(p => { NOM_ID[p[3]] = p[0]; });
 const CONT_EN = {'América': 'en América', 'Europa': 'en Europa', 'Asia': 'en Asia', 'África': 'en África', 'Oceanía': 'en Oceanía'};
 const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+// Vecinos que no son países del juego (no se preguntan, pero existen) y fronteras que vienen de un pedazo lejano o separado
+// (pedido del dueño 09/12/2026: "Surinam limita con Francia?": en el mapa la Guayana Francesa es parte de Francia)
+const NOM_EXTRA = {'376': 'Israel', '275': 'Palestina', '732': 'el Sahara Occidental', '336': 'el Vaticano', '344': 'Hong Kong', '446': 'Macao'};
+const LIM_ESP = {'740|250': 'la Guayana Francesa (territorio de Francia)', '076|250': 'la Guayana Francesa (territorio de Francia)',
+  '616|643': 'Rusia (por Kaliningrado)', '440|643': 'Rusia (por Kaliningrado)', '792|031': 'Azerbaiyán (por Najicheván)',
+  '178|024': 'Angola (por Cabinda)', '372|826': 'el Reino Unido (por Irlanda del Norte)'};
+// pedazo de un país lejos de su territorio principal (más de ~2.500 km): se nombra el territorio, no el país a secas
+function principal(f) {
+  MM.princ = MM.princ || {}; if (MM.princ[f.id]) return MM.princ[f.id];
+  const P = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  let big = P[0], a0 = -1; for (const p of P) { const a = d3.geoArea({type: 'Polygon', coordinates: p}); if (a > a0 && a < 6) { a0 = a; big = p; } }
+  return MM.princ[f.id] = d3.geoCentroid({type: 'Polygon', coordinates: big});
+}
+function parteDe(nom, id, f, [lon, lat]) {
+  if (d3.geoDistance(principal(f), [lon, lat]) < .4) return nom;
+  if (id === '250') {
+    if (lon > -56 && lon < -50 && lat < 7) return 'la Guayana Francesa (territorio de Francia)';
+    if (lon > -64 && lon < -58) return 'Guadalupe y Martinica (islas de Francia)';
+    if (lon > 43 && lon < 46) return 'Mayotte (isla de Francia)';
+    if (lon > 54 && lon < 57) return 'la isla Reunión (de Francia)';
+    if (lon > 160 && lon < 170) return 'Nueva Caledonia (de Francia)';
+  }
+  if (id === '840') { if (lat > 50) return 'Alaska (Estados Unidos)'; if (lon < -150 && lat > 15) return 'Hawái (Estados Unidos)'; if (lon > 140 && lon < 150) return 'Guam (Estados Unidos)'; }
+  if (id === '528' && lon < -60) return 'el Caribe neerlandés (Países Bajos)';
+  if (id === '554' && lat > -20) return 'Tokelau (de Nueva Zelanda)';
+  return nom;   // archipiélagos y países grandes (Indonesia, Rusia, Australia): el nombre del país está bien
+}
 function mUbicacion(Q) {
   const id = Q.f.id, donde = 'Está ' + (CONT_EN[Q.k] || 'en ' + Q.k);
-  const v = (MM.vec[id] || []).map(i => NOM_ID[i]).filter(Boolean);
+  const v = [...new Set((MM.vec[id] || []).map(i => LIM_ESP[id + '|' + i] || NOM_ID[i] || NOM_EXTRA[i]).filter(Boolean))];
   if (v.length) return `${donde}. Limita con ${v.length > 5 ? lista(v.slice(0, 5).concat(['otros ' + (v.length - 5)])) : lista(v)}.`;
-  // islas: los países más cercanos
+  // islas: los países más cercanos (punto de costa más cercano; si es un pedazo lejano, se nombra ese territorio)
   const c = d3.geoCentroid(Q.f);
-  const dmin = f => { let m = Infinity; const rec = x => { if (typeof x[0] === 'number') { const d = d3.geoDistance(c, x); if (d < m) m = d; } else x.forEach(rec); }; rec(f.geometry.coordinates); return m; };   // a la costa más cercana
-  const cerca = GEO_PAISES.filter(p => p[3] !== id && MM.porId[p[3]]).map(p => [p[0], dmin(MM.porId[p[3]])]).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
+  const dmin = f => { let m = Infinity, pm = null; const rec = x => { if (typeof x[0] === 'number') { const d = d3.geoDistance(c, x); if (d < m) { m = d; pm = x; } } else x.forEach(rec); }; rec(f.geometry.coordinates); return [m, pm]; };
+  const cerca = GEO_PAISES.filter(p => p[3] !== id && MM.porId[p[3]]).map(p => { const f = MM.porId[p[3]], [m, pm] = dmin(f); return [p, m, f, pm]; })
+    .sort((a, b) => a[1] - b[1]).slice(0, 2).map(([p, , f, pm]) => parteDe(p[0], p[3], f, pm));
   return `${donde}. No tiene fronteras por tierra; queda cerca de ${lista(cerca)}.`;
 }
 function mResolver(ll) {

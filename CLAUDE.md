@@ -800,6 +800,11 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   < 20.000) llevan un puntito y tocar a ≤60 km o a ≤12 px del punto cuenta como adentro; zoom hasta ×60 y se puede arrastrar más allá
   del borde (las islas del Pacífico quedan en los bordes del mapa). Ids repetidos en mapa.json (Australia y las islas del mar del
   Coral): `MM.porId` se queda con el pedazo más grande (antes Australia era una islita).
+  Territorios lejanos (reporte del dueño 09/12/2026: "Surinam limita con Francia?"): en mapa.json la Guayana Francesa, Guadalupe,
+  Martinica, Reunión, Mayotte, Alaska, Hawái, Tokelau, etc. son parte de su país. `LIM_ESP` corrige fronteras por tierra (Guayana
+  Francesa, Kaliningrado, Najicheván, Cabinda, Irlanda del Norte) y `parteDe` nombra el territorio cuando el punto más cercano de una
+  isla cae a más de ~2.500 km del pedazo principal del país (`principal`). `NOM_EXTRA` nombra vecinos que no se preguntan (Israel,
+  Palestina, Sahara Occidental, Vaticano, Hong Kong, Macao). Para revisar: `__cap.ubic(nombre)` con los 191 países.
   Océanos (pedido del dueño 04/12/2026: "muy de vez en cuando, pero que esté"): en "Países del mundo", 1 de cada 4 partidas cambia
   una pregunta por un océano (`OCEANOS`, 5). `oceanoDe` decide qué océano es lo tocado (tierra = `geoContains` con `MM.feats`;
   límites aproximados de la OHI, Mediterráneo y Caribe cuentan como Atlántico). Acertar = 100; si no, hasta 50 por cercanía al
