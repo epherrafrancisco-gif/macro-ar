@@ -99,13 +99,26 @@ html[data-tema="claro"] .modo.bd svg,html[data-tema="claro"] .modo.bd em{color:#
 /* en el mapa (pedido del dueño 02/12/2026: "que el mapa sea grande y bien copado") */
 #mapaJ{--oc1:#0b2540;--oc2:#06121f;--tierra:#1d2b3a;--borde:#3a5068;--hover:#2b4560;--grat:#ffffff10}
 html[data-tema="claro"] #mapaJ{--oc1:#cfe6f2;--oc2:#9cc6de;--tierra:#f3e3bf;--borde:#b8935a;--hover:#ead19a;--grat:#2a1c0c14}
-.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
-.mq{flex:1;min-width:220px;font-size:clamp(20px,4.6vw,28px);font-weight:700;line-height:1.15}
+.mq{font-size:clamp(17px,2.2vw,21px);font-weight:700;line-height:1.2}
 .mq i{font-style:normal;background:linear-gradient(90deg,#c9a2ff,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.mq small{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#c9a2ff;margin-bottom:4px}html[data-tema="claro"] .mq small{color:#7a3fd0}html[data-tema="claro"] .mq i{background:linear-gradient(90deg,#7a3fd0,var(--acc2));-webkit-background-clip:text;background-clip:text}
-.mpts{display:flex;gap:8px;font:600 13px var(--mono);color:var(--mut)}.mpts b{color:var(--fg)}
-.mapw{position:relative;width:min(1400px,100vw);margin-left:50%;transform:translateX(-50%);height:74vh;height:clamp(360px,calc(100dvh - 214px),780px);border-radius:18px;overflow:hidden;border:1px solid #ffffff1f;background:radial-gradient(ellipse at 50% 40%,var(--oc1),var(--oc2));touch-action:none;cursor:crosshair}
-@media (max-width:640px){.mapw{border-radius:0;border-left:0;border-right:0;height:64vh}.mres{gap:10px;padding:8px 8px 8px 12px;bottom:10px;width:calc(100% - 20px)}.mres b{font-size:15px;white-space:nowrap}.mres .pt{font-size:20px}.mres button{padding:10px 12px;margin-left:auto}}
+.mq small{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#c9a2ff;margin-right:8px;vertical-align:2px}html[data-tema="claro"] .mq small{color:#7a3fd0}html[data-tema="claro"] .mq i{background:linear-gradient(90deg,#7a3fd0,var(--acc2));-webkit-background-clip:text;background-clip:text}
+.mpts{display:flex;gap:10px;margin-left:auto;font:600 13px var(--mono);color:var(--mut);white-space:nowrap}.mpts b{color:var(--fg)}
+/* pantalla completa (pedido del dueño 09/12/2026: "el mapa se ve pequeño y la consigna ocupa un montón; grande, fácil y sencillo") */
+body.mp{overflow:hidden}body.mp .top{display:none}
+#mapaJ:not([hidden]){position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg)}
+.mtop{display:flex;align-items:center;gap:10px;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.mtop button{display:flex;align-items:center;gap:4px;padding:7px 11px 7px 7px;border-radius:99px;border:1px solid #ffffff26;background:none;color:var(--fg);font:600 14px var(--sans);cursor:pointer}
+.mtop button svg{width:16px;height:16px}
+.mtop select{min-width:0;max-width:52vw;padding:7px 10px;border-radius:99px;border:1px solid #c9a2ff88;background:#c9a2ff22;color:var(--fg);font:600 14px var(--sans);cursor:pointer}
+.mtop select option{color:#111;background:#fff}
+html[data-tema="claro"] .mtop button{border-color:#d9b77a}html[data-tema="claro"] .mtop select{border-color:#7a3fd088;background:#7a3fd014}
+.mqw{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:calc(100% - 76px);padding:8px 16px 9px;border-radius:14px;background:#0e1319e6;border:1px solid #ffffff22;box-shadow:0 6px 22px #0007;text-align:center;pointer-events:none}
+html[data-tema="claro"] .mqw{background:#fffaf0ee;border-color:#d9b77a;box-shadow:0 6px 20px #3a260c33}
+.mapw:has(.mfin:not([hidden])) .mqw{display:none}
+@media (max-height:480px){.mtop{padding-top:4px;padding-bottom:4px}.mqw{top:6px;padding:5px 12px 6px}.mq{font-size:16px}}
+.mqw .mprog{margin:7px 0 0;gap:3px}.mqw .mprog i{height:4px}
+.mapw{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--oc1),var(--oc2));touch-action:none;cursor:crosshair}
+@media (max-width:640px){.mres{gap:10px;padding:8px 8px 8px 12px;bottom:10px;width:calc(100% - 20px)}.mres b{font-size:15px;white-space:nowrap}.mres .pt{font-size:20px}.mres button{padding:10px 12px;margin-left:auto}}
 .mapw svg{display:block;width:100%;height:100%}
 .mapw .sph{fill:url(#ocg)}.mapw .grat{fill:none;stroke:var(--grat);stroke-width:.6px;vector-effect:non-scaling-stroke}
 .mapw .pais{fill:var(--tierra);stroke:var(--borde);stroke-width:.5px;vector-effect:non-scaling-stroke;transition:fill .15s}
@@ -119,10 +132,10 @@ html[data-tema="claro"] .mapw .linea{stroke:#2a1c0c;filter:none}
 @keyframes pul{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
 .mapw .etq{font-weight:700;font-family:var(--sans);fill:#fff;paint-order:stroke;stroke:#000c;stroke-width:3px;pointer-events:none}
 html[data-tema="claro"] .mapw .etq{fill:#2a1c0c;stroke:#fffaf0}
-.zbt{position:absolute;right:12px;top:12px;display:grid;gap:6px;z-index:2}
+.zbt{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;gap:6px;z-index:2}
 .zbt button{width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0e1319cc;color:#fff;font:700 20px var(--sans);cursor:pointer}
 html[data-tema="claro"] .zbt button{background:#fffaf0dd;color:#2a1c0c;border-color:#d9b77a}
-.mres{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:#0e1319ee;border:1px solid #ffffff2a;box-shadow:0 10px 30px #000a;max-width:calc(100% - 24px)}
+.mres{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:14px;background:#0e1319ee;border:1px solid #ffffff2a;box-shadow:0 10px 30px #000a;max-width:calc(100% - 24px)}
 html[data-tema="claro"] .mres{background:#fffaf0f2;border-color:#d9b77a}
 .mres .ubi{flex-basis:100%;margin:0;padding-top:8px;border-top:1px solid #ffffff1f;font-size:14px;line-height:1.35;color:var(--fg)}html[data-tema="claro"] .mres .ubi{border-color:#d9b77a80}
 .mapw .chico{fill:var(--tierra);stroke:var(--borde);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.9}
@@ -173,7 +186,7 @@ html[data-tema="claro"] .mfin button{background:#fff8ea;border-color:#d9b77a}
 .mprog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:0 0 10px}
 .mprog i{height:6px;border-radius:9px;background:#ffffff1c;transition:background .3s}html[data-tema="claro"] .mprog i{background:#2a1c0c22}
 .mprog i.act{background:#c9a2ff88}.mprog i.ok{background:var(--vb)!important}.mprog i.casi{background:var(--vm)!important}.mprog i.lejos{background:var(--vl)!important}
-.mgr{position:absolute;left:0;right:0;top:22%;z-index:4;text-align:center;pointer-events:none;animation:mgr 1.25s ease-out forwards}
+.mgr{position:absolute;left:0;right:0;top:28%;z-index:4;text-align:center;pointer-events:none;animation:mgr 1.25s ease-out forwards}
 .mgr b{display:block;font:800 clamp(58px,13vw,104px)/1 var(--mono);letter-spacing:-.05em;text-shadow:0 4px 26px #000b}html[data-tema="claro"] .mgr b{text-shadow:0 0 14px #fffaf0,0 0 4px #fffaf0}
 .mgr span{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:99px;background:#ffd23d;color:#2a1c00;font-weight:800;font-size:16px}
 @keyframes mgr{0%{opacity:0;transform:scale(.35)}18%{opacity:1;transform:scale(1.12)}28%{transform:scale(1)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-46px)}}
@@ -220,12 +233,11 @@ body.mp .filt button[aria-pressed="true"]{background:#c9a2ff;color:#1a0a33}
   </section>
 
   <section id="mapaJ" hidden>
-    <div class="barra"><span>En el mapa</span><button type="button" id="mCambiar">Cambiar</button></div>
-    <div class="filt" id="mFilt"></div>
-    <div class="mhead"><div class="mq" id="mq"></div><div class="mpts"><span>Ronda <b id="mR">1/10</b></span><span>Puntos <b id="mP">0</b></span></div></div>
-    <div class="mprog" id="mProg" aria-hidden="true"></div>
+    <div class="mtop"><button type="button" id="mCambiar" aria-label="Volver a Geografía"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg><span>Volver</span></button>
+      <select id="mSel" aria-label="Qué jugar"></select>
+      <div class="mpts"><span><b id="mR">1/10</b></span><span><b id="mP">0</b> pts</span></div></div>
     <div class="mapw" id="mapw">
-      <div class="mayuda" id="mAy">Tocá donde creas que está. Acercá pellizcando con dos dedos o con la ruedita.</div>
+      <div class="mqw"><div class="mq" id="mq"></div><div class="mprog" id="mProg" aria-hidden="true"></div></div>
       <div class="zbt"><button type="button" id="zMas" aria-label="Acercar">+</button><button type="button" id="zMenos" aria-label="Alejar">−</button><button type="button" id="zCasa" aria-label="Ver todo" style="font-size:15px">⤢</button></div>
       <div class="mres" id="mRes" hidden></div>
       <div class="mfin" id="mFin" hidden></div>
@@ -398,8 +410,8 @@ async function mapaEmpezar() {
   }
   mPartida();
 }
-function mFiltros() { $('#mFilt').innerHTML = MGRUPOS.map(g => `<button type="button" data-f="${g}" aria-pressed="${g === MF}">${g}</button>`).join(''); }
-$('#mFilt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; MF = b.dataset.f; mFiltros(); if (mListo) mPartida(); };
+function mFiltros() { $('#mSel').innerHTML = MGRUPOS.map(g => `<option${g === MF ? ' selected' : ''}>${g}</option>`).join(''); }
+$('#mSel').onchange = e => { MF = e.target.value; e.target.blur(); if (mListo) mPartida(); };
 $('#mCambiar').onclick = alMenu;
 
 function mArmar(topo) {
@@ -412,7 +424,8 @@ function mArmar(topo) {
   const vec = topojson.neighbors(topo.objects.countries.geometries); MM.vec = {};
   feats.forEach((f, i) => { MM.vec[f.id] = vec[i].map(j => feats[j].id); });
   // En el celular (pantalla alta) el mundo llena el ALTO y se desliza de costado: así se ve grande (pedido del dueño)
-  const AR = 1.95, PW = W / H < AR ? Math.round(H * AR) : W, PH = H;
+  // el mundo LLENA la pantalla: en el celular se desliza de costado; en una pantalla ancha se recortan los polos (se pueden traer arrastrando)
+  const AR = 1.95, PW = W / H < AR ? Math.round(H * AR) : W, PH = W / H < AR ? H : Math.round(W / AR);
   MM.proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [PW - 8, PH - 8]], {type: 'Sphere'});
   MM.path = d3.geoPath(MM.proj);
   // países chicos (islas del Pacífico, del Caribe, microestados): se marcan con un puntito para poder encontrarlos y tocarlos
@@ -432,8 +445,9 @@ function mArmar(topo) {
   MM.capa.raise();
   MM.svg = svg; MM.g = g; MM.W = W; MM.H = H;
   const x0 = Math.max(W - PW, Math.min(0, W / 2 - MM.proj([-35, 0])[0]));   // arranca con América y el Atlántico a la vista
-  MM.base = d3.zoomIdentity.translate(x0, 0);
-  MM.zoom = d3.zoom().scaleExtent([Math.min(1, W / PW), 60]).translateExtent([[-PW * .3, -PH * .3], [PW * 1.3, PH * 1.3]]).clickDistance(8)   // margen: las islas del borde (Pacífico) se pueden traer al centro
+  const y0 = Math.max(H - PH, Math.min(0, H * .47 - MM.proj([0, 18])[1]));
+  MM.base = d3.zoomIdentity.translate(x0, y0);
+  MM.zoom = d3.zoom().scaleExtent([Math.min(1, W / PW, H / PH), 60]).translateExtent([[-PW * .3, -PH * .3], [PW * 1.3, PH * 1.3]]).clickDistance(8)   // margen: las islas del borde (Pacífico) se pueden traer al centro
     .on('zoom', ev => { MM.k = ev.transform.k; g.attr('transform', ev.transform); g.selectAll('[data-r]').attr('r', function () { return +this.dataset.r / ev.transform.k; });
       MM.capa.selectAll('.etq').attr('font-size', 14 / ev.transform.k).attr('stroke-width', 3 / ev.transform.k); });
   // Panel táctil de la compu (pedido del dueño 04/12/2026): pellizcar (llega como rueda con Ctrl) acerca o aleja; deslizar con
@@ -444,8 +458,6 @@ function mArmar(topo) {
   svg.on('wheel.mover', ev => {
     if (ev.ctrlKey || esRueda(ev)) return;
     const k = d3.zoomTransform(svg.node()).k, f = ev.deltaMode === 1 ? 16 : 1;
-    // sin zoom y deslizando para abajo o arriba: que baje la página como siempre
-    if (k <= MM.base.k * 1.02 && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) return;
     ev.preventDefault();
     svg.call(MM.zoom.translateBy, -ev.deltaX * f / k, -ev.deltaY * f / k);
   }, {passive: false});
@@ -527,7 +539,7 @@ function mUbicacion(Q) {
   return `${donde}. No tiene fronteras por tierra; queda cerca de ${lista(cerca)}.`;
 }
 function mResolver(ll) {
-  mResp = true; $('#mAy').hidden = true;
+  mResp = true;
   let km, punto;
   if (MQ.t === 'oc') {
     const toco = oceanoDe(ll);

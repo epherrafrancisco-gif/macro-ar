@@ -810,7 +810,13 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   tocar la tarjeta o Enter la apura, `mSaltar`), después el rango (`RANGOS`, por porcentaje), "te faltaron N para…", récord o
   "¡Casi!" (≤80), "Jugar otra vez" (Enter) y "Probar <otro filtro>". En cada ronda: "+N" grande (`.mgr`), destello del borde
   (`.mdes`), buenas seguidas (≥70, no cambian el puntaje) y tira de avance `#mProg`. El alto del mapa se calcula para que entre en
-  notebooks chicas (`100dvh - 214px`).
+  notebooks chicas.
+  Pantalla completa (pedido del dueño 09/12/2026: "el mapa se ve pequeño y la consigna ocupa un montón; grande, fácil y sencillo"):
+  `#mapaJ` es `position:fixed` y tapa todo (`body.mp` sin scroll y sin `.top`); arriba una barra finita `.mtop` (Volver, `#mSel` =
+  menú desplegable con los filtros, ronda y puntos) y el mapa ocupa el resto. La pregunta va en una etiqueta chica flotando arriba
+  del mapa (`.mqw`, con la tira de avance; se oculta con el final). El mundo LLENA el recuadro (en pantallas anchas se recortan los
+  polos y se pueden traer arrastrando); los botones de zoom van a la derecha, a media altura. No volver a poner la pregunta ni los
+  filtros encima del mapa en el flujo de la página.
 - Volver (pedido del dueño 04/12/2026): cada juego es una entrada del historial (`empezar` hace `pushState`, `?modo=`); la flecha de
   arriba, "Cambiar" y el atrás del navegador vuelven al menú de Geografía (`alMenu`/`menu`); desde el menú, la flecha va al inicio.
 - Inicio: tercer botón de `.juegos#pLive` (`.jk`); desde el 02/12/2026 los tres en 3 columnas (en compu máx. 260 px cada uno; en
