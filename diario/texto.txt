@@ -6,7 +6,7 @@ CCL: $1.751,98 (+0,6%)
 Blue: $1.660,00 (0,0%)
 
 Brecha CCL: 6,6%
-Riesgo país: 938 pb (−13)
+Riesgo país: 898 pb (−53)
 Reservas: US$ 48.805 M (02/12)
 Compras del BCRA: 0 M (01/12); en 2026: +16.495 M
 
