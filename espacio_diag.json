@@ -128,8 +128,8 @@
  "ej_launch": [
   {
    "Launch_Tag": "2026-281",
-   "Launch_JD": "2461386.04",
-   "Launch_Date": "2026 Dec 11 1300?",
+   "Launch_JD": "2461385.95",
+   "Launch_Date": "2026 Dec 11 1050?",
    "LV_Type": "Angara-1.2",
    "Variant": "-",
    "Fairing": "-",
@@ -157,7 +157,7 @@
    "FailCode": "-",
    "Group": "G",
    "Category": "Sat SSO SD",
-   "LTCite": "nasaspaceflight.com",
+   "LTCite": "R. Christy",
    "Cite": "-",
    "Notes": "-"
   },
