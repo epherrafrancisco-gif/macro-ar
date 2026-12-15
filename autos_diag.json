@@ -779,8 +779,8 @@
     "porcentaje": "titular_porcentaje_titularidad",
     "anio_modelo": "automotor_anio_modelo"
    },
-   "filas": 46391,
-   "livianos_0km": 41061,
+   "filas": 46420,
+   "livianos_0km": 41085,
    "usados": 386,
    "ejemplo": [
     {
@@ -820,6 +820,88 @@
      "automotor_uso_descripcion": "Privado"
     }
    ]
+  },
+  {
+   "archivo": "2026.zip:dnrpa-inscripciones-iniciales-autos-202611.csv",
+   "columnas": [
+    "tramite_tipo",
+    "tramite_fecha",
+    "fecha_inscripcion_inicial",
+    "registro_seccional_codigo",
+    "registro_seccional_descripcion",
+    "registro_seccional_provincia",
+    "automotor_origen",
+    "automotor_anio_modelo",
+    "automotor_tipo_codigo",
+    "automotor_tipo_descripcion",
+    "automotor_marca_codigo",
+    "automotor_marca_descripcion",
+    "automotor_modelo_codigo",
+    "automotor_modelo_descripcion",
+    "automotor_uso_codigo",
+    "automotor_uso_descripcion",
+    "titular_tipo_persona",
+    "titular_domicilio_localidad",
+    "titular_domicilio_provincia",
+    "titular_genero",
+    "titular_anio_nacimiento",
+    "titular_pais_nacimiento",
+    "titular_porcentaje_titularidad",
+    "titular_domicilio_provincia_id",
+    "titular_pais_nacimiento_id"
+   ],
+   "usadas": {
+    "fecha": "fecha_inscripcion_inicial",
+    "marca": "automotor_marca_descripcion",
+    "modelo": "automotor_modelo_descripcion",
+    "tipo": "automotor_tipo_descripcion",
+    "origen": "automotor_origen",
+    "provincia": "registro_seccional_provincia",
+    "persona": "titular_tipo_persona",
+    "porcentaje": "titular_porcentaje_titularidad",
+    "anio_modelo": "automotor_anio_modelo"
+   },
+   "filas": 39514,
+   "livianos_0km": 35202,
+   "usados": 320,
+   "ejemplo": [
+    {
+     "tramite_tipo": "INSCRIPCION INICIAL IMPORTADO",
+     "tramite_fecha": "2026-11-02",
+     "fecha_inscripcion_inicial": "2026-11-02",
+     "registro_seccional_codigo": "19008",
+     "registro_seccional_descripcion": "SAN LUIS Nº 3",
+     "registro_seccional_provincia": "San Luis",
+     "automotor_origen": "Importado",
+     "automotor_anio_modelo": "2026",
+     "automotor_tipo_codigo": "04",
+     "automotor_tipo_descripcion": "RURAL 5 PUERTAS",
+     "automotor_marca_codigo": "018",
+     "automotor_marca_descripcion": "BMW",
+     "automotor_modelo_codigo": "589",
+     "automotor_modelo_descripcion": "X1 SDRIVE 18I",
+     "automotor_uso_codigo": "1",
+     "automotor_uso_descripcion": "Privado"
+    },
+    {
+     "tramite_tipo": "INSCRIPCION INICIAL IMPORTADO",
+     "tramite_fecha": "2026-11-02",
+     "fecha_inscripcion_inicial": "2026-11-02",
+     "registro_seccional_codigo": "19009",
+     "registro_seccional_descripcion": "SAN LUIS Nº 4",
+     "registro_seccional_provincia": "San Luis",
+     "automotor_origen": "Protocolo 21",
+     "automotor_anio_modelo": "2026",
+     "automotor_tipo_codigo": "05",
+     "automotor_tipo_descripcion": "SEDAN 5 PUERTAS",
+     "automotor_marca_codigo": "136",
+     "automotor_marca_descripcion": "VOLKSWAGEN",
+     "automotor_modelo_codigo": "839",
+     "automotor_modelo_descripcion": "TERA TREND MSI MT",
+     "automotor_uso_codigo": "1",
+     "automotor_uso_descripcion": "Privado"
+    }
+   ]
   }
  ],
  "recursos": {
@@ -834,7 +916,7 @@
    2025,
    2026
   ],
-  "mensual": "2026-10"
+  "mensual": "2026-11"
  },
  "historia": {
   "url": "https://datos.jus.gob.ar/dataset/1ab0cc03-ab9b-4520-975c-5757d87d1061/resource/4358c995-bb04-4ad9-be4a-a9076dc3e42c/download/estadistica-inscripciones-iniciales-automotores-2000-01-2026-11.csv",
