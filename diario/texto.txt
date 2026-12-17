@@ -1,12 +1,12 @@
-Dólar hoy · 16/12/2026
+Dólar a las 15:27 · 17/12/2026
 
-Oficial: $1.646,68 (−0,4%)
-MEP: $1.649,81 (−0,8%)
-CCL: $1.751,09 (−0,9%)
-Blue: $1.700,00 (−0,3%)
+Oficial: $1.644,31 (−0,1%)
+MEP: $1.648,95 (−0,1%)
+CCL: $1.742,87 (−0,5%)
+Blue: $1.695,00 (−0,3%)
 
-Brecha CCL: 6,3%
-Riesgo país: 877 pb (−70)
+Brecha CCL: 6,0%
+Riesgo país: 842 pb (−35)
 Reservas: US$ 49.734 M (14/12)
 Compras del BCRA: 0 M (11/12); en 2026: +16.690 M
 
