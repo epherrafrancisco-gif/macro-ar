@@ -1,12 +1,12 @@
-Dólar hoy · 21/12/2026
+Dólar a las 16:55 · 22/12/2026
 
-Oficial: $1.652,60 (+0,2%)
-MEP: $1.670,95 (+0,5%)
-CCL: $1.761,25 (+0,2%)
-Blue: $1.705,00 (+0,6%)
+Oficial: $1.653,81 (+0,1%)
+MEP: $1.664,41 (−0,4%)
+CCL: $1.757,83 (−0,2%)
+Blue: $1.705,00 (+0,9%)
 
-Brecha CCL: 6,6%
-Riesgo país: 785 pb (−20)
+Brecha CCL: 6,3%
+Riesgo país: 793 pb (+8)
 Reservas: US$ 51.577 M (17/12)
 Compras del BCRA: +176 M (16/12); en 2026: +16.966 M
 
