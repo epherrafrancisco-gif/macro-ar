@@ -136,8 +136,18 @@ void main(){
     CAPA.insertBefore(cv, CAPA.firstChild.nextSibling);
     listo = true; t0 = performance.now(); arrancar();
   }
+  // Equipos lentos (24/12/2026): si no llega a girar parejo, baja la resolución por escalones; si ni así, la Tierra queda quieta
+  // (nítida) en vez de trabar toda la página. Se recuerda en el dispositivo.
+  const ESC = [1, .7, .5, .35], NIV = 'pm-tierra-nivel'; let niv = 0, nC = 0, tC = 0;
+  try { niv = Math.min(ESC.length, +localStorage.getItem(NIV) || 0); } catch (e) {}
+  function ritmo(ahora) {
+    if (!nC) { tC = ahora; nC = 1; return; }
+    const seg = ahora - tC; if (++nC < 6 || (nC < 20 && seg < 1500)) return;
+    const ms = seg / (nC - 1); nC = 0;
+    if (ms > 60 && !document.hidden) { niv++; try { localStorage.setItem(NIV, niv); } catch (e) {} if (niv >= ESC.length) { parar(); fijo(); } }
+  }
   function medir() {
-    const esc = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.25);
+    const esc = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 1.25) * (corriendo ? ESC[Math.min(niv, ESC.length - 1)] : 1);
     const w = Math.round(innerWidth * esc), h = Math.round(innerHeight * esc);
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     // en la compu el campo de 62° va en el ancho; en el celular (vertical), el horizonte más abajo y más cerca
@@ -147,7 +157,7 @@ void main(){
   function cuadro(ahora) {
     if (!corriendo) return;
     if (ahora - ult > 1000 / 30) {          // 30 cuadros por segundo alcanzan: gira lento
-      ult = ahora; medir();
+      ult = ahora; ritmo(ahora); if (!corriendo) return; medir();
       const seg = (ahora - t0) / 1000;
       gl.uniform1f(U.uRot, (rot0 + seg * GIRO) * Math.PI / 180); gl.uniform1f(U.uT, seg);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -160,8 +170,8 @@ void main(){
     medir(); gl.uniform1f(U.uRot, rot0 * Math.PI / 180); gl.uniform1f(U.uT, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!cv.classList.contains('on')) cv.classList.add('on');
   }
-  if (QUIETO) { let tm = 0; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(fijo, 250); }); }
-  function arrancar() { if (QUIETO) { fijo(); return; } if (!listo || corriendo) return; corriendo = true; ult = 0; t0 = performance.now(); requestAnimationFrame(cuadro); }
+  { let tm = 0; addEventListener('resize', () => { if (corriendo) return; clearTimeout(tm); tm = setTimeout(fijo, 250); }); }
+  function arrancar() { if (QUIETO || niv >= ESC.length) { fijo(); return; } if (!listo || corriendo) return; corriendo = true; ult = 0; nC = 0; t0 = performance.now(); requestAnimationFrame(cuadro); }
   function parar() { if (corriendo) rot0 += (performance.now() - t0) / 1000 * GIRO; corriendo = false; }
   function revisar() {
     const on = RAIZ.dataset.tema === 'orbita' && !document.hidden;

@@ -299,8 +299,13 @@ const GUERRAS_FOCO = () => GUERRAS.filter(g => g.nivel === 'mayor');
 function init2(){ G2 = fitCv($('cv2'));
   proj2 = d3.geoMercator().rotate([-15, 0]).fitExtent([[0, 0], [G2.w, G2.h]], {type: 'MultiPoint', coordinates: [[-125, -42], [155, 72]]}); path2 = d3.geoPath(proj2, G2.c); }
 function centro(g){ const k = g.iso[0]; if(CENTRO[k]) return CENTRO[k]; const f = ISO[k]; return f ? d3.geoCentroid(f) : null; }
-function draw2(now){
-  const {c, w, h} = G2; c.clearRect(0, 0, w, h);
+// Todo lo que no se mueve (costas, guerras, rutas, focos de calor) se pinta una vez y se copia en cada cuadro; se rehace al llegar
+// datos nuevos, al cambiar el tamaño o a los 5 min (24/12/2026: en equipos lentos iba a 8 cuadros por segundo).
+let FONDO2 = null;
+function fondo2(){
+  const cv = $('cv2'); if(FONDO2 && FONDO2.G === G2 && FONDO2.gv === GV && Date.now() - FONDO2.t < 3e5) return FONDO2.cv;
+  const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const c = o.getContext('2d'), d = cv.width / G2.w, {w, h} = G2; c.setTransform(d, 0, 0, d, 0, 0);
+  const path2 = d3.geoPath(proj2, c);
   c.beginPath(); path2(d3.geoGraticule().step([15, 15])()); c.strokeStyle = K.gGrat; c.lineWidth = 1; c.stroke();
   c.beginPath(); path2(land); c.fillStyle = K.gLand; c.fill(); c.strokeStyle = K.gLandL; c.lineWidth = .6; c.stroke();
   for(const iso in nivDe){ const f = ISO[iso]; if(!f) continue; const d = nivDe[iso]; c.beginPath(); path2(f);
@@ -318,6 +323,11 @@ function draw2(now){
   // reportes de prensa (últimas 2 h): todos como punto; uno por vez se destaca con su antigüedad
   const ev = GV && GV.gdelt && GV.gdelt.ev || [];
   c.fillStyle = K.ev; for(const e of ev){ const xy = proj2([e[3], e[2]]); c.fillRect(xy[0] - 1.5, xy[1] - 1.5, 3, 3); }
+  FONDO2 = {cv: o, G: G2, gv: GV, t: Date.now()}; return o;
+}
+function draw2(now){
+  const {c, w, h} = G2; c.clearRect(0, 0, w, h); c.drawImage(fondo2(), 0, 0, w, h);
+  const ev = GV && GV.gdelt && GV.gdelt.ev || [];
   if(ev.length){ if(!evHi || now - evT > 2600){ evT = now; evI = (evI + 1) % Math.min(ev.length, 40); evHi = ev[evI]; }
     const e = evHi, xy = proj2([e[3], e[2]]), age = now - evT;
     c.strokeStyle = K.rj; c.lineWidth = 1.2; for(let r = 0; r < 2; r++){ const rr = ((age / 900 + r * .5) % 1) * 16 + 3; c.globalAlpha = 1 - ((age / 900 + r * .5) % 1); c.beginPath(); c.arc(xy[0], xy[1], rr, 0, 7); c.stroke(); }

@@ -189,7 +189,17 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - Rendimiento (10/2026, en celular medio la portada trababa 3-4,5 s): los puntos del globo "Mundo hoy" están precalculados en
   `vendor/dots.json` (si se cambia `world.json` o la grilla de `dgDots`, regenerarlo); el globo de la portada solo arranca si
   se ve (`pCv` con ancho); `herramientas()` marca cada gráfico con `data-tl` (antes buscaba en todo el documento por cada uno).
-  Manifest con `launch_handler` `navigate-existing`: los links abren en la ventana de la app que ya está abierta.
+- Rendimiento 24/12/2026 (pedido del dueño: "en dispositivos lentos anda retrabado… los mundos y el juego del mapa"; medido con CPU 4 veces más
+  lenta y sin placa de video, globo de países: de 2 a ~80 cuadros en 4 s; Geopolítica en vivo de 8 a 60 por segundo):
+  - Globos y Monitor: motor propio `GR` (`traza`: cada punto guardado como vector, por cuadro solo se gira; NO volver a `d3.geoPath` por
+    cuadro). Mar y brillo se pintan una vez (`GR.fondo`); colores y etiquetas se recalculan cada 2-3 s, no por cuadro. `gEx` guarda el
+    estado de cada bolsa 5 s (crear `Intl.DateTimeFormat` 44 veces por cuadro era de lo más caro) y `nf` reusa el formateador. Si igual no
+    llega, `GR.ritmo` baja la resolución (`S.q` hasta 0,5) y va a 30 cuadros: no se frena.
+  - Mapa de Geografía: lienzo (`mLienzo`) con costas simplificadas mientras se mueve y detalle completo al quedarse quieto; en el SVG solo
+    quedan las marcas del juego. No volver a dibujar los países en SVG.
+  - Geopolítica en vivo: todo lo fijo en `fondo2()`. Órbita: `ESC`/`pm-tierra-nivel`, baja resolución y, si no alcanza, queda quieta.
+    Verdadero o falso: el fondo animado es una capa (`.fdo`) que se desliza con `transform` (animar `background-position` repinta todo).
+- Manifest con `launch_handler` `navigate-existing`: los links abren en la ventana de la app que ya está abierta.
 - Funciones de gráfico: `lineChart`, `barChart`, `dailyBars`, `hBars` (barras horizontales; opciones `vfmt`, `rh`,
   `ref`, filas con `hl` para resaltar). Cada gráfico guarda `el._exp` para compartir/PNG/CSV (`herramientas()`).
 - Glosario (i): objetos `GLOS` y `GLOS_REGLAS`, `decorar()` los agrega solo. Popover `#tipbox`.

@@ -51,11 +51,12 @@ a{color:inherit}
 #feed::-webkit-scrollbar{display:none}
 .reel{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;
   --c:var(--acc);--c2:var(--acc);
-  background:radial-gradient(90% 60% at 15% 0%,color-mix(in srgb,var(--c) 75%,transparent),transparent 70%),
-  radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--c2) 60%,transparent),transparent 72%),
-  linear-gradient(165deg,color-mix(in srgb,var(--c) 38%,#07080d),color-mix(in srgb,var(--c2) 30%,#07080d));
-  background-size:140% 140%,140% 140%,100% 100%;animation:fondo 9s ease-in-out infinite alternate}
-@keyframes fondo{to{background-position:30% 20%,70% 80%,0 0}}
+  isolation:isolate;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 38%,#07080d),color-mix(in srgb,var(--c2) 30%,#07080d))}
+/* luces del fondo en una capa propia que solo se desliza (antes se repintaba toda la pantalla en cada cuadro y trababa) */
+.fdo{position:absolute;inset:-14%;z-index:-1;pointer-events:none;background:radial-gradient(90% 60% at 15% 0%,color-mix(in srgb,var(--c) 75%,transparent),transparent 70%),
+  radial-gradient(80% 60% at 100% 100%,color-mix(in srgb,var(--c2) 60%,transparent),transparent 72%)}
+.reel.on .fdo{animation:fondo 9s ease-in-out infinite alternate}
+@keyframes fondo{from{transform:translate3d(-5%,-3%,0)}to{transform:translate3d(6%,5%,0)}}
 /* más llamativo (pedido del dueño 01/11/2026): color por reel, títulos grandes, entrada animada */
 .reel .kick{color:#fff;opacity:.85}.reel .kick b{color:#fff}
 .reel .tit{font-size:clamp(27px,7.6vw,38px);font-weight:700;text-shadow:0 2px 18px #0006}
@@ -314,7 +315,7 @@ body.late .top{animation:late .45s}
   <div class="pts" id="pts" hidden title="Tu racha"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z" fill="currentColor"/></svg><b>0</b><span class="ra" hidden></span></div>
   <div class="live"><i></i>VERDADERO O FALSO</div>
 </header>
-<main id="feed" aria-label="Verdadero o falso de Pulso Macro"><section class="reel intro c-arg cargando"><div class="rin"><h1>Verdadero <span>o falso</span></h1><p id="estado">Cargando las preguntas de hoy…</p></div></section></main>
+<main id="feed" aria-label="Verdadero o falso de Pulso Macro"><section class="reel intro c-arg cargando"><div class="fdo"></div><div class="rin"><h1>Verdadero <span>o falso</span></h1><p id="estado">Cargando las preguntas de hoy…</p></div></section></main>
 <div class="med" id="med" hidden><i></i><span></span></div>
 <div class="foot"><div class="row"><span class="rec yo" id="recYo" hidden title="Tu racha más larga">Tu récord: <b>0</b></span><span class="rec" id="rec" hidden title="La racha más larga entre todos los que juegan en Pulso Macro">Récord de todos: <b>0</b></span><span id="fCat">—</span><div class="bar"><i id="fBar"></i></div><span id="fN"></span></div></div>
 <div class="bov" id="bov" hidden role="dialog" aria-modal="true" aria-labelledby="bovT"><div class="cbox"><div class="cimg"><img src="/fondos/nave.webp" alt=""></div><p class="ck">40 seguidas · modo secreto</p><h2 id="bovT">Desbloqueaste el modo Órbita</h2><p>Pulso Macro desde la órbita, sobre Argentina, con la nave de Pulso Macro cruzando el cielo. Desde ahora lo tenés en el inicio (en este dispositivo).</p><p class="quien" data-bovn hidden></p><div class="cbt"><a href="/" id="bovIr">Despegar</a><button type="button" id="bovX">Seguir jugando</button></div></div></div></div>
@@ -322,6 +323,6 @@ body.late .top{animation:late .45s}
 <div class="modal" id="modal" hidden><div class="box"><img id="mImg" alt="Placa para compartir"><p>Imagen para historias de Instagram, WhatsApp o X (1080 × 1920).</p><div class="mbt"><a id="mDl" download="pulso-macro_reel.png">Descargar</a><button type="button" id="mSh" hidden>Compartir</button><button type="button" id="mX">Cerrar</button></div></div></div>
 
 <script src="conceptos.js?v=18"></script><script src="temas.js?v=20"></script>
-<script src="juego.js?v=30"></script>
+<script src="juego.js?v=31"></script>
 </body>
 </html>

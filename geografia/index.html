@@ -120,10 +120,9 @@ html[data-tema="claro"] .mqw{background:#fffaf0ee;border-color:#d9b77a;box-shado
 .mqw .mprog{margin:7px 0 0;gap:3px}.mqw .mprog i{height:4px}
 .mapw{position:relative;flex:1;min-height:0;width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,var(--oc1),var(--oc2));touch-action:none;cursor:crosshair}
 @media (max-width:640px){.mres{gap:10px;padding:8px 8px 8px 12px;bottom:10px;width:calc(100% - 20px)}.mres b{font-size:15px;white-space:nowrap}.mres .pt{font-size:20px}.mres button{padding:10px 12px;margin-left:auto}}
-.mapw svg{display:block;width:100%;height:100%}
+.mapw svg{display:block;position:relative;width:100%;height:100%}.mapw .lienzo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.mapw .hov{fill:var(--hover);stroke:var(--borde);stroke-width:.5px;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapw .sph{fill:url(#ocg)}.mapw .grat{fill:none;stroke:var(--grat);stroke-width:.6px;vector-effect:non-scaling-stroke}
-.mapw .pais{fill:var(--tierra);stroke:var(--borde);stroke-width:.5px;vector-effect:non-scaling-stroke;transition:fill .15s}
-@media (hover:hover){.mapw .pais:hover{fill:var(--hover)}}
+.mapw .pais{fill:var(--tierra);stroke:var(--borde);stroke-width:.5px;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapw .pais.ok{fill:#2fd27a;stroke:#b9ffd8}.mapw .pais.casi{fill:#ffb13d;stroke:#ffe3b0}.mapw .pais.lejos{fill:#ff4d5e;stroke:#ffc2c8}
 .mapw .linea{fill:none;stroke:#fff;stroke-width:2px;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px #000a)}
 html[data-tema="claro"] .mapw .linea{stroke:#2a1c0c;filter:none}
@@ -417,6 +416,62 @@ function mFiltros() { $('#mSel').innerHTML = MGRUPOS.map(g => `<option${g === MF
 $('#mSel').onchange = e => { MF = e.target.value; e.target.blur(); if (mListo) mPartida(); };
 $('#mCambiar').onclick = alMenu;
 
+// El mapa se pinta en un lienzo (24/12/2026, pedido del dueño: en equipos lentos se trababa). Antes eran 240 dibujos SVG con 80.000
+// puntos que el navegador repintaba en cada movimiento. Mientras se mueve usa costas simplificadas (no se nota) y solo los países a la
+// vista; al quedarse quieto, el detalle completo. En el SVG de arriba queda solo lo del juego (marcas, línea, nombre, país resaltado).
+function mLienzo(w, W, H, feats) {
+  const cv = document.createElement('canvas'); cv.className = 'lienzo'; w.insertBefore(cv, w.firstChild);
+  const c = cv.getContext('2d'), dMax = Math.min(devicePixelRatio || 1, 2); let d = dMax, raf = 0, tq = 0, mov = false, prev = 0, nM = 0, sM = 0, col = null;
+  const RAD = Math.PI / 180, s = MM.proj.scale(), [tx, ty] = MM.proj.translate();
+  // misma cuenta que d3.geoNaturalEarth1, punto por punto
+  const px = (lo, la) => { const l = lo * RAD, f = la * RAD, f2 = f * f, f4 = f2 * f2; return [tx + s * l * (.8707 - .131979 * f2 + f4 * (-.013791 + f4 * (.003971 * f2 - .001529 * f4))), ty - s * f * (1.007226 + f2 * (.015085 + f4 * (-.044475 + .028874 * f2 - .005916 * f4)))]; };
+  const TOL = [.7, .2, 0];   // nivel de detalle: cuánto se simplifica (en píxeles con el mapa sin acercar)
+  const P = feats.map(f => { const an = f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    // los que cruzan el antimeridiano (Rusia, Fiyi, Antártida): d3 los parte bien en los dos bordes del mapa
+    if (an.some(a => a.some((q, i) => i && Math.abs(q[0] - a[i - 1][0]) > 180))) {
+      const r = (MM.path(f) || '').split('M').filter(Boolean).map(t => new Float32Array(t.replace(/Z/g, '').split(/[L,]/).map(Number)));
+      for (const o of r) for (let i = 0; i < o.length; i += 2) { x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); y0 = Math.min(y0, o[i + 1]); y1 = Math.max(y1, o[i + 1]); }
+      return {f, r, x0, y0, x1, y1, n: []}; }
+    const r = an.map(a => { const o = new Float32Array(a.length * 2); for (let i = 0; i < a.length; i++) { const p = px(a[i][0], a[i][1]); o[i * 2] = p[0]; o[i * 2 + 1] = p[1]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return o; });
+    return {f, r, x0, y0, x1, y1, n: []}; });
+  const recorrer = (p, tol, M, L) => { const t2 = tol * tol; for (const o of p.r) { const n = o.length; let ux = o[0], uy = o[1], k = 1; const ok = [ux, uy];
+      for (let i = 2; i < n - 2; i += 2) { const dx = o[i] - ux, dy = o[i + 1] - uy; if (dx * dx + dy * dy < t2) continue; ux = o[i]; uy = o[i + 1]; ok.push(ux, uy); k++; }
+      if (k < 3) continue; M(ok[0], ok[1]); for (let i = 2; i < ok.length; i += 2) L(ok[i], ok[i + 1]); } };
+  const camino = (p, n) => { if (!p.n[n]) { const q = new Path2D(); let ab = false; recorrer(p, TOL[n], (x, y) => { if (ab) q.closePath(); q.moveTo(x, y); ab = true; }, (x, y) => q.lineTo(x, y)); if (ab) q.closePath(); p.n[n] = q; } return p.n[n]; };
+  const de = new Map(P.map(p => [p.f, p]));
+  MM.trazo = f => { let o = ''; recorrer(de.get(f), .05, (x, y) => { o += (o ? 'Z' : '') + 'M' + x.toFixed(2) + ' ' + y.toFixed(2); }, (x, y) => { o += 'L' + x.toFixed(2) + ' ' + y.toFixed(2); }); return o + 'Z'; };
+  const borde = []; for (let la = -90; la <= 90; la += 2) borde.push(px(180, la)); for (let la = 90; la >= -90; la -= 2) borde.push(px(-180, la));
+  const B = {x: px(-180, 0)[0], y: px(0, 90)[1]}; B.w = px(180, 0)[0] - B.x; B.h = px(0, -90)[1] - B.y;
+  const grat = new Path2D(); for (let lo = -180; lo <= 180; lo += 10) for (let la = -80; la <= 80; la += 4) { const p = px(lo, la); la === -80 ? grat.moveTo(p[0], p[1]) : grat.lineTo(p[0], p[1]); }
+  for (let la = -80; la <= 80; la += 10) { const a = px(-180, la), b = px(180, la); grat.moveTo(a[0], a[1]); grat.lineTo(b[0], b[1]); }
+  const chicos = Object.values(MM.porId).filter(f => MM.chico.has(f.id)).map(f => MM.path.centroid(f)).filter(p => isFinite(p[0]));
+  function pintar(rapido) {
+    const t = MM.t || d3.zoomIdentity, k = t.k, a = Math.round(W * d), h = Math.round(H * d); if (cv.width !== a || cv.height !== h) { cv.width = a; cv.height = h; }
+    if (!col || !rapido) { const e = getComputedStyle($('#mapaJ')), v = n => e.getPropertyValue(n).trim(); col = {o1: v('--oc1'), o2: v('--oc2'), t: v('--tierra'), b: v('--borde'), g: v('--grat')}; }
+    const base = () => c.setTransform(d * k, 0, 0, d * k, d * t.x, d * t.y);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, a, h); base();
+    c.beginPath(); borde.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+    c.transform(B.w, 0, 0, B.h, B.x, B.y); const gr = c.createRadialGradient(.5, .45, 0, .5, .45, .65); gr.addColorStop(0, col.o1); gr.addColorStop(1, col.o2); c.fillStyle = gr; c.fill(); base();
+    c.strokeStyle = col.g; c.lineWidth = .6 / k; c.stroke(grat);
+    const vx0 = -t.x / k, vy0 = -t.y / k, vx1 = vx0 + W / k, vy1 = vy0 + H / k, n = !rapido ? (k < 1.6 && d <= 1 ? 1 : 2) : k < 3 ? 0 : k < 14 ? 1 : 2;
+    const ver = P.filter(p => p.x1 >= vx0 && p.x0 <= vx1 && p.y1 >= vy0 && p.y0 <= vy1);
+    c.fillStyle = col.t; c.strokeStyle = col.b; c.lineWidth = .5 / k; c.lineJoin = 'round';
+    for (const p of ver) { const q = camino(p, n); c.fill(q); c.stroke(q); }
+    c.globalAlpha = .9; c.lineWidth = 1 / k; c.beginPath(); for (const [x, y] of chicos) { c.moveTo(x + 3.5 / k, y); c.arc(x, y, 3.5 / k, 0, 7); } c.fill(); c.stroke(); c.globalAlpha = 1;
+  }
+  const quieto = () => { mov = false; prev = 0; pintar(false); };
+  MM.mover = () => { mov = true; clearTimeout(tq); tq = setTimeout(quieto, 160); MM.hov.attr('d', null); MM.hovF = null;
+    if (!raf) raf = requestAnimationFrame(ah => { raf = 0; if (!mov) return; MM.alMover(MM.t); pintar(true);
+      // si no llega a ~25 cuadros por segundo, menos resolución
+      if (prev && ah - prev < 400) { sM += ah - prev; if (++nM === 12) { if (sM / nM > 40 && d > .6) d = Math.max(.6, d * .75); nM = 0; sM = 0; } } prev = ah; }); };
+  // país debajo del mouse
+  if (matchMedia('(hover:hover)').matches) { const hx = document.createElement('canvas').getContext('2d'); let ev = null;
+    w.addEventListener('mouseleave', () => { MM.hovF = null; MM.hov.attr('d', null); });
+    w.addEventListener('mousemove', e => { if (e.buttons || mov) return; if (!ev) requestAnimationFrame(() => { const e = ev; ev = null; if (mov) return;
+      const [x, y] = (MM.t || d3.zoomIdentity).invert(d3.pointer(e, MM.svg.node())), p = P.find(p => x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1 && hx.isPointInPath(camino(p, 1), x, y));
+      if ((p && p.f) === MM.hovF) return; MM.hovF = p && p.f; MM.hov.attr('d', p ? MM.trazo(p.f) : null); }); ev = e; }); }
+  MM.probar = () => feats.slice(0, 40).every(f => { const q = f.geometry.type === 'Polygon' ? f.geometry.coordinates[0][0] : f.geometry.coordinates[0][0][0], a = MM.proj(q), b = px(q[0], q[1]); return Math.hypot(a[0] - b[0], a[1] - b[1]) < .01; });
+}
 function mArmar(topo) {
   const w = $('#mapw'), W = w.clientWidth, H = w.clientHeight;
   const feats = topojson.feature(topo, topo.objects.countries).features;
@@ -436,23 +491,17 @@ function mArmar(topo) {
   const isla = f => !(MM.vec[f.id] || []).length, A = f => d3.geoArea(f) * 6371 * 6371;   // km²
   MM.chico = new Set(Object.values(MM.porId).filter(f => enJuego.has(f.id) && (A(f) < 6000 || (isla(f) && A(f) < 20000))).map(f => f.id));
   const svg = d3.select(w).insert('svg', ':first-child').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'xMidYMid meet');
-  svg.append('defs').html('<radialGradient id="ocg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="var(--oc1)"/><stop offset="1" stop-color="var(--oc2)"/></radialGradient>');
   const g = svg.append('g');
-  g.append('path').attr('class', 'sph').attr('d', MM.path({type: 'Sphere'}));
-  g.append('path').attr('class', 'grat').attr('d', MM.path(d3.geoGraticule10()));
-  MM.paises = g.append('g').selectAll('path').data(feats).join('path').attr('class', 'pais').attr('d', MM.path);
-  MM.capa = g.append('g');
-  g.append('g').attr('class', 'chicos').selectAll('circle').data(Object.values(MM.porId).filter(f => MM.chico.has(f.id))).join('circle')
-    .attr('class', 'chico').attr('cx', f => MM.path.centroid(f)[0]).attr('cy', f => MM.path.centroid(f)[1]).attr('data-r', 3.5).attr('r', 3.5)
-    .filter(function () { return !isFinite(this.getAttribute('cx')); }).remove();
-  MM.capa.raise();
+  mLienzo(w, W, H, feats);
+  MM.hov = g.append('path').attr('class', 'hov'); MM.marca = g.append('path').attr('class', 'pais'); MM.capa = g.append('g');
   MM.svg = svg; MM.g = g; MM.W = W; MM.H = H;
   const x0 = Math.max(W - PW, Math.min(0, W / 2 - MM.proj([-35, 0])[0]));   // arranca con América y el Atlántico a la vista
   const y0 = Math.max(H - PH, Math.min(0, H * .47 - MM.proj([0, 18])[1]));
   MM.base = d3.zoomIdentity.translate(x0, y0);
   MM.zoom = d3.zoom().scaleExtent([Math.min(1, W / PW, H / PH), 60]).translateExtent([[-PW * .3, -PH * .3], [PW * 1.3, PH * 1.3]]).clickDistance(8)   // margen: las islas del borde (Pacífico) se pueden traer al centro
-    .on('zoom', ev => { MM.k = ev.transform.k; g.attr('transform', ev.transform); g.selectAll('[data-r]').attr('r', function () { return +this.dataset.r / ev.transform.k; });
-      MM.capa.selectAll('.etq').attr('font-size', 14 / ev.transform.k).attr('stroke-width', 3 / ev.transform.k); });
+    .on('zoom', ev => { MM.t = ev.transform; MM.k = ev.transform.k; MM.mover(); });
+  MM.alMover = t => { g.attr('transform', t); g.selectAll('[data-r]').attr('r', function () { return +this.dataset.r / t.k; });
+    MM.capa.selectAll('.etq').attr('font-size', 14 / t.k).attr('stroke-width', 3 / t.k); };
   // Panel táctil de la compu (pedido del dueño 04/12/2026): pellizcar (llega como rueda con Ctrl) acerca o aleja; deslizar con
   // dos dedos MUEVE el mapa (antes también hacía zoom y quedaba clavado). La ruedita de un mouse común sigue acercando.
   const esRueda = ev => ev.deltaMode === 1 || (ev.deltaX === 0 && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
@@ -510,7 +559,7 @@ function mPartida() {
   mRonda = 0; mPts = 0; mHist = []; mRacha = 0; mFinN++; mSaltar = null; $('#mFin').hidden = true;
   $('#mProg').innerHTML = mMazo.map(() => '<i></i>').join(''); mSig();
 }
-function mLimpiar() { MM.capa.selectAll('*').remove(); MM.paises.classed('ok casi lejos', false); }
+function mLimpiar() { MM.capa.selectAll('*').remove(); MM.marca.attr('d', null); }
 function mSig() {
   mLimpiar(); $('#mRes').hidden = true; mResp = false;
   if (mRonda >= mMazo.length) return mTerminar();
@@ -586,7 +635,7 @@ function mResolver(ll) {
   mPts += pts;
   const cls = pts >= 70 ? 'ok' : pts >= 30 ? 'casi' : 'lejos';
   const k = MM.k || 1, P = MM.proj;
-  if (MQ.t === 'pais') MM.paises.filter(d => d === MQ.f).classed(cls, true).raise();
+  if (MQ.t === 'pais') MM.marca.attr('class', 'pais ' + cls).attr('d', MM.trazo(MQ.f));
   if (km > 0) MM.capa.append('path').attr('class', 'linea').attr('d', MM.path({type: 'LineString', coordinates: [ll, punto]}));
   const [tx, ty] = P(ll); MM.capa.append('circle').attr('class', 'tap').attr('cx', tx).attr('cy', ty).attr('data-r', 6).attr('r', 6 / k);
   const [ox, oy] = P(MQ.t === 'pais' ? d3.geoCentroid(MQ.f) : punto);
@@ -686,7 +735,7 @@ document.addEventListener('keydown', e => {
 
 const pedido = new URLSearchParams(location.search).get('modo');
 if (['paises', 'prov', 'todo', 'banderas', 'mapa'].includes(pedido)) empezar(pedido, true);
-window.__cap = {QG, get q() { return q; }, get mq() { return MQ; }, mClick: (lon, lat) => mResolver([lon, lat]), ubic: n => { const p = GEO_PAISES.find(x => x[0] === n); return mUbicacion({f: MM.porId[p[3]], k: p[4]}); }, chicos: () => [...MM.chico].map(i => NOM_ID[i]), oc: (lon, lat) => oceanoDe([lon, lat]), forzarOc: i => { mRonda--; mMazo[mRonda] = {t: 'oc', n: OCEANOS[i].n, k: 'Océano', o: OCEANOS[i]}; mSig(); }};
+window.__cap = {QG, MM, get q() { return q; }, get mq() { return MQ; }, mClick: (lon, lat) => mResolver([lon, lat]), ubic: n => { const p = GEO_PAISES.find(x => x[0] === n); return mUbicacion({f: MM.porId[p[3]], k: p[4]}); }, chicos: () => [...MM.chico].map(i => NOM_ID[i]), oc: (lon, lat) => oceanoDe([lon, lat]), forzarOc: i => { mRonda--; mMazo[mRonda] = {t: 'oc', n: OCEANOS[i].n, k: 'Océano', o: OCEANOS[i]}; mSig(); }};
 })();
 </script>
 </body>

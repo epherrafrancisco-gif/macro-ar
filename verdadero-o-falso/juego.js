@@ -8,7 +8,7 @@ fetch('datos.json?t=' + VER()).then(r => { if (!r.ok) throw new Error(r.status);
 function arrancar(P) {
 // ---------- utilidades ----------
 const $ = s => document.querySelector(s);
-const fN = (v, d = 0) => Number(v).toLocaleString('es-AR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const FNF = {}, fN = (v, d = 0) => (FNF[d] = FNF[d] || new Intl.NumberFormat('es-AR', {minimumFractionDigits: d, maximumFractionDigits: d})).format(Number(v));   // un formateador por cantidad de decimales: crearlo cada vez demoraba el arranque
 const fP = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + fN(Math.abs(v), d) + '%';
 const fA = v => Math.abs(v) >= 100 ? fN(v, 0) : Math.abs(v) >= 10 ? fN(v, 1) : fN(v, 2);
 const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -766,7 +766,7 @@ function reelHTML(r, i) {
   const big = r.big ? `<div class="big" data-v="${r.big.v}" data-d="${r.big.d || 0}" data-pre="${esc(r.big.pre || '')}" data-suf="${esc(r.big.suf || '')}">${esc((r.big.pre || '') + fN(r.big.v, r.big.d || 0) + (r.big.suf || ''))}</div>` : '';
   const chips = r.chips ? `<div class="chips">${r.chips.filter(c => c[0]).map(c => `<span class="chip ${c[1]}">${esc(c[0])}</span>`).join('')}</div>` : '';
   const pa = PAL[(hash(r.id) + i * 7) % PAL.length]; if (i > 0 && ORD[i - 1].pal === pa) r.pal = PAL[(PAL.indexOf(pa) + 4) % PAL.length]; else r.pal = pa;
-  return `<section class="reel c-${r.cat}" data-i="${i}" style="--c:${r.pal[0]};--c2:${r.pal[1]}">
+  return `<section class="reel c-${r.cat}" data-i="${i}" style="--c:${r.pal[0]};--c2:${r.pal[1]}"><div class="fdo"></div>
     <div class="rin"><div class="kick">${flag(r.fl)}<span>${esc(r.kick)}</span></div>
     ${r.title ? `<h2 class="tit">${esc(r.title)}</h2>` : ''}${big}${chips}
     <div class="viz">${vizHTML(r)}</div>${r.nota ? `<p class="nota">${esc(r.nota)}</p>` : ''}${lockTxt() ? `<p class="lockr">${CANDADO}${lockTxt()}</p>` : ''}<div class="src">${esc(r.src)}</div></div></section>`;
@@ -775,7 +775,7 @@ function reelHTML(r, i) {
 const feed = $('#feed'); feed.innerHTML = '';
 let primera = true; try { primera = !localStorage.getItem('pl-intro'); } catch (e) {}
 const nCats = {}; R.forEach(r => nCats[r.cat] = (nCats[r.cat] || 0) + 1);
-const INTRO = `<section class="reel intro c-arg" data-i="-1"><div class="rin">
+const INTRO = `<section class="reel intro c-arg" data-i="-1"><div class="fdo"></div><div class="rin">
   <h1>Verdadero <span>o falso</span></h1>
   <p>La economía de Argentina y el mundo, con datos reales. ¿Cuántas acertás seguidas?</p>
   <div class="swipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>Deslizá para arriba</div></div></section>`;
