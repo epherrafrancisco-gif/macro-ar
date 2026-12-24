@@ -128,7 +128,7 @@ def svg_linea(serie, color, fmt, mensual_=False):
 # ---------- plantilla ----------
 CSS = """:root{color-scheme:dark;--bg:#0e1319;--sf:#161d25;--ink:#e6edf3;--ink2:#a9b6c3;--mu:#7c8a98;--ln:#28323d;--ac:#6aa8d8;--up:#2fb383;--dn:#e0663a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif}
-a{color:var(--ac)}.w{max-width:860px;margin:0 auto;padding:22px 16px 40px}
+a{color:var(--ac)}.w{zoom:var(--zn,1);max-width:860px;margin:0 auto;padding:22px 16px 40px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ln);padding-bottom:14px}
 .lg{font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}.lg span{font-family:"JetBrains Mono",monospace;font-weight:500;color:var(--ac);font-size:.8em;margin-left:4px}
 .crumb{font-size:13px;color:var(--mu);margin:18px 0 4px}.crumb a{color:var(--mu)}
@@ -161,7 +161,7 @@ PAGINAS = []   # (slug, nombre corto, valor corto, grupo)
 def pagina(slug, titulo_seo, desc, cuerpo, crumb, extra_head=""):
     url = f"{SITE}/{slug}/" if slug else f"{SITE}/indicadores/"
     return f"""<!doctype html>
-<html lang="es-AR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="/ancho.js"></script>
 <script>try{{if(localStorage.getItem("pm-tema")==="claro"){{document.documentElement.dataset.tema="claro";document.querySelector('meta[name="color-scheme"]').content="light"}}}}catch(e){{}}</script>
 <title>{esc(titulo_seo)}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}"><link rel="icon" href="{ICON}">

@@ -90,6 +90,14 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   abre como app, `pm-app-n`) y `app-abierta-{tipo}` una vez por día de uso (`pm-app-d`). Sumar los `app-nueva-*` de todo
   el período = dispositivos que la tienen (no se puede saber quién la desinstala). `app-instalada` (solo Chrome/Edge) sigue.
 
+## Pantallas grandes (`ancho.js`, pedido del dueño 24/12/2026: "que se vea completo en todos lados")
+- `/ancho.js` va en el `<head>` de todas las páginas (también en `scripts/paginas.py`), menos Terminal y Monitor, que ya llenan la
+  pantalla. Hasta 1280 px de ancho no cambia nada; más allá pone en `<html>` `--z` (agrandado de `.wrap`, cintas y buscador), `--wm`
+  (ancho máximo de `.wrap`, ~94% de la ventana), `--zn` (páginas angostas) y los inversos `--zi`/`--zni`. Se aplica con `zoom` de CSS.
+- OJO con el mouse: dentro de `.wrap`, `getBoundingClientRect()` y `clientX` vienen en píxeles de pantalla y `clientWidth`/`style.left` en
+  medidas sin agrandar. Al sumar un lienzo o un globito, dividir por `ZK()` (ver `gSize`, `dgSize`). Lo que ocupa toda la pantalla
+  adentro de `.wrap` (`.xpw`) lleva `zoom:var(--zi)`. Probar a 1280, 1920 y 2560 de ancho.
+
 ## Estructura de la página (`index.html`, todo en un archivo, sin librerías salvo d3/topojson en Global)
 - Arriba: dos cintas (`#tape` dólares/brecha/riesgo/Merval; `#tape2` mercados del mundo, PROPIA desde el 28/10/2026 (pedido del dueño: no le gustaba la de TradingView): `renderTape2` con índice dólar, monedas (BCE), tasas 2 y 10 años de EE.UU., bonos alemán y japonés, petróleo (EIA; si tiene más de ~4 días dice "al dd/mm") y lo mensual con su mes (oro, soja, cobre del Banco Mundial; bolsas de la OCDE "S&P 500 en sep"). Nada de TradingView en la cinta). Tarjetas de dólares en el mismo
   orden en compu y celular (`QORD` en `renderQuotes`: Oficial, Blue, MEP, Mayorista, CCL, Cripto, Tarjeta; pedido del dueño). La tercera (reloj de mercados)

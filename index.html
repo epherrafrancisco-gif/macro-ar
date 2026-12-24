@@ -4,6 +4,8 @@
 <meta charset="utf-8"><meta name="color-scheme" content="dark">
 <script>try{var t=localStorage.getItem("pm-tema");if(t==="claro"){document.documentElement.dataset.tema="claro";document.querySelector('meta[name="color-scheme"]').content="light"}else if((t==="orbita"||t==="oro")&&(localStorage.getItem("pm-orbita")==="1"||localStorage.getItem("pm-boveda")==="1")){document.documentElement.dataset.tema="orbita"}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/ancho.js"></script>
+<script>/* cuánto está agrandada la página (ancho.js) */var ZK=function(){return +document.documentElement.style.getPropertyValue("--z")||1}</script>
 <title>Pulso Macro · Argentina y el mundo en una sola plataforma</title>
 <meta name="description" content="Plataforma de la economía de Argentina y del mundo: dólares, inflación, reservas, tasas, bolsas, monedas, commodities, bancos centrales y geopolítica. Gratis y actualizado solo, todos los días.">
 <meta property="og:title" content="Pulso Macro · Argentina y el mundo en una sola plataforma">
@@ -198,7 +200,7 @@ html[data-tema="claro"] .jc{background:linear-gradient(100deg,#d0812f3d,#d9a2432
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.45}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:26px 56px;display:grid;gap:20px}
+.wrap{max-width:var(--wm,1180px);margin:0 auto;padding-inline:20px;padding-block:26px 56px;display:grid;gap:20px}
 .wrap>*{min-width:0}
 @media (max-width:480px){.wrap{padding-inline:16px}}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -955,6 +957,13 @@ body.mporta .hbus{display:none}
   .br{padding:11px 6px}
   .br em{font-size:10.5px;padding:2px 7px}
 }
+/* Pantallas grandes: ver ancho.js (24/12/2026). El Monitor ya llena la pantalla: anula el agrandado. */
+.tape,.wrap,.nove,.flhome,#toast,.bus-in,.manual .ii{zoom:var(--z,1)}
+.xpw{zoom:var(--zi,1)}
+.bus-in{max-height:calc(84vh/var(--z,1))}
+.manual .ii{max-height:calc((100vh - 60px)/var(--z,1))}
+@media (min-width:1281px){#tipbox{font-size:calc(13px*var(--z,1));max-width:calc(300px*var(--z,1))}}
+@media (max-width:640px){.bus-in{max-height:none}}
 </style>
 
 <div class="tape" id="tape" role="marquee" aria-label="Cotizaciones del día"><a class="tchip" id="tChip" href="#global" hidden></a><div class="tape-in" id="tapeIn"></div></div>
@@ -3779,8 +3788,8 @@ body.mporta .hbus{display:none}
         rows+=`<div class="r"><span>${ss.length>1?`<i class="sw" style="background:var(${s.c})"></i>${s.n}`:(o.unitName||s.n)}</span><span>${vf(p[1])}</span></div>`; });
       hov.innerHTML=dots; tip.hidden=false;
       tip.innerHTML=`<span class="t">${(o.tfmt||fd)(bf)}</span>${rows}`;
-      const sx=cx*r.width/W, tw=tip.offsetWidth;
-      tip.style.left=Math.max(0,Math.min(r.width-tw, sx+(sx>r.width/2?-tw-12:12)))+'px'; tip.style.top='4px';
+      const aw=r.width/ZK(), sx=cx*aw/W, tw=tip.offsetWidth;
+      tip.style.left=Math.max(0,Math.min(aw-tw, sx+(sx>aw/2?-tw-12:12)))+'px'; tip.style.top='4px';
     };
     const hide=()=>{ tip.hidden=true; xh.setAttribute('visibility','hidden'); hov.innerHTML=''; };
     const hit=el.querySelector('.hit'); hit.addEventListener('pointermove',pick); hit.addEventListener('pointerdown',pick); hit.addEventListener('pointerleave',hide);
@@ -3814,7 +3823,7 @@ body.mporta .hbus{display:none}
     const pick=ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)*W/r.width; const i=Math.max(0,Math.min(keys.length-1,Math.floor((px-m.l)/slot))); const k=keys[i];
       hl.setAttribute('x',(m.l+slot*i).toFixed(1)); hl.setAttribute('visibility','visible');
       tip.hidden=false; tip.innerHTML=`<span class="t">${(o.kfmt||fmes)(k)}</span>`+ss.map(s=>{ const p=s.pts.find(q=>q[0]===k); return p?`<div class="r"><span><i class="sw" style="background:var(${s.c})"></i>${s.n}</span><span>${(o.vfmt||(v=>nf(v,(o.dec??1))+'%'))(p[1])}</span></div>`:''; }).join('')+(o.extra?o.extra(k):'');
-      const sx=(m.l+slot*(i+.5))*r.width/W, tw=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(r.width-tw, sx+(sx>r.width/2?-tw-12:12)))+'px'; tip.style.top='4px'; };
+      const aw=r.width/ZK(), sx=(m.l+slot*(i+.5))*aw/W, tw=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(aw-tw, sx+(sx>aw/2?-tw-12:12)))+'px'; tip.style.top='4px'; };
     const hide=()=>{ tip.hidden=true; hl.setAttribute('visibility','hidden'); };
     const hit=el.querySelector('.hit'); hit.addEventListener('pointermove',pick); hit.addEventListener('pointerdown',pick); hit.addEventListener('pointerleave',hide);
   }
@@ -3843,7 +3852,7 @@ body.mporta .hbus{display:none}
     const pick=ev=>{ const r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)*W/r.width; const i=Math.max(0,Math.min(pts.length-1,Math.floor((px-m.l)/slot))); const p=pts[i];
       hl.setAttribute('x',(m.l+slot*i).toFixed(1)); hl.setAttribute('visibility','visible');
       tip.hidden=false; tip.innerHTML=`<span class="t">${fd(p[0])}</span>`+(o.rows?o.rows(p):'');
-      const sx=(m.l+slot*(i+.5))*r.width/W, tw=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(r.width-tw, sx+(sx>r.width/2?-tw-12:12)))+'px'; tip.style.top='4px'; };
+      const aw=r.width/ZK(), sx=(m.l+slot*(i+.5))*aw/W, tw=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(aw-tw, sx+(sx>aw/2?-tw-12:12)))+'px'; tip.style.top='4px'; };
     const hide=()=>{ tip.hidden=true; hl.setAttribute('visibility','hidden'); };
     const hit=el.querySelector('.hit'); hit.addEventListener('pointermove',pick); hit.addEventListener('pointerdown',pick); hit.addEventListener('pointerleave',hide);
   }
@@ -4658,7 +4667,7 @@ body.mporta .hbus{display:none}
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(fxIni, 50); });
   const fxR = n => { const x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); };
   function fxDib(cv, t){
-    const dpr = FX.cel ? Math.min(devicePixelRatio||1, 1.5) : Math.min(devicePixelRatio||1, 2), W = cv.clientWidth, H = cv.clientHeight, N = W < 560;
+    const dpr = FX.cel ? Math.min(devicePixelRatio||1, 1.5) : Math.min((devicePixelRatio||1)*ZK(), 2), W = cv.clientWidth, H = cv.clientHeight, N = W < 560;
     if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
     const x = cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
     const C = fxCol(), k = cv.id.slice(2), rgba = (c,a) => `rgba(${c},${a})`;
@@ -6281,7 +6290,7 @@ body.mporta .hbus{display:none}
       cv.addEventListener('pointermove', e=>{ if(!G.drag || G.flat) return; const dx = e.clientX-G.drag.x, dy = e.clientY-G.drag.y; if(Math.abs(dx)+Math.abs(dy)>3) G.drag.moved = true;
         const k = 120/G.proj.scale(); G.rot = [G.drag.r[0]+dx*k, Math.max(-70, Math.min(70, G.drag.r[1]-dy*k))]; });
       cv.addEventListener('pointerup', e=>{ const was = G.drag; G.drag = null; G.idle = performance.now();
-        if(was && !was.moved){ const r = cv.getBoundingClientRect(), ll = G.proj.invert([e.clientX-r.left, e.clientY-r.top]); if(!ll) return;
+        if(was && !was.moved){ const r = cv.getBoundingClientRect(), ll = G.proj.invert([(e.clientX-r.left)/ZK(), (e.clientY-r.top)/ZK()]); if(!ll) return;
           const f = G.feats.find(f=>d3.geoContains(f, ll)); if(f){ G.sel = f.id; gFicha(); gc('global-pais-'+f.id, true); if(SUBS.M[2]!=='economias') setSub('M','economias'); setTimeout(()=>$('gFicha').scrollIntoView({behavior:'smooth', block:'start'}), 80); } } });
       document.querySelectorAll('#gLay button').forEach(b=>b.addEventListener('click', ()=>{ G.layer = b.dataset.l;
         document.querySelectorAll('#gLay button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); gLegend(); gc('global-capa-'+G.layer, true); }));
@@ -6289,7 +6298,7 @@ body.mporta .hbus{display:none}
     })();
     return G.loading;
   }
-  function gSize(){ const w = $('gWrap').getBoundingClientRect(), d = devicePixelRatio||1, cv = $('gCv'); G.W = w.width; G.H = w.height;
+  function gSize(){ const w = $('gWrap').getBoundingClientRect(), z = ZK(), d = (devicePixelRatio||1)*z, cv = $('gCv'); G.W = w.width/z; G.H = w.height/z;
     if(G.W<2) return false; cv.width = G.W*d; cv.height = G.H*d; G.ctx.setTransform(d,0,0,d,0,0); G.flat = innerWidth < 560;
     G.proj = G.flat ? d3.geoNaturalEarth1().fitExtent([[4,4],[G.W-4,G.H-4]], {type:'Sphere'}) : d3.geoOrthographic().scale(Math.min(G.W,G.H)/2-14).translate([G.W/2,G.H/2]).clipAngle(90);
     G.path = d3.geoPath(G.proj, G.ctx); return true; }
@@ -6428,8 +6437,8 @@ body.mporta .hbus{display:none}
       document.querySelectorAll(laySel+' button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); dgHint(); gc('mundohoy-'+S.layer, true); }));
     return S;
   }
-  function dgSize(S){ const r = S.cv.getBoundingClientRect(), d = devicePixelRatio||1; if(r.width<2) return false;
-    if(r.width!==S.W || r.height!==S.H){ S.W = r.width; S.H = r.height; S.cv.width = S.W*d; S.cv.height = S.H*d; S.ctx.setTransform(d,0,0,d,0,0);
+  function dgSize(S){ const r = S.cv.getBoundingClientRect(), z = ZK(), d = (devicePixelRatio||1)*z, rw = r.width/z, rh = r.height/z; if(rw<2) return false;
+    if(rw!==S.W || rh!==S.H){ S.W = rw; S.H = rh; S.cv.width = S.W*d; S.cv.height = S.H*d; S.ctx.setTransform(d,0,0,d,0,0);
       S.proj = d3.geoOrthographic().scale(Math.min(S.W,S.H)/2-12).translate([S.W/2,S.H/2]).clipAngle(90); S.path = d3.geoPath(S.proj, S.ctx); }
     return true; }
   async function dgStart(id, hud, laySel){
@@ -7588,7 +7597,7 @@ body.mporta .hbus{display:none}
       cv.addEventListener('pointermove', e=>{ const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top, ctx = cv.getContext('2d');
         const f = usaMap.paths?.find(p=>ctx.isPointInPath(p.p, x*(devicePixelRatio||1), y*(devicePixelRatio||1))); usaMap.hover = f ? f.f : null; usaHud(); });
       cv.addEventListener('pointerleave', ()=>{ usaMap.hover = null; usaHud(); }); }
-    const cv = $('uMap'), r = cv.getBoundingClientRect(), d = devicePixelRatio||1; if(r.width<2) return;
+    const cv = $('uMap'), r0 = cv.getBoundingClientRect(), z = ZK(), r = {width:r0.width/z, height:r0.height/z}, d = (devicePixelRatio||1)*z; if(r.width<2) return;
     cv.width = r.width*d; cv.height = r.height*d; const ctx = cv.getContext('2d'); ctx.setTransform(1,0,0,1,0,0);
     const proj = d3.geoIdentity().fitExtent([[6*d,30*d],[r.width*d-6*d,r.height*d-6*d]], {type:'FeatureCollection', features:usaMap.states}), path = d3.geoPath(proj);
     const cut = [3,3.5,4,4.5,5,5.5], pal = ['#1f6f5a','#3a9c7a','#7fa86a','#e8b14a','#e67e3a','#d9483b','#9e1f3a'], col = v => { if(v==null) return '#1d2733'; let k = cut.findIndex(c=>v<c); if(k<0) k = cut.length; return pal[k]; };

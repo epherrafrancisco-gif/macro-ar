@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/ancho.js"></script>
 <meta name="color-scheme" content="dark">
 <title>Crucigrama de economía del día | Pulso Macro</title>
 <meta name="description" content="El crucigrama diario de economía de Pulso Macro: uno nuevo cada día, igual para todos. Inflación, dólar, bolsa, bancos centrales y monedas del mundo. ¿En cuánto lo resolvés?">
@@ -113,6 +114,9 @@ html[data-tema="claro"] .ant li a{background:#fff8ea;border-color:#e2c48e}html[d
 html[data-tema="claro"] .ant li em.ok{color:#14653b}html[data-tema="claro"] .ant li em.emp{color:#8a5600}html[data-tema="claro"] .ant li em.hoy{color:#1b5fd0}
 html[data-tema="claro"] .anb{background:#1b5fd014;border-color:#1b5fd055;color:#1d3a66}
 [hidden]{display:none!important}
+/* pantallas grandes: ancho.js */
+.top,main,.fin>*,.ant .box{zoom:var(--zn,1)}
+@media (min-width:1281px){.pistas{max-height:calc(100vh/var(--zn,1) - 170px)}.ant .box{max-height:calc((100vh - 32px)/var(--zn,1))}}
 </style>
 </head>
 <body>

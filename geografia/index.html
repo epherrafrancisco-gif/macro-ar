@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/ancho.js"></script>
 <meta name="color-scheme" content="dark">
 <title>Geografía: el juego | Pulso Macro</title>
 <meta name="description" content="Juego de geografía de Pulso Macro: capitales de todos los países, provincias y estados del mundo, y preguntas de ríos, mares, montañas, ciudades e islas. Tres opciones por pregunta. ¿Hasta dónde llega tu racha?">
@@ -197,6 +198,8 @@ html[data-tema="claro"] .mfin button{background:#fff8ea;border-color:#d9b77a}
 @media (prefers-reduced-motion:reduce){.mfin,.mfin *,.mres,.mgr,.mdes,.mapw .tiro{animation-duration:.01s!important;animation-iteration-count:1!important}.mgr,.mdes{display:none}}
 body.mp .filt button[aria-pressed="true"]{background:#c9a2ff;color:#1a0a33}
 [hidden]{display:none!important}
+/* pantallas grandes: ancho.js; el mapa ya llena la pantalla */
+.top,main{zoom:var(--zn,1)}#mapaJ{zoom:var(--zni,1)}
 </style>
 </head>
 <body>
