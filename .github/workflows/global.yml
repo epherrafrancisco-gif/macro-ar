@@ -62,6 +62,8 @@ on:
       - scripts/actividad.py
       - scripts/indec.py
       - scripts/decisiones.json
+      - scripts/bis.py
+      - scripts/aplicar_decisiones.py
       - .github/workflows/global.yml
 
 permissions:
@@ -328,6 +330,12 @@ jobs:
       - name: Que ninguna serie vuelva para atrás
         if: always()
         run: python scripts/no_retroceder.py
+        timeout-minutes: 2
+        continue-on-error: true
+
+      - name: Decisiones de tasas que el BIS todavía no cargó
+        if: always()
+        run: python scripts/aplicar_decisiones.py
         timeout-minutes: 2
         continue-on-error: true
 

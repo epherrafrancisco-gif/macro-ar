@@ -11,18 +11,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q xlrd==2.0.1 openpyxl==3.1.5
-      - run: python -u scripts/_prueba_ma.py
-        continue-on-error: true
-      - run: |
-          cd scripts; python -u - <<'P'
-          import time
-          from bis import bis_csv
-          for f,k,d in [("WS_CBPOL","D.JP+XM+MA+MK","2026-12-10"),("WS_LONG_CPI","M.NL+JP+MA+AR+IL.771","2026-08"),("WS_XRU","D.MA+UY+RS.MAD+UYU+RSD.A","2026-12-15"),("WS_XRU","D.MA.MAD.A","2026-08-20"),("WS_SPP","Q.AR+US+ES.R.771","2026-Q1"),("WS_EER","M.R.B.AR+US","2026-09"),("WS_TC","Q.AR+US.P.A.M.770.A","2026-Q1")]:
-              t=time.time()
-              try: x=bis_csv(f,k,d); print(f,k,round(time.time()-t,1),"s\n",x[-700:])
-              except Exception as e: print("ERR",f,k,e,round(time.time()-t,1))
-          P
-        continue-on-error: true
-      - run: for p in reinounido japon marruecos paisesbajos colombia; do echo "== $p"; time python -u scripts/$p.py; done
-        continue-on-error: true
-      - run: python -u scripts/paises_extra.py | tail -40; python -u scripts/aplicar_decisiones.py
+      - run: for p in marruecos paisesbajos israel rusia india grecia; do echo "== $p"; python -u scripts/$p.py; done; python -c "
+          import json
+          d=json.load(open('marruecos.json')); print({k:v[-3:] for k,v in d.items() if isinstance(v,list)})
+          d=json.load(open('paisesbajos.json')); print(d['infl'][-3:],d['ipc_ind'][-3:])"
+      - run: time python -u scripts/global.py | tail -30
