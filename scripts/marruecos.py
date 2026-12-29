@@ -3,10 +3,10 @@ El BIS publica la tasa y el dirham de Marruecos con más atraso: se aceptan hast
 from datetime import date, timedelta
 from pathlib import Path
 
-from pais_bis import armar, bis, solo_cambios
+from pais_bis import armar, bis, decisiones, solo_cambios
 
 if __name__ == "__main__":
     hoy = date.today()
     armar(Path(__file__).resolve().parent.parent / "marruecos.json", "MA", "MAD", None, "MAR",
-          extra={"tasa": (lambda: solo_cambios(bis("WS_CBPOL", "D.MA", f"{hoy.year - 8}-01-01")), 3),
+          extra={"tasa": (lambda: solo_cambios(decisiones("MA", bis("WS_CBPOL", "D.MA", f"{hoy.year - 8}-01-01"))), 3),
                  "usd": (lambda: bis("WS_XRU", "D.MA.MAD.A", (hoy - timedelta(days=760)).isoformat()), 3)})

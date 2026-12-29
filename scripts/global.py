@@ -31,6 +31,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import abiertas  # noqa: E402  fuentes abiertas (plan legal 10/2026)
 from pais_bis import decisiones  # noqa: E402
 
+from bis import bis_csv
+
 FX_HIST = {}  # monedas del BCE/BIS (se llena en main)
 SYM_HIST = {}  # tasas del Tesoro de EE.UU. y petróleo/gas de la EIA, por símbolo CNBC (se llena en main)
 
@@ -158,7 +160,7 @@ def imf(prev):
 def bis(paises):
     try:
         desde = f"{date.today().year - 2}-01-01"
-        txt = get(f"https://stats.bis.org/api/v1/data/WS_CBPOL/D./all?startPeriod={desde}&format=csv", timeout=90)
+        txt = bis_csv("WS_CBPOL", "D.", desde)
     except Exception as e:  # noqa: BLE001
         errores.append(f"BIS: {e}")
         return 0

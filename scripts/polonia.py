@@ -23,6 +23,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from bis import bis_csv
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "polonia.json"
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
@@ -72,7 +74,7 @@ def solo_cambios(pts):
 
 
 def bis(flujo, clave, desde):
-    return filas(get(f"https://stats.bis.org/api/v1/data/{flujo}/{clave}/all?startPeriod={desde}&format=csv", "text/csv"))
+    return filas(bis_csv(flujo, clave, desde))
 
 
 def oecd(flujo, clave, desde):

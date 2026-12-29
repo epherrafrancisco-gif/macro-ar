@@ -18,6 +18,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from bis import bis_csv
+
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
 errores = []
 
@@ -80,7 +82,7 @@ def fx_hist(dias=800):
         errores.append(f"BCE monedas: {e}")
     for c, pais in BIS_FX.items():
         try:
-            filas = _csv(get(f"https://stats.bis.org/api/v1/data/WS_XRU/D.{pais}.{c}.A/all?startPeriod={desde}&format=csv", "text/csv"))
+            filas = _csv(bis_csv("WS_XRU", f"D.{pais}.{c}.A", desde))
             pts = sorted([r["TIME_PERIOD"], round(float(r["OBS_VALUE"]), 6)] for r in filas
                          if r.get("OBS_VALUE") not in (None, "", "NaN") and r.get("TIME_PERIOD", "") <= hoy)
             if pts:

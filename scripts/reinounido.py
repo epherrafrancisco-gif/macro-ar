@@ -18,6 +18,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from bis import bis_csv
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "reinounido.json"
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
@@ -67,11 +69,35 @@ def solo_cambios(pts):
 
 
 def bis(flujo, clave, desde):
-    return filas(get(f"https://stats.bis.org/api/v1/data/{flujo}/{clave}/all?startPeriod={desde}&format=csv", "text/csv"))
+    return filas(bis_csv(flujo, clave, desde))
 
 
 def oecd(flujo, clave, desde):
     return filas(get(f"{OECD}{flujo}/{clave}?startPeriod={desde}&format=csvfile", "text/csv"))
+
+
+def ons_desempleo(desde):
+    """Desempleo de 16 años y más, desestacionalizado (ONS, serie MGSX, Open Government Licence): la OCDE lo carga con meses de atraso.
+    Es un promedio de 3 meses y la ONS lo anota en el mes del medio."""
+    txt = get("https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms", "text/csv", tries=2, timeout=40)
+    mes = {m: f"{i:02d}" for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
+    pts = []
+    for r in csv.reader(io.StringIO(txt)):
+        a = r[0].split() if len(r) > 1 else []
+        if len(a) == 2 and a[1] in mes and a[0].isdigit():
+            pts.append([f"{a[0]}-{mes[a[1]]}", float(r[1])])
+    pts = sorted(p for p in pts if p[0] >= desde)
+    if len(pts) < 12:
+        raise ValueError("ONS: sin datos")
+    return pts
+
+
+def desempleo(desde):
+    try:
+        return ons_desempleo(desde)
+    except Exception as e:  # noqa: BLE001
+        errores.append(f"ONS desempleo: {e}")
+        return oecd("OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0", "GBR..._Z.Y._T.Y_GE15..M", desde)
 
 
 def main():
@@ -88,7 +114,7 @@ def main():
         "usdgbp": (lambda: bis("WS_XRU", "D.GB.GBP.A", (hoy - timedelta(days=760)).isoformat()), 1),
         "infl": (lambda: bis("WS_LONG_CPI", "M.GB.771", f"{hoy.year - 6}-01"), 4),
         "ipc_ind": (lambda: bis("WS_LONG_CPI", "M.GB.628", f"{hoy.year - 4}-01"), 4),
-        "desemp": (lambda: oecd("OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0", "GBR..._Z.Y._T.Y_GE15..M", f"{hoy.year - 6}-01"), 4),
+        "desemp": (lambda: desempleo(f"{hoy.year - 6}-01"), 4),
         "pbi_tri": (lambda: oecd("OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1", "Q..GBR.S1..B1GQ......G1.", f"{hoy.year - 5}-Q1"), 8),
         "pbi_anual": (lambda: oecd("OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1", "Q..GBR.S1..B1GQ......GY.", f"{hoy.year - 5}-Q1"), 8),
     }
