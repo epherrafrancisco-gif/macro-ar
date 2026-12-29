@@ -26,6 +26,8 @@ import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from bis import bis_csv
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "usa.json"
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
@@ -126,7 +128,7 @@ def bls(series, desde):
 
 
 def bis_fed():
-    txt = get(f"https://stats.bis.org/api/v1/data/WS_CBPOL/D.US/all?startPeriod={date.today().year - 6}-01-01&format=csv", timeout=90)
+    txt = bis_csv("WS_CBPOL", "D.US", f"{date.today().year - 6}-01-01")
     pts = sorted((r["TIME_PERIOD"], float(r["OBS_VALUE"])) for r in csv.DictReader(io.StringIO(txt))
                  if r.get("OBS_VALUE") not in (None, "", "NaN"))
     if not pts:

@@ -1602,7 +1602,7 @@ body.mporta .hbus{display:none}
         <p class="note" id="gChN"></p>
       </div>
       <div class="card">
-        <div class="head"><h2 id="gRkT">¿Qué rindió más en el año?</h2><span class="note">Contra diciembre del año pasado</span></div>
+        <div class="head"><h2 id="gRkT">¿Qué rindió más en el año?</h2><span class="note">Contra diciembre del año anterior</span></div>
         <div class="chart" id="chGRank"></div>
         <p class="note">Acciones de cada país: índice de la OCDE, en moneda local, promedio del último mes publicado. Granos y metales: Banco Mundial, promedio del mes. Petróleo: EIA. Índice dólar: Pulso Macro con el BCE. Merval: en dólares contado con liqui.</p>
       </div>
@@ -4340,17 +4340,17 @@ body.mporta .hbus{display:none}
     if(!$('expoSt')) return;
     if(!glob){ loadGlobal(); $('expoSt').innerHTML = '<div class="empty">Cargando…</div>'; return; }
     if(!gHist) loadHist();
-    const cs = glob.commodities || [], hoyY = String(new Date().getFullYear()), ys = {};
+    const cs = glob.commodities || [], uS = gHist?.series?.soja, hoyY = uS?.length ? uS[uS.length-1][0].slice(0,4) : hoyAR().slice(0,4), ys = {};  // año del último dato de granos (en enero, el anterior)
     $('expoSt').innerHTML = EXPO.map(([k,n])=>{ const c = cs.find(x=>x.k===k); if(!c) return '';
-      const d = c.prev ? (c.v/c.prev-1)*100 : null, h = gHist?.series?.[k], y = h ? gYtd(h) : null; ys[k] = y;
-      return `<div class="st"><span class="lbl">${n}</span><span class="v">US$ ${nf(c.v, c.v<1000?1:0)}<small> ${esc(c.u.replace('US$/',' por '))}</small></span><span class="d">${d==null?'':`<b class="${d>0?'up':d<0?'dn':''}">${sg(d,2)}%</b> ${c.mensual ? 'en '+MESL[+String(c.t).slice(5,7)-1]+' (prom.)' : enDia(String(c.t).slice(0,10))}`}${y==null?'':` · <b class="${y>0?'up':y<0?'dn':''}">${sg(y,1)}%</b> en el año`}</span></div>`; }).join('') || '<div class="empty">Sin datos todavía.</div>';
+      const d = c.prev ? (c.v/c.prev-1)*100 : null, h = gHist?.series?.[k], y = h ? gYtd(h, hoyY) : null; ys[k] = y;
+      return `<div class="st"><span class="lbl">${n}</span><span class="v">US$ ${nf(c.v, c.v<1000?1:0)}<small> ${esc(c.u.replace('US$/',' por '))}</small></span><span class="d">${d==null?'':`<b class="${d>0?'up':d<0?'dn':''}">${sg(d,2)}%</b> ${c.mensual ? 'en '+MESL[+String(c.t).slice(5,7)-1]+' (prom.)' : enDia(String(c.t).slice(0,10))}`}${y==null?'':` · <b class="${y>0?'up':y<0?'dn':''}">${sg(y,1)}%</b> ${enAnio(hoyY)}`}</span></div>`; }).join('') || '<div class="empty">Sin datos todavía.</div>';
     const ser = [];
     for(const [k,n,c] of EXPO){ const h = gHist?.series?.[k]; if(!h?.length) continue; const b = [...h].reverse().find(p=>p[0] < hoyY+'-01-01'); if(!b) continue;
-      ser.push({n, c, pts: h.filter(p=>p[0] >= hoyY+'-01-01').map(p=>[p[0], p[1]/b[1]*100])}); }
+      ser.push({n, c, pts: h.filter(p=>p[0].slice(0,4) === hoyY).map(p=>[p[0], p[1]/b[1]*100])}); }
     if(ser.length){ legend($('lgExpo'), ser); lineChart($('chExpo'), ser, {h:200, yfmt:v=>nf(v,0), vfmt:v=>sg(v-100,1)+'%', aria:'Precios de lo que exporta Argentina, base 100 a fin del año pasado'}); }
     else $('chExpo').innerHTML = '<div class="empty">'+(gHist ? 'Sin historia todavía.' : 'Cargando…')+'</div>';
     const gr = EXPO.filter(([k])=>k!=='brent' && ys[k]!=null), prom = gr.length ? gr.reduce((a,[k])=>a+ys[k],0)/gr.length : null;
-    $('expoTxt').textContent = prom==null ? '' : `En criollo: en lo que va del año, los granos ${Math.abs(prom)<2 ? 'están casi igual que en enero' : prom>0 ? `valen en promedio ${nf(prom,1)}% más que en enero: a igual cosecha, más dólares` : `valen en promedio ${nf(-prom,1)}% menos que en enero: a igual cosecha, menos dólares`}${ys.brent!=null ? `; el petróleo ${Math.abs(ys.brent)<2 ? 'está casi igual' : ys.brent>0 ? `subió ${nf(ys.brent,1)}%, bueno para lo que exporta Vaca Muerta (y más caro para el que carga nafta)` : `bajó ${nf(-ys.brent,1)}%`}` : ''}.`;
+    $('expoTxt').textContent = prom==null ? '' : `En criollo: ${hoyY===hoyAR().slice(0,4) ? 'en lo que va del año' : 'en '+hoyY}, los granos ${Math.abs(prom)<2 ? 'están casi igual que en enero' : prom>0 ? `valen en promedio ${nf(prom,1)}% más que en enero: a igual cosecha, más dólares` : `valen en promedio ${nf(-prom,1)}% menos que en enero: a igual cosecha, menos dólares`}${ys.brent!=null ? `; el petróleo ${Math.abs(ys.brent)<2 ? 'está casi igual' : ys.brent>0 ? `subió ${nf(ys.brent,1)}%, bueno para lo que exporta Vaca Muerta (y más caro para el que carga nafta)` : `bajó ${nf(-ys.brent,1)}%`}` : ''}.`;
     const t = cs.find(x=>x.k==='soja')?.t; $('expoN').textContent = t ? 'Granos: promedio de '+MESL[+String(t).slice(5,7)-1]+' de '+String(t).slice(0,4) : '';
   }
   function renderMacro(){
@@ -5376,7 +5376,11 @@ body.mporta .hbus{display:none}
     if(O[s.slice(0,-1)]) return true; const d = ultDig(s.slice(0,-1)), tc = tcRef(s.endsWith('C') ? 'ccl' : 'mep');
     const ok = r => tc ? Math.abs(r/tc-1) < 0.06 : r>1200 && r<2500;
     return Object.values(O).some(o=>o!==x && o.c>0 && o.symbol[0]===s[0] && (!d || ultDig(o.symbol)===d) && ok(o.c/x.c)); };
-  const espPesos = O => Object.values(O||{}).filter(x=>x && x.symbol && (x.m ? x.m==='ARS' && !/\./.test(x.symbol) : !enDolares(x, O)));  // m = moneda que informa BYMA
+  // Operaciones en bloque: BYMA las informa como otra especie con B al final (TGSUB, EDNB, TGN4B; en bonos, X) y su "variación" es contra el
+  // último bloque, de hace meses (29/12/2026: "Mejor TGSUB +29,73 %", "Peor EDNB −43,12 %"): no son el precio del mercado, no se muestran.
+  const enBloque = (t, O) => { if(!/B$/.test(t)) return false; const b = t.slice(0,-1); if(O[b] || ['2','4','5','6'].some(d=>O[b+d])) return true;
+    return t.length===5 && Object.keys(O).some(k=>k!==t && !/B$/.test(k) && k.slice(0,3)===t.slice(0,3)); };
+  const espPesos = O => Object.values(O||{}).filter(x=>x && x.symbol && !enBloque(x.symbol, O) && !/\dX$/.test(x.symbol) && (x.m ? x.m==='ARS' && !/\./.test(x.symbol) : !enDolares(x, O)));  // m = moneda que informa BYMA
   // BYMA: acciones y CEDEARs de 10:30 a 18:00 desde el 02/11/2026 (antes 11 a 17). Fuera de eso, Open BYMADATA repite los precios del último cierre.
   const bymaAbierto = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
     const m = (+p.hour%24)*60 + +p.minute; return !['Sat','Sun'].includes(p.weekday) && !ferAR() && m>=630 && m<1080; };
@@ -5437,7 +5441,7 @@ body.mporta .hbus{display:none}
     const rows = SOB.map(([k,f,ley])=>{ const D=mkt.bonds&&mkt.bonds[k+'D'], P=mkt.bonds&&mkt.bonds[k]; const px=D&&D.c, b=bondCalc(px, settle, f); return {k,f,ley,D,P,px,b}; });
     rows.filter(r=>r.k==='AL30'||r.k==='GD30').forEach(r=>{ if(r.b) t.push(tileK('TIR '+r.k, nf(r.b.tir,2)+'%', 'anual US$', r.D?chip(r.D.pct_change/100,{d:2}):'', `US$ ${nf(r.px,2)} · paridad ${nf(r.b.paridad,1)}%`)); });
     $('kpisK').innerHTML = t.join('') || `<div class="k"><span class="lbl">Cargando…</span></div>`;
-    lineChart($('chMer'), [{n:'Merval', c:'--s1', pts:inRange(mer), area:true}], {aria:'Merval en pesos', endLabel:true, labW:70, l:66, yfmt:v=>nf(v/1e6,v%1e6?2:0)+' M', vfmt:v=>nf(v,0)+' pts', lfmt:v=>nf(v/1e6,2)+' M', unitName:'Merval'});
+    lineChart($('chMer'), [{n:'Merval', c:'--s1', pts:inRange(mer), area:true}], {aria:'Merval en pesos', endLabel:true, labW:70, l:66, yfmt:v=>nf(v,0), vfmt:v=>nf(v,0)+' pts', lfmt:v=>nf(v,0), unitName:'Merval'});
     lineChart($('chMerU'), [{n:'Merval US$', c:'--s3', pts:inRange(merU), area:true}], {aria:'Merval en dólares CCL', endLabel:true, labW:52, yfmt:v=>nf(v,0), vfmt:v=>'US$ '+nf(v,0), lfmt:v=>nf(v,0), unitName:'Merval US$'});
     const c = v => v!=null&&isFinite(v)?v:null;
     const sinDatos = msg => `<tr><td colspan="9" style="color:var(--muted)">${msg}</td></tr>`;
@@ -6266,9 +6270,17 @@ body.mporta .hbus{display:none}
   const gFmt = {}, gLocal = z => { const p = (gFmt[z] = gFmt[z] || new Intl.DateTimeFormat('en-US',{timeZone:z,weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false})).formatToParts(new Date()), g = t=>p.find(x=>x.type===t).value;
     return {wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')), m:(+g('hour')%24)*60 + +g('minute'), hhmm:`${String(+g('hour')%24).padStart(2,'0')}:${g('minute')}`}; };
   const gMin = s => { const [a,b] = s.split(':'); return +a*60 + +b; };
+  // Feriados: BYMA (FER_AR), NYSE (calendario oficial 2027) y los tres que cierran casi todas (1/1, Viernes Santo y Navidad; se listan las que abren igual).
+  // El resto de los feriados de cada país no se carga. PENDIENTE cada diciembre: NYSE y Viernes Santo del año siguiente.
+  const FER_NY = new Set('2027-01-18 2027-02-15 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24'.split(' ')), gFf = {};
+  const ABRE_NAV = new Set(['SSE','TSE','SET','Tadawul','TASE','MOEX','BELEX','CSE','MSE','Borsa İstanbul']), ABRE_VS = new Set(['Tadawul','TSE','SSE','KRX','KLSE','SET','Borsa İstanbul','CSE','MOEX','BELEX','BVB','ATHEX','MSE']);
+  function gFer(e, k = 0){ const x = e[0]; if(x==='BYMA') return ferAR(k);
+    const f = (gFf[e[2]] = gFf[e[2]] || new Intl.DateTimeFormat('en-CA',{timeZone:e[2],year:'numeric',month:'2-digit',day:'2-digit'})).format(new Date(Date.now()+k*864e5)), md = f.slice(5);
+    if(md==='01-01') return x!=='Tadawul' && x!=='TASE'; if(md==='12-25') return !ABRE_NAV.has(x); if(f==='2027-03-26') return !ABRE_VS.has(x);
+    return x.startsWith('NYSE') && FER_NY.has(f); }
   // minutos hasta la próxima apertura (mira hasta 7 días adelante)
   function gProx(e){ const t = gLocal(e[2]);
-    for(let k=0;k<8;k++){ const wd = (t.wd+k)%7; if(!e[6].includes(wd) || (e[0]==='BYMA' && ferAR(k))) continue;
+    for(let k=0;k<8;k++){ const wd = (t.wd+k)%7; if(!e[6].includes(wd) || gFer(e, k)) continue;
       for(const [a] of e[5]){ const st = gMin(a)+k*1440; if(st>t.m) return {min:st-t.m, wd, hora:a}; } } return null; }
   const DSEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
   const durTxt = m => m<60 ? `${m} min` : m<1440 ? `${Math.floor(m/60)} h ${m%60} min` : null;
@@ -6308,7 +6320,7 @@ body.mporta .hbus{display:none}
   // Los globos lo piden en cada cuadro: se recalcula cada 5 s (24/12/2026: era de lo que más trababa)
   var gExM;   // var: renderTape3 la usa antes de llegar acá
   function gEx(e){ gExM = gExM || new Map(); const n = performance.now(), g = gExM.get(e); if(g && n-g[0] < 5000) return g[1]; const v = gExCalc(e); gExM.set(e, [n, v]); return v; }
-  function gExCalc(e){ const t = gLocal(e[2]), dayOk = e[6].includes(t.wd) && !(e[0]==='BYMA' && ferAR()), tr = dayOk ? e[5].find(([a,b])=>t.m>=gMin(a) && t.m<gMin(b)) : null; let txt;
+  function gExCalc(e){ const t = gLocal(e[2]), dayOk = e[6].includes(t.wd) && !gFer(e), tr = dayOk ? e[5].find(([a,b])=>t.m>=gMin(a) && t.m<gMin(b)) : null; let txt;
     if(tr){ const r = gMin(tr[1])-t.m; txt = `cierra en ${durTxt(r)}`; }
     else { const nx = dayOk ? e[5].find(([a])=>gMin(a)>t.m) : null; txt = nx ? `abre a las ${nx[0]}` : 'abre el próximo día hábil'; }
     return {open:!!tr, hora:t.hhmm, txt}; }
@@ -6409,7 +6421,7 @@ body.mporta .hbus{display:none}
     const co = (glob?.mercados || []).filter(m=>m.g==='commodity');
     const coms = (glob?.commodities && glob.commodities.length) ? glob.commodities : co.map(m=>({...m}));
     $('gCom').innerHTML = coms.map(m=>{ const ch = m.prev ? m.v/m.prev-1 : null, y = gHist ? gYtd(gSerie(m.k)) : null;
-      return `<div role="button" tabindex="0" data-com="${m.k}" style="cursor:pointer"><span>${esc(m.n)}<small>${esc(m.u)}</small></span><span>${nf(m.v, m.v<100?2:0)}<small class="${ch==null?'':ch>0?'gup':ch<0?'gdn':''}">${ch==null?'':(ch>0?'▲ ':ch<0?'▼ ':'')+pc(ch,2)+(m.mensual ? ' en '+MESL[+String(m.t).slice(5,7)-1]+' (prom.)' : ' · '+enDia(String(m.t).slice(0,10)))}</small></span><span class="${y==null?'geq':y>0?'gup':'gdn'}">${y==null?'—':sg(y,1)+'%'}<small>en el año</small></span></div>`; }).join('') || '<p class="note">Sin datos todavía.</p>';
+      return `<div role="button" tabindex="0" data-com="${m.k}" style="cursor:pointer"><span>${esc(m.n)}<small>${esc(m.u)}</small></span><span>${nf(m.v, m.v<100?2:0)}<small class="${ch==null?'':ch>0?'gup':ch<0?'gdn':''}">${ch==null?'':(ch>0?'▲ ':ch<0?'▼ ':'')+pc(ch,2)+(m.mensual ? ' en '+MESL[+String(m.t).slice(5,7)-1]+' (prom.)' : ' · '+enDia(String(m.t).slice(0,10)))}</small></span><span class="${y==null?'geq':y>0?'gup':'gdn'}">${y==null?'—':sg(y,1)+'%'}<small>${enAnio(m.t || hoyAR())}</small></span></div>`; }).join('') || '<p class="note">Sin datos todavía.</p>';
     $('gCom').querySelectorAll('[data-com]').forEach(d=>{ const go = ()=>{ setSub('M','mercados'); setTimeout(()=>$('chGlob').scrollIntoView({behavior:'smooth', block:'center'}), 60); };
       d.addEventListener('click', go); d.addEventListener('keydown', e=>{ if(e.key==='Enter') go(); }); });
     if(glob) $('gFuente').textContent = `Fuentes: FMI (World Economic Outlook) o Banco Mundial, BIS (tasas de política monetaria), BCE y BIS (monedas), Tesoro de EE.UU., bancos centrales y OCDE (bonos), EIA y Banco Mundial (materias primas), OCDE (bolsas, mensual) y TradingView (cotizaciones del día, con demora). Actualizado: ${new Date(glob.actualizado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})} h.`;
@@ -6627,7 +6639,7 @@ body.mporta .hbus{display:none}
   const KMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const kpiTv = (lbl, x, cls='k') => {
     if(cls !== 'k') return x?.tv ? `<div class="${cls} ktv" data-tvq="${esc(x.tv)}"><span class="lbl">${esc(lbl)}</span></div>` : '';
-    if(x && x.vm != null && x.m) return `<div class="k"><span class="lbl">${esc(x.idx || lbl)} en el mes</span><span class="v ${x.vm>=0?'up':'dn'}">${sg(x.vm,1)}%</span><span class="d">${KMES[+x.m.slice(5,7)-1]} ${x.m.slice(0,4)}${x.va!=null ? ` · ${sg(x.va,1)}% en el año` : ''} · OCDE</span></div>`;
+    if(x && x.vm != null && x.m) return `<div class="k"><span class="lbl">${esc(x.idx || lbl)} en el mes</span><span class="v ${x.vm>=0?'up':'dn'}">${sg(x.vm,1)}%</span><span class="d">${KMES[+x.m.slice(5,7)-1]} ${x.m.slice(0,4)}${x.va!=null ? ` · ${sg(x.va,1)}% ${enAnio(x.m)}` : ''} · OCDE</span></div>`;
     return `<div class="k" data-kpix><span class="lbl">PBI por habitante</span><span class="v">—</span><span class="d">Banco Mundial</span></div>`;
   };
   function kpixFill(){ try{ kpixFill1(); }catch(e){ setTimeout(kpixFill, 300); } }
@@ -6656,7 +6668,9 @@ body.mporta .hbus{display:none}
   const GTV = [['S&P 500','FOREXCOM:SPXUSD'],['Nasdaq 100','FOREXCOM:NSXUSD'],['Dow Jones','FOREXCOM:DJI'],['Bovespa','BMFBOVESPA:IBOV'],['DAX','XETR:DAX'],['FTSE 100','FOREXCOM:UKXGBP'],['Nikkei 225','FOREXCOM:JPXJPY'],['Shanghái','SSE:000001'],['Oro','TVC:GOLD'],['Petróleo Brent','TVC:UKOIL'],['Soja','CAPITALCOM:SOYBEAN'],['Cobre','CAPITALCOM:COPPER'],['Bitcoin','BINANCE:BTCUSDT']];
   const gSerie = (k, conv=1) => k==='merv' ? series('merval') : (gHist?.series?.[k] || []).map(p=>[p[0], p[1]*(gHist.conv ? 1 : conv)]);  // Merval: desde el 19/10/2026 lo publica MSCI; sale de data.json
   const gCut = (pts, d) => { if(!d || !pts.length) return pts; const t = T(pts[pts.length-1][0]) - d*864e5; return pts.filter(p=>T(p[0])>=t); };
-  function gYtd(pts){ if(pts.length<2) return null; const yr = pts[pts.length-1][0].slice(0,4), base = [...pts].reverse().find(p=>p[0] < yr+'-01-01'); return base ? (pts[pts.length-1][1]/base[1]-1)*100 : null; }
+  // "en el año" solo si el dato es de este año; en enero lo mensual todavía es del año pasado y se dice cuál
+  const enAnio = f => String(f).slice(0,4) === hoyAR().slice(0,4) ? 'en el año' : 'en '+String(f).slice(0,4);
+  function gYtd(pts, hasta){ if(pts && hasta) pts = pts.filter(p=>p[0].slice(0,4) <= hasta); if(!pts || pts.length<2) return null; const yr = pts[pts.length-1][0].slice(0,4), base = [...pts].reverse().find(p=>p[0] < yr+'-01-01'); return base ? (pts[pts.length-1][1]/base[1]-1)*100 : null; }
   // ---- Mundo: agenda de bancos centrales, bonos, "¿dónde está Argentina?", cripto y noticias ----
   // Fechas de anuncio publicadas por cada banco (cargar las del año siguiente cuando salgan; Banxico publica 2027 en diciembre)
   const BCAL = [
@@ -6665,14 +6679,14 @@ body.mporta .hbus{display:none}
     ['GBR','Banco de Inglaterra',['2026-11-05','2026-12-17','2027-02-04','2027-03-18','2027-04-29','2027-06-17','2027-07-29','2027-09-16','2027-11-04','2027-12-16']],
     ['JPN','Banco de Japón',['2026-10-30','2026-12-18','2027-01-22','2027-03-18','2027-04-28','2027-06-11','2027-07-22','2027-09-22','2027-10-29','2027-12-17']],
     ['BRA','Banco Central de Brasil (Copom)',['2026-11-04','2026-12-09','2027-01-27','2027-03-17','2027-04-28','2027-06-16','2027-08-04','2027-09-22','2027-10-27','2027-12-08']],
-    ['MEX','Banxico (México)',['2026-11-05','2026-12-17']],
+    ['MEX','Banxico (México)',['2026-11-05','2026-12-17','2027-02-11','2027-03-18','2027-05-06','2027-06-24','2027-08-12','2027-09-23','2027-11-04','2027-12-16']],
     ['CAN','Banco de Canadá',['2026-10-28','2026-12-09','2027-01-27','2027-03-03','2027-04-28','2027-06-02','2027-07-21','2027-09-08','2027-10-27','2027-12-08']],
-    ['COL','Banco de la República (Colombia)',['2026-10-30','2026-12-18']],
+    ['COL','Banco de la República (Colombia)',['2026-10-30','2026-12-18','2027-01-29','2027-03-31','2027-04-30','2027-06-30','2027-07-30','2027-09-30','2027-10-29','2027-12-17']],
     ['TUR','Banco Central de Turquía',['2026-10-22','2026-12-10','2027-01-21','2027-03-18','2027-04-22','2027-06-10']],
     ['POL','Banco Nacional de Polonia',['2026-01-14','2026-02-04','2026-03-04','2026-04-09','2026-05-06','2026-06-10','2026-07-08','2026-09-02','2026-10-07','2026-11-04','2026-12-02','2027-01-13','2027-02-03','2027-03-03','2027-04-07','2027-05-06','2027-06-02','2027-07-07','2027-09-08','2027-10-06','2027-11-04','2027-12-08']],
     ['KOR','Banco de Corea',['2026-11-26','2027-01-14','2027-02-25','2027-04-09','2027-05-27','2027-07-15']],
     ['NOR','Banco de Noruega',['2026-11-05','2026-12-17','2027-01-21','2027-03-18','2027-05-05','2027-06-17','2027-08-19','2027-09-23','2027-11-04','2027-12-16']],
-    ['SWE','Riksbank',['2026-11-04','2026-12-16','2027-02-03','2027-03-24']],
+    ['SWE','Riksbank',['2026-11-04','2026-12-16','2027-02-03','2027-03-24','2027-05-05','2027-06-22','2027-08-19','2027-09-23','2027-10-28','2027-12-16']],
     ['THA','Banco de Tailandia',['2026-10-28','2026-12-23','2027-03-03','2027-04-28','2027-06-23','2027-08-25','2027-10-27','2027-12-22']],
     ['MYS','Banco Negara Malaysia',['2026-11-05','2027-01-21','2027-03-04','2027-05-06','2027-07-08','2027-09-09','2027-11-04']],
     ['ISL','Banco Central de Islandia',['2026-11-18']],
@@ -6680,14 +6694,14 @@ body.mporta .hbus{display:none}
     ['CZE','Banco Nacional Checo',['2026-11-05','2026-12-17','2027-02-04','2027-03-25','2027-05-06','2027-06-23','2027-08-05','2027-09-23','2027-11-04','2027-12-16']],
     ['ROU','Banco Nacional de Rumania',['2026-11-12','2027-01-19']],
     ['ISR','Banco de Israel',['2026-11-23','2027-01-04','2027-02-22','2027-04-05','2027-05-24','2027-07-05','2027-08-18','2027-09-27','2027-11-22']],
-    ['SRB','Banco Nacional de Serbia',['2026-11-12','2026-12-10']],
+    ['SRB','Banco Nacional de Serbia',['2026-11-12','2026-12-10','2027-01-12']],
     ['CHN','Banco Popular de China',['2026-11-20','2026-12-21','2027-01-20','2027-02-22','2027-03-22','2027-04-20','2027-05-20','2027-06-21','2027-07-20','2027-08-20','2027-09-20','2027-10-20','2027-11-22','2027-12-20']],
     ['RUS','Banco Central de Rusia',['2026-10-23','2026-12-18','2027-02-12','2027-03-19','2027-04-30','2027-06-11','2027-07-30','2027-09-10','2027-10-22','2027-12-17']],
     ['MKD','Banco Nacional de Macedonia del Norte',['2026-11-03','2026-12-22']],
     ['SGP','MAS',['2027-01-29']],
-    ['MAR','Banco Al-Maghrib',['2026-12-15']],
+    ['MAR','Banco Al-Maghrib',['2026-12-15','2027-03-23','2027-06-22','2027-09-21','2027-12-21']],
     ['NZL','Banco de la Reserva de Nueva Zelanda',['2026-10-28','2026-12-09','2027-02-10','2027-03-17','2027-05-05','2027-06-16','2027-08-04','2027-09-15','2027-10-27','2027-12-08']],
-    ['IDN','Banco de Indonesia',['2026-11-18','2026-12-16']],
+    ['IDN','Banco de Indonesia',['2026-11-18','2026-12-16','2027-01-20','2027-02-17','2027-03-24','2027-04-21','2027-05-26','2027-06-23','2027-07-21','2027-08-19','2027-09-22','2027-10-20','2027-11-17','2027-12-15']],
     ['ZAF','Banco de la Reserva de Sudáfrica',['2026-11-19','2027-01-28','2027-03-18','2027-05-27','2027-07-22','2027-09-29','2027-11-25']],
     ['AUS','Banco de la Reserva de Australia',['2026-11-03','2026-12-08','2027-02-09','2027-03-23','2027-05-04','2027-06-22','2027-08-10','2027-09-28','2027-11-02','2027-12-14']],
     ['CHE','Banco Nacional Suizo',['2026-12-10','2027-03-18','2027-06-24','2027-09-23','2027-12-16']],
@@ -6725,14 +6739,15 @@ body.mporta .hbus{display:none}
     const ytdUsd = (iso, fx, inv) => { if(!gHist) return null; const a = gHist.series?.['sh_'+iso], b = gHist.series?.[fx]; if(!a || a.length<2) return null; const y = gYtd(a); if(y==null) return null; if(!fx) return y;
       if(!b) return null; const mes = a[a.length-1][0].slice(0,7), fin = [...b].reverse().find(p=>p[0].slice(0,7)<=mes), ini = [...b].reverse().find(p=>p[0] < mes.slice(0,4)+'-01-01'); if(!fin || !ini) return null;
       const f = inv ? ini[1]/fin[1] : fin[1]/ini[1]; return ((1+y/100)/f-1)*100; };
-    const mervUsd = (()=>{ const yr = hoy.slice(0,4), base = [...days].reverse().find(d=>d.fecha < yr+'-01-01' && d.merval && get(d,'ccl')), last = [...days].reverse().find(d=>d.merval && get(d,'ccl')); return base && last ? (last.merval/get(last,'ccl'))/(base.merval/get(base,'ccl'))*100-100 : null; })();
+    const uA = gHist?.series?.sh_USA, yrB = uA?.length ? uA[uA.length-1][0].slice(0,4) : hoy.slice(0,4);
+    const mervUsd = (()=>{ const yr = yrB, base = [...days].reverse().find(d=>d.fecha < yr+'-01-01' && d.merval && get(d,'ccl')), last = [...days].reverse().find(d=>d.fecha.slice(0,4) <= yr && d.merval && get(d,'ccl')); return base && last ? (last.merval/get(last,'ccl'))/(base.merval/get(base,'ccl'))*100-100 : null; })();
     const monY = (k, inv) => { const y = gHist ? gYtd(gSerie(k)) : null; return y==null ? null : inv ? y : (100/(100+y)-1)*100; };
     const DPA = {
       infl:['Inflación anual', 'Más alta arriba', ()=>DPA_P.map(i=>[i, val(i,'infl')]), v=>nf(v,1)+'%'],
       crec:['Crecimiento del PBI', 'Más alto arriba', ()=>DPA_P.map(i=>[i, val(i,'crec')]), v=>sg(v,1)+'%'],
       desemp:['Desempleo', 'Más alto arriba', ()=>DPA_P.map(i=>[i, val(i,'desemp')]), v=>nf(v,1)+'%'],
       tasa:['Tasa del banco central', 'Más alta arriba', ()=>DPA_P.map(i=>[i, val(i,'tasa')]), v=>nf(v,2)+'%'],
-      bolsa:['Bolsa en dólares en el año', 'La que más rindió arriba', ()=>[['ARG',mervUsd],['USA',ytdUsd('USA')],['BRA',ytdUsd('BRA','fx_brl')],['DEU',ytdUsd('DEU','fx_eur',true)],['CHN',ytdUsd('CHN','fx_cny')],['GBR',ytdUsd('GBR','fx_gbp',true)],['JPN',ytdUsd('JPN','fx_jpy')],['MEX',ytdUsd('MEX','fx_mxn')],['CHL',ytdUsd('CHL','fx_clp')]], v=>sg(v,1)+'%'],
+      bolsa:['Bolsa en dólares '+enAnio(yrB), 'La que más rindió arriba', ()=>[['ARG',mervUsd],['USA',ytdUsd('USA')],['BRA',ytdUsd('BRA','fx_brl')],['DEU',ytdUsd('DEU','fx_eur',true)],['CHN',ytdUsd('CHN','fx_cny')],['GBR',ytdUsd('GBR','fx_gbp',true)],['JPN',ytdUsd('JPN','fx_jpy')],['MEX',ytdUsd('MEX','fx_mxn')],['CHL',ytdUsd('CHL','fx_clp')]], v=>sg(v,1)+'%'],
       moneda:['Moneda contra el dólar en el año', 'La que más se fortaleció arriba', ()=>[['ARG',monY('fx_ars')],['BRA',monY('fx_brl')],['CHL',monY('fx_clp')],['MEX',monY('fx_mxn')],['COL',monY('fx_cop')],['PER',monY('fx_pen')],['URY',monY('fx_uyu')],['CHN',monY('fx_cny')],['DEU',monY('fx_eur',true)],['POL',monY('fx_pln')],['IND',monY('fx_inr')],['CHE',monY('fx_chf')],['AUS',monY('fx_aud',true)],['KOR',monY('fx_krw')],['ZAF',monY('fx_zar')],['NZL',monY('fx_nzd',true)],['IDN',monY('fx_idr')],['NOR',monY('fx_nok')],['SWE',monY('fx_sek')],['THA',monY('fx_thb')],['MYS',monY('fx_myr')],['PHL',monY('fx_php')],['ISL',monY('fx_isk')],['HUN',monY('fx_huf')],['HKG',monY('fx_hkd')],['CZE',monY('fx_czk')],['DNK',monY('fx_dkk')],['ROU',monY('fx_ron')],['ISR',monY('fx_ils')],['SRB',monY('fx_rsd')],['RUS',monY('fx_rub')],['ESP',monY('fx_eur')],['MKD',monY('fx_mkd')],['SGP',monY('fx_sgd')],['MAR',monY('fx_mad')]], v=>sg(v,1)+'%']};
     $('dpaSel').innerHTML = Object.entries(DPA).map(([k,[n]])=>`<button type="button" data-k="${k}" aria-pressed="${k===dpaSel}">${n}</button>`).join('');
     $('dpaSel').querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{ dpaSel = b.dataset.k; gc('donde-argentina-'+dpaSel, true); gMundoExtra(); }));
@@ -6775,10 +6790,10 @@ body.mporta .hbus{display:none}
     if(!gHist){ loadHist(); $('chGRank').innerHTML = '<div class="empty">Cargando…</div>'; $('chVix').innerHTML = ''; }
     else {
       // ranking del año con fuentes abiertas: bolsas (OCDE) y granos y metales (Banco Mundial), promedio del último mes contra diciembre
-      const yr = String(new Date().getFullYear());
-      const mervUsd = (()=>{ const base = [...days].reverse().find(d=>d.fecha < yr+'-01-01' && d.merval && get(d,'ccl')), last = [...days].reverse().find(d=>d.merval && get(d,'ccl')); return base && last ? (last.merval/get(last,'ccl'))/(base.merval/get(base,'ccl'))*100-100 : null; })();
+      const uA = gSerie('sh_USA'), yr = uA.length ? uA[uA.length-1][0].slice(0,4) : hoyAR().slice(0,4);  // año del último dato mensual (en enero, el anterior)
+      const mervUsd = (()=>{ const base = [...days].reverse().find(d=>d.fecha < yr+'-01-01' && d.merval && get(d,'ccl')), last = [...days].reverse().find(d=>d.fecha.slice(0,4) <= yr && d.merval && get(d,'ccl')); return base && last ? (last.merval/get(last,'ccl'))/(base.merval/get(base,'ccl'))*100-100 : null; })();
       const R = [['Acciones de EE.UU.','sh_USA'],['Acciones de Brasil','sh_BRA'],['Acciones de Alemania','sh_DEU'],['Acciones del Reino Unido','sh_GBR'],['Acciones de Japón','sh_JPN'],['Acciones de China','sh_CHN'],['Oro','oro'],['Petróleo Brent','brent'],['Soja','soja'],['Maíz','maiz'],['Trigo','trigo'],['Cobre','cobre'],['Plata','plata'],['Índice dólar','dxy']]
-        .map(([n,k])=>({n, v:gYtd(gSerie(k))})).concat(mervUsd!=null ? [{n:'Merval (US$ CCL)', v:mervUsd, ref:true}] : [])
+        .map(([n,k])=>({n, v:gYtd(gSerie(k), yr)})).concat(mervUsd!=null ? [{n:'Merval (US$ CCL)', v:mervUsd, ref:true}] : [])
         .filter(r=>r.v!=null && isFinite(r.v)).sort((a,b)=>b.v-a.v).map(r=>({...r, c: r.v>=0 ? '--pos' : '--neg'}));
       $('gRkT').textContent = `¿Qué rindió más en ${yr}?`;
       hBars($('chGRank'), R, {aria:'Rendimiento en el año'});
@@ -7068,7 +7083,7 @@ body.mporta .hbus{display:none}
       if(de.length){ lineChart($('chClDes'), [{n:'Desempleo', c:'--s4', pts:de}], {xfmt:xf, yfmt:v=>nf(v,0)+'%', vfmt:v=>nf(v,1)+'%', aria:'Desempleo en Chile'}); $('clDesN').textContent = mesTxt(L(de)[0].slice(0,7)); }
       const cb = gHist?.series?.cobre || [];
       if(cb.length){ lineChart($('chClCob'), [{n:'Cobre', c:'--s2', pts:cb, area:true}], {h:180, yfmt:v=>nf(v/1000,1)+' mil', vfmt:v=>'US$ '+nf(v,0), aria:'Precio del cobre'});
-        const y = gYtd(cb); $('clCobN').textContent = `US$ ${nf(L(cb)[1],0)} la tonelada${y!=null ? ` · ${sg(y,1)}% en el año` : ''}`; }
+        const y = gYtd(cb); $('clCobN').textContent = `US$ ${nf(L(cb)[1],0)} la tonelada${y!=null ? ` · ${sg(y,1)}% ${enAnio(L(cb)[0])}` : ''}`; }
       else $('chClCob').innerHTML = '<div class="empty">'+(gHist ? 'Sin historia todavía.' : 'Cargando…')+'</div>';
     }
     if(sub==='tasas'){
@@ -7316,7 +7331,7 @@ body.mporta .hbus{display:none}
       tvGrafico('chCaTsx', 'TSX:TSX', 'S&P/TSX', 300); $('caTsxN').textContent = 'En dólares canadienses · con demora';
       const wt = gHist?.series?.wti || [];
       if(wt.length){ lineChart($('chCaWti'), [{n:'Petróleo WTI', c:'--s2', pts:wt, area:true}], {h:180, yfmt:v=>nf(v,0), vfmt:v=>'US$ '+nf(v,2), aria:'Precio del petróleo WTI'});
-        const y = gYtd(wt); $('caWtiN').textContent = `US$ ${nf(L(wt)[1],2)} el barril${y!=null ? ` · ${sg(y,1)}% en el año` : ''}`; }
+        const y = gYtd(wt); $('caWtiN').textContent = `US$ ${nf(L(wt)[1],2)} el barril${y!=null ? ` · ${sg(y,1)}% ${enAnio(L(wt)[0])}` : ''}`; }
       else $('chCaWti').innerHTML = '<div class="empty">'+(gHist ? 'Sin historia todavía.' : 'Cargando…')+'</div>';
       gHeat('caAccH', 'caAccSt', glob?.acciones?.can, caAccSel, s=>{ caAccSel = caAccSel===s ? null : s; renderCanada(); });
       gDetalle('caAccDet', caAccSel && (glob?.acciones?.can||[]).find(x=>x.s===caAccSel));
@@ -7910,7 +7925,7 @@ body.mporta .hbus{display:none}
     if(sub==='economia'){
       $('saDatSt').innerHTML = pbDat('SAU');
       const bh = gHist?.series?.brent || [];
-      if(bh.length){ lineChart($('chSaBr'), [{n:'Brent', c:'--s4', pts:bh, area:true}], {h:200, yfmt:v=>nf(v,0), vfmt:v=>'US$ '+nf(v,2), aria:'Precio del petróleo Brent'}); const y = gYtd(bh); $('saBrN').textContent = `US$ ${nf(pbL(bh)[1],2)}${y!=null ? ` · ${sg(y,1)}% en el año` : ''}`; }
+      if(bh.length){ lineChart($('chSaBr'), [{n:'Brent', c:'--s4', pts:bh, area:true}], {h:200, yfmt:v=>nf(v,0), vfmt:v=>'US$ '+nf(v,2), aria:'Precio del petróleo Brent'}); const y = gYtd(bh); $('saBrN').textContent = `US$ ${nf(pbL(bh)[1],2)}${y!=null ? ` · ${sg(y,1)}% ${enAnio(pbL(bh)[0])}` : ''}`; }
       else $('chSaBr').innerHTML = '<div class="empty">'+(gHist ? 'Sin historia todavía.' : 'Cargando…')+'</div>';
       pbInfl(C, 'Sa', 'Arabia Saudita', pbMm(C)); pbPbi(C, 'Sa', 'Arabia Saudita', 'GASTAT'); pbDes(C, 'Sa', 'Arabia Saudita', 'GASTAT');
     }
@@ -8136,7 +8151,7 @@ body.mporta .hbus{display:none}
     const tasa = pbL(C.tasa), inf = pbL(C.infl), des = pbL(C.desemp), da = pbL(C.desemp_anual);
     const bh = gHist?.series?.jkse || [], bx = glob?.bolsas?.IDX || (bh.length>1 ? {v:bh[bh.length-1][1], prev:bh[bh.length-2][1]} : null), etf = glob?.indonesia?.eido;
     const bc = BCAL.find(b=>b[0]==='IDN'), prox = bc ? bc[2].find(f=>f>=hoy) : null, dpx = prox ? Math.round((T(prox)-T(hoy))/864e5) : null;
-    $('ioKpis').innerHTML = pbSt('Rupias por dólar', fl ? 'Rp '+nf(fl[1],4) : '—', fl ? `${fp ? sg((fl[1]/fp[1]-1)*100,2)+'% · ' : ''}${fds(fl[0])}` : '', fp && fl[1]>fp[1] ? 'dn' : 'up')
+    $('ioKpis').innerHTML = pbSt('Rupias por dólar', fl ? 'Rp '+nf(fl[1],0) : '—', fl ? `${fp ? sg((fl[1]/fp[1]-1)*100,2)+'% · ' : ''}${fds(fl[0])}` : '', fp && fl[1]>fp[1] ? 'dn' : 'up')
       + pbSt('Mil rupias en pesos', ra ? '$ '+nf(ra[1],2) : '—', ra ? `${rap ? sg((ra[1]/rap[1]-1)*100,1)+'% en un mes · ' : ''}${fds(ra[0])}` : 'oficial')
       + pbSt('Tasa del Banco de Indonesia', tasa ? nf(tasa[1],2)+'%' : '—', prox ? `reunión ${dpx===0?'HOY':dpx===1?'mañana':'en '+dpx+' días'}` : 'tasa de referencia')
       + pbSt('Inflación', inf ? nf(inf[1],1)+'%' : '—', inf ? 'en 12 meses, '+mesTxt(inf[0]) : '', inf && inf[1]>0 ? 'dn' : '')
@@ -8162,7 +8177,7 @@ body.mporta .hbus{display:none}
       else $('chIoBon').innerHTML = '<div class="empty">'+(gHist ? (b10 ? 'La fuente gratuita no trae la historia de este bono: arriba, el último dato.' : 'La fuente gratuita no trae este bono por ahora.') : 'Cargando…')+'</div>';
     }
     if(sub==='mercados'){
-      if(fx.length) lineChart($('chIoUsd'), [{n:'Rupias por dólar', c:'--s3', pts:fx.slice(-500)}], {h:200, yfmt:v=>nf(v,1), vfmt:v=>'Rp '+nf(v,4), aria:'Rupias por dólar'});
+      if(fx.length) lineChart($('chIoUsd'), [{n:'Rupias por dólar', c:'--s3', pts:fx.slice(-500)}], {h:200, yfmt:v=>nf(v,0), vfmt:v=>'Rp '+nf(v,0), aria:'Rupias por dólar'});
       if(ars.length) lineChart($('chIoArs'), [{n:'Mil rupias en pesos', c:'--s4', pts:ars.slice(-500)}], {h:200, yfmt:v=>nf(v,0), vfmt:v=>'$ '+nf(v,2), aria:'Mil rupias en pesos'});
       tvBolsa('chIoIdx', 'ioIdxN', 'ioIdxT', 'IDX:COMPOSITE', 'Jakarta Composite', 'Índice compuesto de Yakarta: todas las acciones de la bolsa de Indonesia, en rupias. Al cierre de cada día.');
       const lst = [['EIDO · iShares MSCI Indonesia', etf],['TLK · Telkom Indonesia', glob?.indonesia?.tlk]].filter(x=>x[1]);
@@ -9769,7 +9784,8 @@ ${/^Unknown Payload$/.test(nx.mision||'') ? `<div class="espd">${nx.pais==='CN' 
 ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noopener">Ver la transmisión ↗</a>` : ''}</div>
         <div class="espder"><canvas class="esporb" id="espOrb" aria-hidden="true"></canvas><div class="espcd" data-espg="${esc(nx.t)}"></div></div></div>` : '<div class="empty">Sin lanzamientos cargados.</div>';
     // casilleros
-    const A = esp.anios||{}, yr = String(new Date().getFullYear()), ay = A[yr], aa = A[String(+yr-1)], O = esp.orbita||{}, sp = (O.por_dueno||{}).SPXS||0;
+    const A = esp.anios||{}, y0 = hoyAR().slice(0,4), yr = A[y0] ? y0 : String(+y0-1),  // los primeros días de enero, el año que terminó
+       ay = A[yr], aa = A[String(+yr-1)], O = esp.orbita||{}, sp = (O.por_dueno||{}).SPXS||0;
     const N = (esp.nasa||[]).filter(r=>r.obligado), nU = N[N.length-1];
     const t = [];
     if(ay) t.push(tileK(`Lanzamientos en ${yr}`, nf(ay.n,0), 'al espacio', aa ? `<span class="chip eq">${nf(aa.n,0)} en todo ${+yr-1}</span>` : '', `${nf(ay.ok/ay.n*100,0)}% exitosos · GCAT`));
@@ -9786,11 +9802,11 @@ ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noope
     lineChart($('chEspA'), SER, {aria:'Lanzamientos orbitales por año', l:40, yfmt:v=>nf(v,0), vfmt:v=>nf(v,0), xfmt:k=>k.slice(0,4), tfmt:k=>k.slice(0,4)});
     legend($('lgEspA'), SER.map(s=>({n:s.n, c:s.c})));
     if(as.length){ const mx = as.reduce((a,b)=>A[b].n>A[a].n?b:a, as[0]), u = as[as.length-1];
-      $('espAN').textContent = `Lanzamientos que llegaron o intentaron llegar a órbita, desde el Sputnik (1957). En los 60 y 70 dominaba la URSS; hoy EE.UU. lanza más que nunca por SpaceX. ${u} va hasta hoy.`; }
+      $('espAN').textContent = `Lanzamientos que llegaron o intentaron llegar a órbita, desde el Sputnik (1957). En los 60 y 70 dominaba la URSS; hoy EE.UU. lanza más que nunca por SpaceX. ${u===y0 ? u+' va hasta hoy.' : ''}`; }
     // quién lanza más (año en curso)
     const og = {}; for(const [k,v] of Object.entries(ay?.org||{})){ const n = espOrg(k); og[n] = (og[n]||0)+v; }
     hBars($('chEspO'), Object.entries(og).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],i)=>({n:k, v, c:i?'--s1':'--s4'})), {aria:'Lanzamientos por empresa', vfmt:v=>nf(v,0)});
-    $('espOS').textContent = yr+' hasta hoy';
+    $('espOS').textContent = yr===y0 ? yr+' hasta hoy' : 'Todo '+yr;
     // satélites por dueño y por país
     const du = {}; for(const [k,v] of Object.entries(O.por_dueno||{})){ const n = ESP_DUE[k.split('/')[0]] || O.nombres?.[k] || k; du[n] = (du[n]||0)+v; }
     hBars($('chEspS'), Object.entries(du).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v],i)=>({n:k, v, c:i?'--s1':'--s4'})), {aria:'Satélites por dueño', vfmt:v=>$('chEspS').clientWidth<600 ? nf(v,0) : nf(v,0)+' · '+nf(v/O.satelites*100,1)+'%'});
@@ -10077,7 +10093,7 @@ ${nx.video ? `<a class="espv" href="${esc(nx.video)}" target="_blank" rel="noope
     if(sh && sh.length>1){ const y = gYtd(sh), mes = sh[sh.length-1][0].slice(0,7), yr = mes.slice(0,4);
       if(y!=null){ let u = y; if(iso!=='USA' && fx && gHist.series?.[fx[0]]){ const F = gHist.series[fx[0]], fin = [...F].reverse().find(p=>p[0].slice(0,7)<=mes), ini = [...F].reverse().find(p=>p[0] < yr+'-01-01');
           if(fin && ini){ const fy = (fin[1]/ini[1]-1)*100, f = fx[1] ? 1/(1+fy/100) : 1+fy/100; u = ((1+y/100)/f-1)*100; } else u = null; }
-        if(u!=null) o.bolsa = [u, 'acciones (OCDE) en dólares, hasta '+MESL[+mes.slice(5,7)-1]]; } }
+        if(u!=null) o.bolsa = [u, 'acciones (OCDE) en dólares, hasta '+MESL[+mes.slice(5,7)-1]+(yr===hoyAR().slice(0,4) ? '' : ' de '+yr)]; } }
     return o;
   }
   const CMP_R = [['infl','Inflación (12 meses)',-1,v=>nf(v,1)+'%'],['tasa','Tasa de interés',0,v=>nf(v,2)+'%'],['real','Tasa real',0,v=>sg(v,1)+' pp'],

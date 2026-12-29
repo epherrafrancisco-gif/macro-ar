@@ -71,6 +71,10 @@ try {
   const hs = (Date.now() - Date.parse(g.actualizado)) / 36e5;
   if (hs > 60) errores.push(`Mundo y países: sin actualizar desde hace ${Math.round(hs)} horas (robot Global).`);
   else if (hs > 20) avisos.push(`Mundo y países: sin actualizar desde hace ${Math.round(hs)} horas.`);
+  // tasas de bancos centrales: el robot puede correr bien y la fuente (BIS) estar caída (23 al 29/12/2026: nadie se enteró)
+  const viejas = ['USA', 'DEU', 'JPN', 'GBR', 'BRA', 'CHN'].filter(k => !g.paises?.[k]?.tasa_al || dias(g.paises[k].tasa_al, hoyAR) > 21);
+  if (viejas.length >= 3) errores.push(`Tasas de bancos centrales con más de 3 semanas de atraso (${viejas.join(', ')}): revisar el BIS (scripts/bis.py) y decisiones.json.`);
+  const malas = (g.errores || []).length; if (malas > 5) avisos.push(`El robot Global tuvo ${malas} fuentes con error: ${g.errores.slice(0, 4).join(' · ')}`);
 } catch (e) { avisos.push(`No se pudo controlar los meses publicados: ${e.message}`); }
 
 // 3b) Noticias

@@ -7,11 +7,14 @@ La usan scripts/india.py y scripts/arabia.py. Nunca inventa datos: si una serie 
 import csv
 import io
 import json
+import re
 import tempfile
 import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+from bis import bis_csv
 
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
 OECD = "https://sdmx.oecd.org/public/rest/data/"
@@ -61,7 +64,39 @@ def solo_cambios(pts):
 
 
 def bis(flujo, clave, desde):
-    return filas(get(f"https://stats.bis.org/api/v1/data/{flujo}/{clave}/all?startPeriod={desde}&format=csv", "text/csv"))
+    return filas(bis_csv(flujo, clave, desde))
+
+
+def fmi_ipc(iso3, unidad, desde):
+    """IPC mensual del FMI (IMF.STA:CPI): 771 = variación en 12 meses, 628 = índice. Para los países que el BIS trae atrasados."""
+    t = {"771": "YOY_PCH_PA_PT", "628": "IX"}[unidad]
+    x = get(f"https://api.imf.org/external/sdmx/2.1/data/CPI/{iso3}.CPI._T.{t}.M?startPeriod={desde}", timeout=40)
+    pts = sorted([a.replace("-M", "-"), round(float(v), 6)] for a, v in re.findall(r'<Obs TIME_PERIOD="(\d{4}-M\d\d)" OBS_VALUE="(-?[\d.]+(?:[eE]-?\d+)?)"', x))
+    if len(pts) < 13:
+        raise ValueError("FMI: sin datos")
+    return pts
+
+
+def ipc(a2, iso3, unidad, desde):
+    """Inflación del BIS; si no contesta o viene con más de 2 meses de atraso, la del FMI cuando es más nueva y coincide con la del BIS."""
+    err, b = None, None
+    try:
+        b = bis("WS_LONG_CPI", f"M.{a2}.{unidad}", desde)
+    except Exception as e:  # noqa: BLE001
+        err = e
+    if b and b[-1][0] >= (date.today() - timedelta(days=62)).isoformat()[:7]:
+        return b
+    try:
+        f = fmi_ipc(iso3, unidad, desde)
+        m = dict(f)
+        if not b or (f[-1][0] > b[-1][0] and (unidad == "628" or abs(m.get(b[-1][0], 99) - b[-1][1]) < 0.35)):
+            return f
+        print("FMI: no se usa", a2, unidad, f[-1], b[-1])
+    except Exception as e:  # noqa: BLE001
+        print("FMI:", a2, unidad, e)
+    if b:
+        return b
+    raise err
 
 
 def decisiones(a2, pts):
@@ -127,8 +162,8 @@ def armar(out_path, bis2, moneda, oecd3, wb3, extra=None):
     tareas = {
         "tasa": (lambda: solo_cambios(decisiones(bis2, bis("WS_CBPOL", f"D.{bis2}", f"{hoy.year - 8}-01-01"))), 1),
         "usd": (lambda: bis("WS_XRU", f"D.{bis2}.{moneda}.A", (hoy - timedelta(days=760)).isoformat()), 1),
-        "infl": (lambda: bis("WS_LONG_CPI", f"M.{bis2}.771", f"{hoy.year - 6}-01"), 4),
-        "ipc_ind": (lambda: bis("WS_LONG_CPI", f"M.{bis2}.628", f"{hoy.year - 4}-01"), 4),
+        "infl": (lambda: ipc(bis2, wb3, "771", f"{hoy.year - 6}-01"), 4),
+        "ipc_ind": (lambda: ipc(bis2, wb3, "628", f"{hoy.year - 4}-01"), 4),
         "desemp": (lambda: oecd("OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,1.0", f"{oecd3}..._Z.Y._T.Y_GE15..M", f"{hoy.year - 6}-01"), 4),
         "pbi_tri": (lambda: oecd("OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1", f"Q..{oecd3}.S1..B1GQ......G1.", f"{hoy.year - 5}-Q1"), 8),
         "pbi_anual": (lambda: oecd("OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD,1.1", f"Q..{oecd3}.S1..B1GQ......GY.", f"{hoy.year - 5}-Q1"), 8),

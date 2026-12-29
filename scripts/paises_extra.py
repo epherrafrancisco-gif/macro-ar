@@ -23,6 +23,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from bis import bis_csv
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "paises_extra.json"
 UA = "Mozilla/5.0 (compatible; PulsoMacro/1.0; +https://pulsomacro.com.ar; contacto@pulsomacro.com.ar)"
@@ -81,7 +83,7 @@ def fresco(ult, meses):
 # ---------------- BIS ----------------
 def bis(flujo, clave, desde):
     """CSV del BIS → {código de país: [[período, valor], ...]}."""
-    txt = get(f"https://stats.bis.org/api/v1/data/{flujo}/{clave}/all?startPeriod={desde}&format=csv", "text/csv")
+    txt = bis_csv(flujo, clave, desde)
     out = defaultdict(list)
     for r in csv.DictReader(io.StringIO(txt)):
         pais = r.get("REF_AREA") or r.get("BORROWERS_CTY")

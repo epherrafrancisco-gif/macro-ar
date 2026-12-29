@@ -429,7 +429,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 
 ### Colombia y Turquía (`#colombia` `vCo` `renderColombia` `SUBS.O`; `#turquia` `vTr` `renderTurquia` `SUBS.T`)
 - Mismo formato que Japón, datos `colombia.json`/`turquia.json` (scripts/colombia.py y turquia.py: BIS D.CO/D.TR, XRU COP/TRY,
-  CPI 771/628; OCDE COL/TUR). `BCAL` COL solo con fechas de 2026 (cargar 2027 cuando el BanRep las publique); TUR hasta jun-2027 (el TCMB publica
+  CPI 771/628; OCDE COL/TUR). `BCAL` COL hasta dic-2027; TUR hasta jun-2027 (el TCMB publica
   el año en curso y el primer semestre del siguiente: cargar jul-dic 2027 cuando salgan).
 - Colombia: mil pesos colombianos en pesos, MSCI COLCAP (`global.json → colombia.colcap`, historia `colcap`), ADR
   `acciones.col` (EC, CIB, AVAL, TGLS); sin bono a 10 años (CNBC no lo tiene), por eso el apartado se llama "Tasas".
@@ -504,7 +504,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   dólar neozelandés (CNBC `NZD=`, `fx_nzd`; el BIS viene al revés) e IPC trimestral. NZX 50 (`bolsas.NZX` `.NZ50`, historia
   `nzx`), bono `nz10`, `ENZL`. `BCAL` NZL hasta dic-2027 (8 reuniones por año desde 2027, calendario oficial; anuncio 14:00 de
   Wellington). Indonesia: rupia (`IDR=`, `fx_idr`), mil rupias en pesos, Jakarta Composite (`bolsas.IDX` `.JKSE`, historia
-  `jkse`), bono `id10`, `EIDO` y `TLK`. `BCAL` IDN con el calendario oficial de 2026 (PENDIENTE 2027; anuncio ~14:30 de
+  `jkse`), bono `id10`, `EIDO` y `TLK`. `BCAL` IDN con el calendario oficial hasta dic-2027 (anuncio ~14:30 de
   Yakarta, aproximada). Desempleo de los dos: anual del Banco Mundial. NZX y IDX en `GEX`.
 - Noticias en inglés: RNZ y NZ Herald; Antara (`business-investment.xml` y `news.xml`). Jakarta Post 404, Jakarta Globe 403.
 
@@ -515,7 +515,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   `psei`); fondos NORW, EWD, THD, EWM, EPHE; ADR EQNR, ERIC, SPOT, PHI. Bonos: CNBC trae SE10Y-SE y TH10Y; los de Noruega,
   Malasia y Filipinas no (la tarjeta se oculta sola si no hay bono ni historia).
 - `BCAL`: NOR (oficial hasta dic-2027, 10:00 Oslo), SWE (hasta mar-2027, 9:30 Estocolmo), THA (2026, ~14:00 Bangkok),
-  MYS (5/11/2026, 15:00 Kuala Lumpur). 2027 de THA y MYS cargado el 08/12/2026 (oficial). PENDIENTE: completar SWE. Filipinas no tiene:
+  MYS (5/11/2026, 15:00 Kuala Lumpur). 2027 de THA y MYS cargado el 08/12/2026 (oficial). SWE hasta dic-2027. Filipinas no tiene:
   `VIVO.D.nocal` muestra el aviso. Bolsas OSE, OMX, SET, KLSE y PSE en `GEX`.
 - La OCDE corta con 429 si se le pide mucho seguido. En 10/2026 esperar y reintentar hizo pasar `global.yml` de los 20 min
   y se perdió la corrida entera: ahora `pais_bis` NO reintenta ante 404/429, deja de pedirle a la OCDE en esa corrida
@@ -568,7 +568,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   historia `sti`), bono `sg10`, EWS, SE y GRAB. Noticias: CNA, The Straits Times y The Business Times. España: Cinco Días y Expansión como medios propios ("econ"). Morocco World News da 403 y MIA (Macedonia) no responde; Macedonia usa Meta.mk y Balkan Insight.
 - Marruecos: el BIS trae tasa y dirham con atraso (se aceptan 3 meses; el dirham de hoy sale de CNBC `fx_mad`). MASI (la
   cotización viene vacía, sale de la historia `masi`). `BCAL` MAR 15/12/2026 (aproximada). Macedonia: denar atado al euro, MBI10
-  (historia `mbi10`), `BCAL` MKD 3/11 y 22/12/2026 (aproximadas). PENDIENTE 2027 de MAR, MKD y SGP.
+  (historia `mbi10`), `BCAL` MKD 3/11 y 22/12/2026 (aproximadas). MAR hasta dic-2027; PENDIENTE 2027 de MKD y SGP.
 
 ### Alemania, Francia, Italia, Países Bajos y Grecia (`#alemania` `vDe` `SUBS.DE`; `#francia` `vFr` `SUBS.FR`; `#italia` `vIt` `SUBS.IT`; `#paisesbajos` `vNl` `SUBS.NL`; `#grecia` `vGr` `SUBS.GR`)
 - Sumados el 08/11/2026 (el dueño pidió "los 5 que mejor vayan a quedar"; se eligieron países del euro porque son los que tienen
@@ -614,7 +614,7 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
   el año, bonos a 10 años; el texto de la capa `#dHud` va arriba del globo, no encima, y las etiquetas que se pisan no se escriben). d3 7.8.5 y topojson 3.0.2 copiados en `vendor/` (no dependen de cdnjs), solo al abrir la pestaña. Mapa `world.json`.
 - Reloj de mercados 24 h (`renderReloj`, `gEstado`, `gProx`, lista `GEX` sin feriados).
 - `gMundoExtra`: ¿Dónde está Argentina? (`DPA`, países `DPA_P`), agenda de bancos centrales (`BCAL`, fechas de anuncio
-  cargadas a mano hasta dic-2027; Banxico y Colombia solo 2026, Turquía hasta jun-2027: completar cuando publiquen), bonos a 10 años vs EE.UU.
+  cargadas a mano hasta dic-2027; el 29/12/2026 se sumaron Banxico, Colombia, Riksbank, Indonesia, Marruecos y la próxima de Serbia; faltan, cuando las publiquen: Turquía y Corea 2.º semestre, India desde abril, Islandia, Rumania, Serbia, Macedonia y Singapur), bonos a 10 años vs EE.UU.
   (Argentina = riesgo país), cripto top 10, noticias del mundo.
 - `gExtras`: bolsas, bancos centrales (BIS), commodities (9, con variación en el año y clic al gráfico), Argentinas en
   Wall Street, Líderes del mundo, gráficos (widget `GTV`), "¿Qué rindió más en el año?", monedas, termómetro (estrés OFR, 10-2).
@@ -980,6 +980,20 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - `scripts/decisiones.json`: decisiones de tasa que el BIS todavía no cargó (atraso de 1 a 7 semanas: el 08/12/2026 faltaban Corea 3,25 %
   e India 6 %). Las usan pais_bis.py y global.py solo si son posteriores al último dato del BIS. En la agenda de bancos centrales, si hubo
   una reunión después de ese dato, dice "tasa al dd/mm" en vez de "tasa hoy".
+- BIS CON RESPALDO (29/12/2026): la API del BIS dio 503 a todo el mundo desde el 23/12/2026 y tasas, monedas, inflación y viviendas de todos los
+  países quedaron clavadas en el 15/12 sin que nadie se enterara. Todos los robots leen el BIS con `scripts/bis.py` (`bis_csv`): API y, si no contesta,
+  los archivos completos de `data.bis.org/static/bulk/<TEMA>_csv_flat.zip` (se bajan una vez por corrida y se parten por país en /tmp). NO volver a
+  pedirle al BIS con `get(...)` directo. Donde el propio BIS está atrasado más de 2 meses (Países Bajos, Marruecos), `pais_bis.ipc` usa el IPC del FMI
+  (`api.imf.org/external/sdmx/2.1/data/CPI/<ISO3>.CPI._T.{YOY_PCH_PA_PT|IX}.M`) si es más nuevo y coincide. Dirham: BIS hasta 08/2026 y después
+  InforEuro (Comisión Europea, mensual). Desempleo del Reino Unido: ONS (serie MGSX); la OCDE va 3 meses atrás.
+- `scripts/aplicar_decisiones.py` (paso de global.yml antes de guardar): lleva `decisiones.json` a TODOS los países y a global.json, también a los
+  robots propios (Japón, Chile, Colombia, México, Reino Unido, Canadá, Turquía, Polonia) y a los del euro (`XM`), que antes no lo leían.
+- CAMBIO DE AÑO (29/12/2026, probado con el reloj en 04/01/2027): en enero lo mensual todavía es del año anterior. `gYtd(pts, hasta)`, `enAnio(fecha)`
+  ("en el año" / "en 2026") y el año del último dato en "Lo que vende Argentina", "¿Qué rindió más?", "¿Dónde está Argentina?" y Espacio.
+  Nada nuevo tiene que usar `new Date().getFullYear()` para rotular datos mensuales.
+- Bolsa local: las especies terminadas en B (TGSUB, EDNB, TGN4B; en bonos, X) son OPERACIONES EN BLOQUE, con una variación falsa contra el último
+  bloque: `enBloque` las saca en index.html y en /terminal/ (misma regla).
+- Feriados de bolsas: `gFer` (BYMA, NYSE 2027, 1/1, Viernes Santo y Navidad) en index.html y `FER_NY` en /terminal/. PENDIENTE cada diciembre: año siguiente.
 - `global.yml` (08/12/2026): se cortaba a los 25 min y perdía TODO (8 de las últimas 40 corridas). Ahora cada paso tiene su límite, el
   trabajo 50 min y "Guardar cambios" corre siempre. Lo de la OCDE se renueva cada 48 h por país (`OECD_HORAS`, `ocde_al` en cada JSON) y
   un 429 frena a todos los países de esa corrida (`OECD_MARCA`): el cupo se reparte por turnos.

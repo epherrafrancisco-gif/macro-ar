@@ -27,7 +27,9 @@ jobs:
           python-version: "3.12"
 
       - name: Traer datos nuevos
-        run: pip install -q xlrd==2.0.1 && python scripts/update.py --dias 10
+        run: |   # si una fuente la deja colgada (29/12/2026: 15 min y se perdió la corrida), se corta y se reintenta una vez
+          pip install -q xlrd==2.0.1
+          timeout 330 python -u scripts/update.py --dias 10 || timeout 330 python -u scripts/update.py --dias 10
 
       - name: Ver si cambiaron los datos
         id: cambios

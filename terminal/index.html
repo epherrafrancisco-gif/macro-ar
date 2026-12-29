@@ -149,11 +149,15 @@ let DATA=null,prev={};
 
 // reloj y mercados abiertos (BYMA 10:30 a 18 desde el 02/11/2026, NYSE 10:30 a 17 hora de Buenos Aires, días hábiles)
 const FER_AR=new Set('2026-12-08 2026-12-25 2027-01-01 2027-02-08 2027-02-09 2027-03-24 2027-03-26 2027-04-02 2027-05-25 2027-06-21 2027-07-09 2027-08-16 2027-10-11 2027-12-08'.split(' '));  // misma lista que en index.html
+// Wall Street: 9:30 a 16:00 de Nueva York (en hora argentina cambia con el horario de verano de allá: 10:30-17 o 11:30-18)
+const FER_NY=new Set('2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-12-24'.split(' '));  // misma lista que en index.html
+function nyAbierta(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const m=(+p.hour%24)*60+ +p.minute;return !['Sat','Sun'].includes(p.weekday)&&!FER_NY.has(`${p.year}-${p.month}-${p.day}`)&&m>=570&&m<960}
 function clk(){
   const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   $('clk').textContent=`${p.hour}:${p.minute}:${p.second}`;
   const m=+p.hour*60+ +p.minute,hab=!['Sat','Sun'].includes(p.weekday);
-  $('dByma').classList.toggle('on',hab&&!FER_AR.has(new Date(Date.now()-3*36e5).toISOString().slice(0,10))&&m>=630&&m<1080);$('dNy').classList.toggle('on',hab&&m>=630&&m<1020);
+  $('dByma').classList.toggle('on',hab&&!FER_AR.has(new Date(Date.now()-3*36e5).toISOString().slice(0,10))&&m>=630&&m<1080);$('dNy').classList.toggle('on',nyAbierta());
 }
 clk();setInterval(clk,1000);
 
@@ -181,8 +185,11 @@ function pintarDol(arr){
 }
 
 const LID=[['GGAL','GALICIA'],['YPFD','YPF'],['PAMP','PAMPA'],['BMA','MACRO'],['TXAR','TERNIUM'],['ALUA','ALUAR'],['CEPU','C. PUERTO'],['LOMA','LOMA NEGRA'],['SUPV','SUPERVIELLE'],['TGSU2','TGS'],['EDN','EDENOR'],['BBAR','FRANCÉS'],['CRES','CRESUD'],['TECO2','TELECOM']];
+// Operaciones en bloque (TGSUB, EDNB, TGN4B): BYMA las manda como otra especie, con una variación contra el último bloque, de hace meses. Misma regla que index.html.
+function enBloque(t,sy){if(!/B$/.test(t))return false;const b=t.slice(0,-1);if(sy.has(b)||['2','4','5','6'].some(d=>sy.has(b+d)))return true;
+  return t.length===5&&[...sy].some(k=>k!==t&&!/B$/.test(k)&&k.slice(0,3)===t.slice(0,3))}
 function pintarAcc(st){
-  const sy=new Set(st.map(s=>s.symbol));const todas=st.filter(s=>s.m==='ARS'&&s.c>0&&s.v*s.c>=1e8&&!/\./.test(s.symbol)&&!(/[BDC]$/.test(s.symbol)&&sy.has(s.symbol.slice(0,-1))));
+  const sy=new Set(st.map(s=>s.symbol));const todas=st.filter(s=>s.m==='ARS'&&s.c>0&&s.v*s.c>=1e8&&!/\./.test(s.symbol)&&!enBloque(s.symbol,sy)&&!(/[DC]$/.test(s.symbol)&&sy.has(s.symbol.slice(0,-1))));
   const ord=[...todas].sort((a,b)=>b.pct_change-a.pct_change),up=ord.slice(0,3),dn=ord.slice(-3).reverse();
   const fila=o=>`<td>${o.symbol}</td><td>$ ${f(o.c,o.c<1000?2:0)}</td><td class="${cls(o.pct_change)}">${sg(o.pct_change)}</td>`;
   $('mov').tBodies[0].innerHTML=up.map((u,i)=>`<tr>${fila(u)}${dn[i]?fila(dn[i]).replace('<td>','<td style="padding-left:10px">'):''}</tr>`).join('');
