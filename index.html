@@ -3643,7 +3643,7 @@ body.mporta .hbus{display:none}
   }
   const gcUna = (path) => { if(gcVistos.has(path)) return; gcVistos.add(path); gc(path, true); };
   const NFC = {}, nf = (n,d=2) => typeof n==='number' ? (NFC[d] = NFC[d] || new Intl.NumberFormat('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d})).format(n) : n.toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});   // un formateador por cantidad de decimales: armarlo cada vez es lento
-  const sg = (n,d=2) => (n>0?'+':n<0?'−':'') + nf(Math.abs(n),d);
+  const sg = (n,d=2) => (Math.abs(n) < 0.5/10**d ? '' : n>0?'+':n<0?'−':'') + nf(Math.abs(n),d);  // lo que redondea a cero va sin signo (nada de "−0,00%")
   const pc = (n,d=1) => sg(n*100,d)+'%';
   const fd = s => { const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; };
   const fds = s => fd(s).slice(0,5);
