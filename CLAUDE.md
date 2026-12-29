@@ -991,6 +991,9 @@ Nada de datos personales, trámites, claves, mails ni preferencias privadas del 
 - CAMBIO DE AÑO (29/12/2026, probado con el reloj en 04/01/2027): en enero lo mensual todavía es del año anterior. `gYtd(pts, hasta)`, `enAnio(fecha)`
   ("en el año" / "en 2026") y el año del último dato en "Lo que vende Argentina", "¿Qué rindió más?", "¿Dónde está Argentina?" y Espacio.
   Nada nuevo tiene que usar `new Date().getFullYear()` para rotular datos mensuales.
+- Animaciones de arriba de cada sección (`.fxb`, `fxDib`): el número de la izquierda es real, el dibujo no (velas, puntas, curvas, contadores). Llevan la
+  leyenda chica "animación ilustrativa" (`.fxb::after`, 29/12/2026) para que nadie las tome por cotizaciones: no sacarla.
+- decisiones.json lleva la fecha en que RIGE la tasa (BCE: el miércoles siguiente al anuncio).
 - Bolsa local: las especies terminadas en B (TGSUB, EDNB, TGN4B; en bonos, X) son OPERACIONES EN BLOQUE, con una variación falsa contra el último
   bloque: `enBloque` las saca en index.html y en /terminal/ (misma regla).
 - Feriados de bolsas: `gFer` (BYMA, NYSE 2027, 1/1, Viernes Santo y Navidad) en index.html y `FER_NY` en /terminal/. PENDIENTE cada diciembre: año siguiente.
