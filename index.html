@@ -7259,7 +7259,7 @@ body.mporta .hbus{display:none}
       gHeat('ukAccH', 'ukAccSt', glob?.acciones?.gbr, ukAccSel, s=>{ ukAccSel = ukAccSel===s ? null : s; renderReino(); });
       gDetalle('ukAccDet', ukAccSel && (glob?.acciones?.gbr||[]).find(x=>x.s===ukAccSel));
     }
-    $('ukFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco de Inglaterra, libra e inflación) y OCDE (desempleo y PBI); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. Actualizado: ${new Date(C.actualizado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})} h.`;
+    $('ukFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco de Inglaterra, libra e inflación), ONS (desempleo) y OCDE (PBI); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. Actualizado: ${new Date(C.actualizado).toLocaleString('es-AR',{timeZone:'America/Argentina/Buenos_Aires',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})} h.`;
   }
   // ---- Canadá (canada.json: BIS y OCDE) ----
   let can = null, canLoading = false, caAccSel = null;
@@ -9122,7 +9122,7 @@ body.mporta .hbus{display:none}
       const lst = [['EWN · iShares MSCI Netherlands', glob?.paisesbajos?.ewn], ['ASML · ASML', glob?.paisesbajos?.asml], ['ING · ING', glob?.paisesbajos?.ing], ['PHG · Philips', glob?.paisesbajos?.phg]].filter(x=>x[1]);
       tvLista('nlWs', lst.map(([n,x])=>({tv:x.tv, n})), 'En Nueva York, en dólares');
     }
-    $('nlFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco Central Europeo, eur e inflación), OCDE y Banco Mundial (PBI, desempleo, población); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. ${pbAct(C)}`;
+    $('nlFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco Central Europeo, eur e inflación, completada con el FMI), OCDE y Banco Mundial (PBI, desempleo, población); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. ${pbAct(C)}`;
   }
   function renderGrecia(){
     aplicarSub('GR');
@@ -9291,7 +9291,7 @@ body.mporta .hbus{display:none}
       if(ars.length) lineChart($('chMaArs'), [{n:'Un dirham en pesos', c:'--s4', pts:ars.slice(-500)}], {h:200, yfmt:v=>nf(v,0), vfmt:v=>'$ '+nf(v,2), aria:'Un dirham en pesos'});
       tvBolsa('chMaIdx', 'maIdxN', 'maIdxT', null, null, null);
     }
-    $('maFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco Al-Maghrib, mad e inflación), OCDE y Banco Mundial (PBI, desempleo, población); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. ${pbAct(C)}`;
+    $('maFuente').textContent = `Fuentes: Banco de Pagos Internacionales (BIS: tasa del Banco Al-Maghrib y dirham), Comisión Europea (dirham, tipo de cambio mensual), FMI (inflación) y Banco Mundial (PBI, desempleo, población); bonos: bancos centrales u OCDE (promedio mensual); bolsa y acciones: TradingView, con demora. ${pbAct(C)}`;
   }
   // ---- "En vivo" en cada país: cuenta regresiva al banco central, reloj, población y lo que produce mientras mirás ----
   // bc: [ISO de BCAL, hora del anuncio, zona horaria, nombre, aproximada]; ex: bolsa de GEX
