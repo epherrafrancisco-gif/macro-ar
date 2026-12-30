@@ -1,12 +1,12 @@
-Dólar hoy · 29/12/2026
+Dólar hoy · 30/12/2026
 
-Oficial: $1.656,25 (+0,0%)
-MEP: $1.643,95 (−0,5%)
-CCL: $1.739,34 (−0,2%)
-Blue: $1.720,00 (+0,9%)
+Oficial: $1.655,73 (−0,0%)
+MEP: $1.662,32 (+1,1%)
+CCL: $1.759,78 (+1,2%)
+Blue: $1.715,00 (−0,3%)
 
-Brecha CCL: 5,0%
-Riesgo país: 803 pb (+9)
+Brecha CCL: 6,3%
+Riesgo país: 801 pb (−2)
 Reservas: US$ 52.978 M (24/12)
 Compras del BCRA: +21 M (23/12); en 2026: +17.148 M
 
